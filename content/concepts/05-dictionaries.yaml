@@ -1,0 +1,281 @@
+slug: dictionaries
+order: 5
+display_name: Dictionaries
+docs:
+  - title: "Dictionaries (tutorial)"
+    url: https://docs.python.org/3/tutorial/datastructures.html#dictionaries
+  - title: "Mapping types: dict"
+    url: https://docs.python.org/3/library/stdtypes.html#mapping-types-dict
+problems:
+  - id: dictionaries.01
+    title: Look up a population
+    kc_count: 1
+    has_edge_case: false
+    prompt: |
+      `population` is a dictionary from district name to number of people, and `district` is a name in it (both already defined).
+
+      Store that district's population in `pop`.
+    starter: |
+      # `population` and `district` are already defined for you.
+      # Store the district's population in `pop`.
+    solution: |
+      pop = population[district]
+    tests:
+      - {name: t1, description: "looking up 'Nagpur' gives 2400000", setup: "population = {'Nagpur': 2400000, 'Pune': 3100000}\ndistrict = 'Nagpur'", check: pop, expect: 2400000}
+      - {name: t2, description: "looking up 'Pune' gives 3100000", setup: "population = {'Nagpur': 2400000, 'Pune': 3100000}\ndistrict = 'Pune'", check: pop, expect: 3100000}
+      - {name: t3, description: "works for a one-entry dictionary", setup: "population = {'Goa': 1500000}\ndistrict = 'Goa'", check: pop, expect: 1500000}
+    hints:
+      l1: |
+        A dictionary stores pairs: a key and its value. You look up a value with square brackets around the key, much like a list position but using the key instead of a number.
+      l2: |
+        The district name is the key. Use it inside square brackets after the dictionary's name to read the matching number, and store that.
+      l4:
+        problem: |
+          `phone_book` maps names to numbers. Store the number for the name in `caller`, then the number's last four digits in `last4`.
+        solution: |
+          number = phone_book[caller]
+          last4 = number[-4:]
+        explanation: |
+          `phone_book[caller]` uses the value of the variable `caller` as the key, not the word "caller".
+        prompt: "In a sentence: what is the key in your problem, and where does it come from?"
+
+  - id: dictionaries.02
+    title: Update stock
+    kc_count: 3
+    has_edge_case: true
+    prompt: |
+      `stock` maps item names to quantities. `item` and `amount` are already defined.
+
+      Add `amount` to that item's quantity. If the item is not in `stock` yet, add it with `amount` as its quantity.
+    starter: |
+      # `stock`, `item` and `amount` are already defined for you.
+      # Add amount to stock[item], creating the item if needed.
+    solution: |
+      if item in stock:
+          stock[item] = stock[item] + amount
+      else:
+          stock[item] = amount
+    tests:
+      - {name: t1, description: "adding 5 pens to 10 pens gives 15", setup: "stock = {'pens': 10}\nitem = 'pens'\namount = 5", check: stock, expect: {pens: 15}}
+      - {name: t2, description: "a new item 'files' is added with 3", setup: "stock = {'pens': 10}\nitem = 'files'\namount = 3", check: stock, expect: {pens: 10, files: 3}}
+      - {name: t3, description: "works on an empty dictionary", setup: "stock = {}\nitem = 'ink'\namount = 2", check: stock, expect: {ink: 2}}
+    hints:
+      l1: |
+        Assigning to `d[key]` either creates a new entry or replaces an existing one. Reading a key that does not exist yet stops the program, so you need to know whether it is there; `in` tells you.
+      l2: |
+        Check whether the item is already a key. If it is, store its current quantity plus the amount. If not, create the entry with just the amount.
+      l4:
+        problem: |
+          `attendance` maps names to days present. Record one more day for `name`, starting from 0 for someone new.
+        solution: |
+          attendance[name] = attendance.get(name, 0) + 1
+        explanation: |
+          `get(key, default)` returns the default when the key is missing, so one line covers both the new and existing cases.
+        prompt: "In a sentence: what are the two cases your code must handle?"
+
+  - id: dictionaries.03
+    title: Count answers
+    kc_count: 3
+    has_edge_case: true
+    prompt: |
+      `answers` is a list of survey answers (already defined). Store a dictionary in `counts` mapping each distinct answer to how many times it appears.
+    starter: |
+      # `answers` is already defined for you.
+      # Store a dictionary of answer -> count in `counts`.
+    solution: |
+      counts = {}
+      for a in answers:
+          if a in counts:
+              counts[a] += 1
+          else:
+              counts[a] = 1
+    tests:
+      - {name: t1, description: "['yes', 'no', 'yes'] gives yes: 2, no: 1", setup: "answers = ['yes', 'no', 'yes']", check: counts, expect: {"yes": 2, "no": 1}}
+      - {name: t2, description: "an empty list gives an empty dictionary", setup: "answers = []", check: counts, expect: {}}
+      - {name: t3, description: "one repeated answer is counted fully", setup: "answers = ['maybe']*4", check: counts, expect: {maybe: 4}}
+    hints:
+      l1: |
+        Counting with a dictionary combines a loop with the "add one, or create at one" pattern. The answers become keys and the counts become values.
+      l2: |
+        Start with an empty dictionary. For each answer, if it is already a key, increase its count by one; otherwise create it with a count of one.
+      l4:
+        problem: |
+          `sales` is a list of (region, amount) pairs. Store total amount per region in `totals`.
+        solution: |
+          totals = {}
+          for region, amount in sales:
+              totals[region] = totals.get(region, 0) + amount
+        explanation: |
+          This adds an amount per key. Counting is the special case where each item adds exactly 1.
+        prompt: "In a sentence: what would you add each time to count instead of total?"
+
+  - id: dictionaries.04
+    title: Budget total
+    kc_count: 2
+    has_edge_case: true
+    prompt: |
+      `budget` maps budget lines to amounts (already defined). Store the sum of all amounts in `total`.
+    starter: |
+      # `budget` is already defined for you.
+      # Store the sum of all amounts in `total`.
+    solution: |
+      total = 0
+      for line in budget:
+          total += budget[line]
+    tests:
+      - {name: t1, description: "{'staff': 500, 'travel': 200} totals 700", setup: "budget = {'staff': 500, 'travel': 200}", check: total, expect: 700}
+      - {name: t2, description: "an empty budget totals 0", setup: "budget = {}", check: total, expect: 0}
+      - {name: t3, description: "decimal amounts add up: 10.5 + 0.25 = 10.75", setup: "budget = {'a': 10.5, 'b': 0.25}", check: total, expect: 10.75}
+    hints:
+      l1: |
+        Looping over a dictionary gives you its keys. The `values` method gives the values directly, and `sum` can add up any collection of numbers.
+      l2: |
+        Collect every amount in the dictionary and add them together. You can loop over the keys and look each one up, or work with the values directly.
+      l4:
+        problem: |
+          `hours` maps staff names to hours worked. Store the name of everyone who worked over 40 hours in `overtime`, a list.
+        solution: |
+          overtime = [name for name, h in hours.items() if h > 40]
+        explanation: |
+          `items` gives each key with its value. Your problem needs the values only.
+        prompt: "In a sentence: do you need the keys, the values, or both?"
+
+  - id: dictionaries.05
+    title: Best performer
+    kc_count: 3
+    has_edge_case: false
+    prompt: |
+      `scores` maps team names to scores and is not empty (already defined). Store the name of the team with the highest score in `top_team`.
+    starter: |
+      # `scores` is already defined for you.
+      # Store the team with the highest score in `top_team`.
+    solution: |
+      top_team = None
+      for team in scores:
+          if top_team is None or scores[team] > scores[top_team]:
+              top_team = team
+    tests:
+      - {name: t1, description: "{'A': 10, 'B': 30, 'C': 20} gives 'B'", setup: "scores = {'A': 10, 'B': 30, 'C': 20}", check: top_team, expect: B}
+      - {name: t2, description: "a single team is the top team", setup: "scores = {'Solo': 1}", check: top_team, expect: Solo}
+      - {name: t3, description: "negative scores still work", setup: "scores = {'X': -5, 'Y': -1}", check: top_team, expect: "Y"}
+    hints:
+      l1: |
+        This is the "best so far" pattern applied to a dictionary: you track the key whose value is highest, and compare values when deciding whether to replace it.
+      l2: |
+        Remember one team as the best so far. Look at each team; if its score beats the best team's score, it becomes the new best. At the end, store the name, not the score.
+      l4:
+        problem: |
+          `prices` maps products to prices. Store the cheapest product name in `cheapest`.
+        solution: |
+          cheapest = min(prices, key=prices.get)
+        explanation: |
+          `min` and `max` accept a `key` function; `prices.get` tells them to compare by value while returning the key.
+        prompt: "In a sentence: why does your answer need the name and not the number?"
+
+  - id: dictionaries.06
+    title: Affordable items
+    kc_count: 3
+    has_edge_case: true
+    prompt: |
+      `prices` maps item names to prices (already defined). Store a new dictionary with only the items priced under 100 in `affordable`.
+    starter: |
+      # `prices` is already defined for you.
+      # Store only items priced under 100 in `affordable`.
+    solution: |
+      affordable = {}
+      for item in prices:
+          if prices[item] < 100:
+              affordable[item] = prices[item]
+    tests:
+      - {name: t1, description: "{'pen': 20, 'chair': 900} keeps only pen", setup: "prices = {'pen': 20, 'chair': 900}", check: affordable, expect: {pen: 20}}
+      - {name: t2, description: "a price of exactly 100 is not under 100", setup: "prices = {'lamp': 100, 'cup': 99}", check: affordable, expect: {cup: 99}}
+      - {name: t3, description: "nothing affordable gives an empty dictionary", setup: "prices = {'desk': 5000}", check: affordable, expect: {}}
+    hints:
+      l1: |
+        Filtering a dictionary is like filtering a list: start empty and copy across only the entries that pass a condition, keeping each key with its value.
+      l2: |
+        Create an empty dictionary. Look at each item and its price; when the price is below the limit, add that item and its price to the new dictionary.
+      l4:
+        problem: |
+          `marks` maps students to marks. Store a dictionary of only those who scored 40 or more, with their marks doubled, in `passed_doubled`.
+        solution: |
+          passed_doubled = {s: m * 2 for s, m in marks.items() if m >= 40}
+        explanation: |
+          A dictionary comprehension builds a new dictionary from key, value pairs with an optional condition.
+        prompt: "In a sentence: what is your condition, and is the limit included?"
+
+  - id: dictionaries.07
+    title: Merge two months
+    kc_count: 3
+    has_edge_case: true
+    prompt: |
+      `jan` and `feb` map product names to units sold (already defined). Some products appear in only one month.
+
+      Store a dictionary of total units per product across both months in `combined`.
+    starter: |
+      # `jan` and `feb` are already defined for you.
+      # Store total units per product across both months in `combined`.
+    solution: |
+      combined = {}
+      for product in jan:
+          combined[product] = jan[product]
+      for product in feb:
+          if product in combined:
+              combined[product] += feb[product]
+          else:
+              combined[product] = feb[product]
+    tests:
+      - {name: t1, description: "shared product 'tea' adds 5 + 7 = 12", setup: "jan = {'tea': 5}\nfeb = {'tea': 7}", check: combined, expect: {tea: 12}}
+      - {name: t2, description: "products in one month only are kept", setup: "jan = {'tea': 5}\nfeb = {'rice': 2}", check: combined, expect: {tea: 5, rice: 2}}
+      - {name: t3, description: "jan is not changed", setup: "jan = {'a': 1}\nfeb = {'a': 1}", check: "[combined, jan]", expect: [{a: 2}, {a: 1}]}
+    hints:
+      l1: |
+        Merging means walking through both dictionaries and adding values for keys they share. Building into a new dictionary keeps the originals unchanged.
+      l2: |
+        Make a new empty dictionary. Add every product from the first month. Then go through the second month: for a product already present, add to its total; for a new one, create it.
+      l4:
+        problem: |
+          `office_a` and `office_b` map staff names to roles. Store a dictionary with everyone from both, where `office_b` wins if a name is in both, in `everyone`.
+        solution: |
+          everyone = dict(office_a)
+          everyone.update(office_b)
+        explanation: |
+          `update` overwrites shared keys rather than adding values. Your problem needs to add numbers for shared keys.
+        prompt: "In a sentence: what should happen in your problem when both months have the same product?"
+
+  - id: dictionaries.08
+    title: Code to name, with a default
+    kc_count: 2
+    has_edge_case: true
+    prompt: |
+      `codes` maps district codes to names, and `code` is a code that may or may not be in it (both already defined).
+
+      Store the matching name in `name`, or `"unknown"` if the code is not there.
+    starter: |
+      # `codes` and `code` are already defined for you.
+      # Store the name for code, or "unknown", in `name`.
+    solution: |
+      if code in codes:
+          name = codes[code]
+      else:
+          name = "unknown"
+    tests:
+      - {name: t1, description: "'MH' gives 'Maharashtra'", setup: "codes = {'MH': 'Maharashtra', 'KA': 'Karnataka'}\ncode = 'MH'", check: name, expect: Maharashtra}
+      - {name: t2, description: "a missing code gives 'unknown'", setup: "codes = {'MH': 'Maharashtra'}\ncode = 'TN'", check: name, expect: unknown}
+      - {name: t3, description: "an empty dictionary gives 'unknown'", setup: "codes = {}\ncode = 'KA'", check: name, expect: unknown}
+    hints:
+      l1: |
+        Reading a missing key with square brackets stops the program. You can check for the key first with `in`, or use the dictionary's `get` method, which accepts a fallback value.
+      l2: |
+        Decide first whether the code is one of the keys. If it is, store its name; if not, store the fallback label.
+      l4:
+        problem: |
+          `rates` maps currencies to exchange rates. Store the rate for `currency` in `rate`, using 1.0 when the currency is missing, and print a note when it is missing.
+        solution: |
+          rate = rates.get(currency)
+          if rate is None:
+              rate = 1.0
+              print("No rate for", currency)
+        explanation: |
+          `get` returns `None` for a missing key, which can then be checked. Passing a default as the second argument to `get` is shorter.
+        prompt: "In a sentence: what is your fallback value, and when is it used?"

@@ -1,0 +1,167 @@
+slug: modules
+order: 113
+trial: false
+display_name: Modules and the standard library
+docs:
+  - title: "Modules (tutorial)"
+    url: https://docs.python.org/3/tutorial/modules.html
+  - title: "math"
+    url: https://docs.python.org/3/library/math.html
+  - title: "datetime"
+    url: https://docs.python.org/3/library/datetime.html
+  - title: "collections.Counter"
+    url: https://docs.python.org/3/library/collections.html#collections.Counter
+hint_defaults:
+  l1: |
+    Python comes with a large standard library of ready-made tools grouped into modules. `import module` brings one in; then you use its tools with a dot, like `module.tool`. `from module import tool` brings in one tool by name.
+  l4:
+    problem: |
+      A box holds 12 eggs. Given `eggs`, store how many boxes are needed (round up) in `boxes`, and the square root of `eggs`, rounded to 1 place, in `root`.
+    solution: |
+      from math import ceil, sqrt
+      boxes = ceil(eggs / 12)
+      root = round(sqrt(eggs), 1)
+    explanation: |
+      `from math import ...` brings tools in by name, so they can be used without the `math.` prefix.
+    prompt: "In a sentence: which module holds the tool your problem needs?"
+problems:
+  - id: modules.01
+    title: Square root
+    difficulty: 1
+    kc_count: 1
+    prompt: |
+      `n` is a number (already set). Import the `math` module and store the square root of `n` in `root`.
+    starter: |
+      # n is already set for you
+    solution: |
+      import math
+      root = math.sqrt(n)
+    tests:
+      - {name: t1, description: "16 gives 4.0", setup: "n = 16", check: root, expect: 4.0}
+      - {name: t2, description: "2 gives about 1.414", setup: "n = 2", check: root, expect: 1.41421356}
+      - {name: t3, description: "0 gives 0.0", setup: "n = 0", check: root, expect: 0.0}
+    hints:
+      l2: |
+        Import the module at the top, then call its square-root tool with a dot after the module's name.
+
+  - id: modules.02
+    title: How many buses?
+    difficulty: 1
+    kc_count: 2
+    prompt: |
+      `students` are going on a trip and each bus has `seats` (already set). Store how many buses are needed in `buses`. A half-full bus still counts!
+    starter: |
+      # students and seats are already set for you
+    solution: |
+      import math
+      buses = math.ceil(students / seats)
+    tests:
+      - {name: t1, description: "45 students, 40 seats need 2 buses", setup: "students = 45\nseats = 40", check: buses, expect: 2}
+      - {name: t2, description: "80 students, 40 seats need exactly 2", setup: "students = 80\nseats = 40", check: buses, expect: 2}
+      - {name: t3, description: "1 student needs 1 bus", setup: "students = 1\nseats = 50", check: buses, expect: 1}
+    hints:
+      l2: |
+        Divide, then always round up. The math module has a tool whose name means "ceiling" for rounding up.
+
+  - id: modules.03
+    title: Middle salary
+    difficulty: 2
+    kc_count: 2
+    prompt: |
+      `salaries` is a list of numbers (already set). Use the `statistics` module to store the median in `middle` and the mean in `mean`.
+    starter: |
+      # salaries is already set for you
+    solution: |
+      import statistics
+      middle = statistics.median(salaries)
+      mean = statistics.mean(salaries)
+    tests:
+      - {name: t1, description: "[10, 20, 90] has median 20", setup: "salaries = [10, 20, 90]", check: middle, expect: 20}
+      - {name: t2, description: "[10, 20, 90] has mean 40", setup: "salaries = [10, 20, 90]", check: mean, expect: 40}
+      - {name: t3, description: "an even count takes the middle two: [1, 2, 3, 4] has median 2.5", setup: "salaries = [1, 2, 3, 4]", check: middle, expect: 2.5}
+    hints:
+      l2: |
+        Import statistics, then call its median tool and its mean tool on the list, storing each result.
+
+  - id: modules.04
+    title: Days between dates
+    difficulty: 2
+    kc_count: 3
+    prompt: |
+      `start` and `end` are dates written like `"2026-01-15"` (already set). Store the number of days from start to end in `days`.
+    starter: |
+      # start and end are already set for you, e.g. "2026-01-15"
+    solution: |
+      from datetime import date
+      days = (date.fromisoformat(end) - date.fromisoformat(start)).days
+    tests:
+      - {name: t1, description: "1 Jan to 15 Jan 2026 is 14 days", setup: "start = '2026-01-01'\nend = '2026-01-15'", check: days, expect: 14}
+      - {name: t2, description: "across a month end: 28 Feb to 1 Mar 2026 is 1 day", setup: "start = '2026-02-28'\nend = '2026-03-01'", check: days, expect: 1}
+      - {name: t3, description: "the same date is 0", setup: "start = '2026-05-05'\nend = '2026-05-05'", check: days, expect: 0}
+    hints:
+      l2: |
+        Turn each text into a date with the date type's from-ISO-format tool. Subtracting two dates gives a gap that has a days attribute.
+
+  - id: modules.05
+    title: Most common answer
+    difficulty: 2
+    kc_count: 2
+    prompt: |
+      `answers` is a non-empty list (already set). Use `collections.Counter` to store the most common answer in `top`.
+    starter: |
+      # answers is already set for you
+    solution: |
+      from collections import Counter
+      top = Counter(answers).most_common(1)[0][0]
+    tests:
+      - {name: t1, description: "['yes', 'no', 'yes'] gives 'yes'", setup: "answers = ['yes', 'no', 'yes']", check: top, expect: "yes"}
+      - {name: t2, description: "one answer gives that answer", setup: "answers = ['maybe']", check: top, expect: maybe}
+      - {name: t3, description: "['b', 'a', 'a'] gives 'a'", setup: "answers = ['b', 'a', 'a']", check: top, expect: a}
+    hints:
+      l2: |
+        A Counter counts everything for you. Its most-common tool returns a list of (value, count) pairs; take the value from the first pair.
+
+  - id: modules.06
+    title: Which day of the week?
+    difficulty: 3
+    kc_count: 3
+    prompt: |
+      Write `weekday(iso)` that takes a date like `"2026-11-30"` and returns the day's full name, such as `"Monday"`.
+    starter: |
+      def weekday(iso):
+          pass
+    solution: |
+      from datetime import date
+
+      def weekday(iso):
+          return date.fromisoformat(iso).strftime("%A")
+    tests:
+      - {name: t1, description: "2026-11-30 is a Monday", check: "weekday('2026-11-30')", expect: Monday}
+      - {name: t2, description: "2026-01-01 is a Thursday", check: "weekday('2026-01-01')", expect: Thursday}
+      - {name: t3, description: "2024-02-29 is a Thursday", check: "weekday('2024-02-29')", expect: Thursday}
+    hints:
+      l2: |
+        Make a date from the text, then format it as text with strftime. The format code for the full weekday name is a percent sign and a capital A.
+
+  - id: modules.07
+    title: Simplify a fraction
+    difficulty: 3
+    kc_count: 3
+    prompt: |
+      Write `simplify(top, bottom)` that returns the fraction in lowest terms as a tuple. `simplify(6, 8)` returns `(3, 4)`. Use `math.gcd`.
+    starter: |
+      def simplify(top, bottom):
+          pass
+    solution: |
+      import math
+
+      def simplify(top, bottom):
+          g = math.gcd(top, bottom)
+          return (top // g, bottom // g)
+    tests:
+      - {name: t1, description: "6/8 becomes (3, 4)", check: "simplify(6, 8)", expect: [3, 4]}
+      - {name: t2, description: "5/7 stays (5, 7)", check: "simplify(5, 7)", expect: [5, 7]}
+      - {name: t3, description: "10/5 becomes (2, 1)", check: "simplify(10, 5)", expect: [2, 1]}
+    hints:
+      l2: |
+        Find the greatest common divisor of the two numbers with math's gcd, then divide both by it using whole-number division.

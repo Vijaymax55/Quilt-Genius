@@ -1,0 +1,15 @@
+# Self-report instruments, stored in the self_report table.
+# PLACEHOLDER WORDING: replace with the validated instrument named in the pre-registration before the pilot.
+instruments:
+  self_efficacy:
+    title: "How sure are you right now?"
+    scale_label: "1 = not at all sure, 5 = completely sure"
+    min: 1
+    max: 5
+    waves: [pre, delayed]
+    items:
+      - {key: se1, text: "I could write a short Python program to total a column of numbers."}
+      - {key: se2, text: "I could find and fix a problem in my own Python code without help."}
+      - {key: se3, text: "I could read data from a file and summarise it in Python."}
+      - {key: se4, text: "I could use Python for a real task at work."}
+      - {key: se5, text: "If my code didn't work, I would know how to start working out why."}

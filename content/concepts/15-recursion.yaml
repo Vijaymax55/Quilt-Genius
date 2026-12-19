@@ -1,0 +1,179 @@
+slug: recursion
+order: 115
+trial: false
+display_name: Recursion
+docs:
+  - title: "Defining functions"
+    url: https://docs.python.org/3/tutorial/controlflow.html#defining-functions
+hint_defaults:
+  l1: |
+    A recursive function solves a problem by calling itself on a smaller version of the same problem. It needs a base case, a version so small the answer is known, so the calls eventually stop.
+  l4:
+    problem: |
+      Write `count_digits(n)` returning how many digits a positive whole number has, using recursion.
+    solution: |
+      def count_digits(n):
+          if n < 10:
+              return 1
+          return 1 + count_digits(n // 10)
+    explanation: |
+      The base case is a single digit. Every other call removes one digit and adds one to the count.
+    prompt: "In a sentence: what is the base case in your problem?"
+problems:
+  - id: recursion.01
+    title: Countdown
+    difficulty: 1
+    kc_count: 2
+    prompt: |
+      Write `countdown(n)` that returns a list from `n` down to 1, using recursion. `countdown(3)` returns `[3, 2, 1]`; `countdown(0)` returns `[]`.
+    starter: |
+      def countdown(n):
+          pass
+    solution: |
+      def countdown(n):
+          if n <= 0:
+              return []
+          return [n] + countdown(n - 1)
+    tests:
+      - {name: t1, description: "countdown(3) is [3, 2, 1]", check: "countdown(3)", expect: [3, 2, 1]}
+      - {name: t2, description: "countdown(0) is []", check: "countdown(0)", expect: []}
+      - {name: t3, description: "countdown(1) is [1]", check: "countdown(1)", expect: [1]}
+    hints:
+      l2: |
+        When n is zero there is nothing to count, so give back an empty list. Otherwise, put n in a list and join it with the countdown from one less.
+
+  - id: recursion.02
+    title: Factorial
+    difficulty: 1
+    kc_count: 2
+    prompt: |
+      Write `factorial(n)`: 5! = 5 × 4 × 3 × 2 × 1 = 120, and 0! = 1. Use recursion.
+    starter: |
+      def factorial(n):
+          pass
+    solution: |
+      def factorial(n):
+          if n == 0:
+              return 1
+          return n * factorial(n - 1)
+    tests:
+      - {name: t1, description: "factorial(5) is 120", check: "factorial(5)", expect: 120}
+      - {name: t2, description: "factorial(0) is 1", check: "factorial(0)", expect: 1}
+      - {name: t3, description: "factorial(1) is 1", check: "factorial(1)", expect: 1}
+    hints:
+      l2: |
+        The base case is zero, whose answer is one. For any bigger number, multiply it by the factorial of one less.
+
+  - id: recursion.03
+    title: Sum a list
+    difficulty: 2
+    kc_count: 2
+    prompt: |
+      Write `total(values)` that adds up a list using recursion (no `sum`, no loop).
+    starter: |
+      def total(values):
+          pass
+    solution: |
+      def total(values):
+          if not values:
+              return 0
+          return values[0] + total(values[1:])
+    tests:
+      - {name: t1, description: "[1, 2, 3] totals 6", check: "total([1, 2, 3])", expect: 6}
+      - {name: t2, description: "[] totals 0", check: "total([])", expect: 0}
+      - {name: t3, description: "[-5, 5] totals 0", check: "total([-5, 5])", expect: 0}
+    hints:
+      l2: |
+        An empty list adds up to zero. Otherwise the total is the first item plus the total of the rest of the list (a slice starting from position one).
+
+  - id: recursion.04
+    title: Power up
+    difficulty: 2
+    kc_count: 2
+    prompt: |
+      Write `power(base, exp)` for a whole number `exp >= 0` using recursion (no `**`).
+    starter: |
+      def power(base, exp):
+          pass
+    solution: |
+      def power(base, exp):
+          if exp == 0:
+              return 1
+          return base * power(base, exp - 1)
+    tests:
+      - {name: t1, description: "power(2, 10) is 1024", check: "power(2, 10)", expect: 1024}
+      - {name: t2, description: "power(7, 0) is 1", check: "power(7, 0)", expect: 1}
+      - {name: t3, description: "power(3, 3) is 27", check: "power(3, 3)", expect: 27}
+    hints:
+      l2: |
+        Anything to the power zero is one. Otherwise it is the base times the same base to one power fewer.
+
+  - id: recursion.05
+    title: Reverse a word
+    difficulty: 2
+    kc_count: 2
+    prompt: |
+      Write `reverse(text)` using recursion. `reverse("python")` returns `"nohtyp"`.
+    starter: |
+      def reverse(text):
+          pass
+    solution: |
+      def reverse(text):
+          if len(text) <= 1:
+              return text
+          return reverse(text[1:]) + text[0]
+    tests:
+      - {name: t1, description: "'python' becomes 'nohtyp'", check: "reverse('python')", expect: nohtyp}
+      - {name: t2, description: "'' stays ''", check: "reverse('')", expect: ""}
+      - {name: t3, description: "'ab' becomes 'ba'", check: "reverse('ab')", expect: ba}
+    hints:
+      l2: |
+        A word of one letter or none is already reversed. Otherwise, reverse everything after the first letter, then put the first letter at the end.
+
+  - id: recursion.06
+    title: Fibonacci
+    difficulty: 3
+    kc_count: 2
+    prompt: |
+      Write `fib(n)`: `fib(0)` is 0, `fib(1)` is 1, and every other value is the sum of the two before it.
+    starter: |
+      def fib(n):
+          pass
+    solution: |
+      def fib(n):
+          if n < 2:
+              return n
+          return fib(n - 1) + fib(n - 2)
+    tests:
+      - {name: t1, description: "fib(10) is 55", check: "fib(10)", expect: 55}
+      - {name: t2, description: "fib(0) and fib(1) are 0 and 1", check: "[fib(0), fib(1)]", expect: [0, 1]}
+      - {name: t3, description: "fib(7) is 13", check: "fib(7)", expect: 13}
+    hints:
+      l2: |
+        This one has two base cases, zero and one, which return themselves. Every other value calls the function twice: one less and two less.
+
+  - id: recursion.07
+    title: Flatten any nesting
+    difficulty: 3
+    kc_count: 3
+    prompt: |
+      Write `flatten(items)` that turns a list nested to **any depth** into one flat list. `flatten([1, [2, [3, 4]], 5])` returns `[1, 2, 3, 4, 5]`.
+    starter: |
+      def flatten(items):
+          pass
+    solution: |
+      def flatten(items):
+          result = []
+          for item in items:
+              if isinstance(item, list):
+                  result.extend(flatten(item))
+              else:
+                  result.append(item)
+          return result
+    tests:
+      - {name: t1, description: "[1, [2, [3, 4]], 5] becomes [1, 2, 3, 4, 5]", check: "flatten([1, [2, [3, 4]], 5])", expect: [1, 2, 3, 4, 5]}
+      - {name: t2, description: "an already flat list is unchanged", check: "flatten([1, 2])", expect: [1, 2]}
+      - {name: t3, description: "deeply nested empties disappear", check: "flatten([[[]], []])", expect: []}
+    hints:
+      l2: |
+        Go through the items. When an item is itself a list, flatten it (the same function) and add all of its results; otherwise add the item as it is.

@@ -1,0 +1,161 @@
+slug: printing
+order: 101
+trial: false
+display_name: Printing
+docs:
+  - title: "The print() function"
+    url: https://docs.python.org/3/library/functions.html#print
+hint_defaults:
+  l1: |
+    `print` shows text on the screen. Text goes inside quote marks. Each call to print starts a new line.
+  l4:
+    problem: |
+      Show the words `Good morning` on one line and `Class 5B` on the next.
+    solution: |
+      print("Good morning")
+      print("Class 5B")
+    explanation: |
+      Each print shows one line. The words are in quote marks so Python knows they are text, not instructions.
+    prompt: "In a sentence: what is the same and what is different about your task?"
+problems:
+  - id: printing.01
+    title: Say hello
+    difficulty: 1
+    kc_count: 1
+    prompt: |
+      Make Python say `Hello, world!` exactly like that, with the comma and the exclamation mark.
+    starter: |
+      # Make Python say Hello, world!
+    solution: |
+      print("Hello, world!")
+    tests:
+      - {name: t1, description: "the screen shows 'Hello, world!'", check: __stdout__, expect: "Hello, world!\n"}
+      - {name: t2, description: "only one line is shown", check: "__stdout__.count(chr(10))", expect: 1}
+      - {name: t3, description: "capital H, a comma and an exclamation mark", check: "__stdout__.strip()", expect: "Hello, world!"}
+    hints:
+      l2: |
+        Use the print function once. Put the words inside quote marks inside its round brackets, and copy the punctuation exactly.
+
+  - id: printing.02
+    title: Two lines about fruit
+    difficulty: 1
+    kc_count: 1
+    prompt: |
+      Show these two lines, one under the other:
+
+      ```
+      I like mangoes
+      They are sweet
+      ```
+    starter: |
+      # Show the two lines
+    solution: |
+      print("I like mangoes")
+      print("They are sweet")
+    tests:
+      - {name: t1, description: "both lines appear in order", check: __stdout__, expect: "I like mangoes\nThey are sweet\n"}
+      - {name: t2, description: "the first line is 'I like mangoes'", check: "__stdout__.splitlines()[0]", expect: I like mangoes}
+      - {name: t3, description: "there are exactly two lines", check: "len(__stdout__.splitlines())", expect: 2}
+    hints:
+      l2: |
+        Each print makes one line. You need two lines, so think about how many times to print, and in which order.
+
+  - id: printing.03
+    title: Let Python do the sum
+    difficulty: 1
+    kc_count: 1
+    prompt: |
+      You scored 7 points in the first game and 5 in the second. Make Python **work out and show** the total. Don't type 12 yourself!
+    starter: |
+      # Show 7 + 5 (let Python add it up)
+    solution: |
+      print(7 + 5)
+    tests:
+      - {name: t1, description: "the screen shows 12", check: __stdout__, expect: "12\n"}
+      - {name: t2, description: "only the number is shown", check: "__stdout__.strip()", expect: "12"}
+      - {name: t3, description: "one line only", check: "len(__stdout__.splitlines())", expect: 1}
+    hints:
+      l2: |
+        Numbers don't need quote marks. If you give print a sum without quotes, Python works it out first and shows the answer.
+
+  - id: printing.04
+    title: Words and a number together
+    difficulty: 2
+    kc_count: 2
+    prompt: |
+      Show `Score: 10` using **one** print. Put the text and the number in the print separately, with a comma between them.
+    starter: |
+      # Show Score: 10 with one print
+    solution: |
+      print("Score:", 10)
+    tests:
+      - {name: t1, description: "the screen shows 'Score: 10'", check: __stdout__, expect: "Score: 10\n"}
+      - {name: t2, description: "there is one space between the colon and 10", check: "' ' in __stdout__ and '  ' not in __stdout__", expect: true}
+      - {name: t3, description: "one line only", check: "len(__stdout__.splitlines())", expect: 1}
+    hints:
+      l2: |
+        Print can take several things separated by commas. It puts one space between them for you, so you don't need a space inside the quotes.
+
+  - id: printing.05
+    title: A box of stars
+    difficulty: 2
+    kc_count: 2
+    prompt: |
+      Draw this box of stars (three rows of five):
+
+      ```
+      *****
+      *****
+      *****
+      ```
+
+      Tip: text can be multiplied by a number to repeat it.
+    starter: |
+      # Draw three rows of five stars
+    solution: |
+      print("*" * 5)
+      print("*" * 5)
+      print("*" * 5)
+    tests:
+      - {name: t1, description: "three rows of five stars", check: __stdout__, expect: "*****\n*****\n*****\n"}
+      - {name: t2, description: "each row has exactly 5 stars", check: "[len(r) for r in __stdout__.splitlines()]", expect: [5, 5, 5]}
+      - {name: t3, description: "there are 3 rows", check: "len(__stdout__.splitlines())", expect: 3}
+    hints:
+      l2: |
+        Make one row first. A star in quotes, multiplied by how many you want, makes a row. Then show that row as many times as there are rows.
+
+  - id: printing.06
+    title: A party invitation
+    difficulty: 3
+    kc_count: 2
+    prompt: |
+      Your friend's name is stored in `friend` (already set for you). Show `Hi Asha, come to my party!`, but use the name in `friend` so it works for anyone.
+    starter: |
+      # friend is already set for you, e.g. friend = "Asha"
+    solution: |
+      print(f"Hi {friend}, come to my party!")
+    tests:
+      - {name: t1, description: "with Asha it says 'Hi Asha, come to my party!'", setup: "friend = 'Asha'", check: __stdout__, expect: "Hi Asha, come to my party!\n"}
+      - {name: t2, description: "with Ravi it says 'Hi Ravi, come to my party!'", setup: "friend = 'Ravi'", check: __stdout__, expect: "Hi Ravi, come to my party!\n"}
+      - {name: t3, description: "the comma comes straight after the name", setup: "friend = 'Zoe'", check: "'Zoe,' in __stdout__", expect: true}
+    hints:
+      l2: |
+        Put an f just before the opening quote mark. Inside the text, curly brackets around a name drop that name's value into the sentence.
+
+  - id: printing.07
+    title: Dashes between letters
+    difficulty: 3
+    kc_count: 2
+    prompt: |
+      Show `A-B-C` using **one** print with three separate pieces `"A"`, `"B"` and `"C"`. Change what print puts between them.
+    starter: |
+      # Show A-B-C with one print and three pieces
+    solution: |
+      print("A", "B", "C", sep="-")
+    tests:
+      - {name: t1, description: "the screen shows 'A-B-C'", check: __stdout__, expect: "A-B-C\n"}
+      - {name: t2, description: "no spaces are shown", check: "' ' in __stdout__", expect: false}
+      - {name: t3, description: "one line only", check: "len(__stdout__.splitlines())", expect: 1}
+    hints:
+      l2: |
+        Print normally puts a space between pieces. It has a setting called sep (short for separator) that you can change to any text, given after the pieces.

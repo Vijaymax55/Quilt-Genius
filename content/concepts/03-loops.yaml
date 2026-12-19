@@ -1,0 +1,309 @@
+slug: loops
+order: 3
+display_name: Loops
+docs:
+  - title: "for statements"
+    url: https://docs.python.org/3/tutorial/controlflow.html#for-statements
+  - title: "The range() function"
+    url: https://docs.python.org/3/tutorial/controlflow.html#the-range-function
+  - title: "while loops (first steps)"
+    url: https://docs.python.org/3/tutorial/introduction.html#first-steps-towards-programming
+problems:
+  - id: loops.01
+    title: Total monthly sales
+    kc_count: 2
+    has_edge_case: true
+    prompt: |
+      `sales` is a list of monthly sales figures (already defined).
+
+      Use a loop to add them up and store the result in `total`.
+    starter: |
+      # `sales` is already defined for you, e.g. [120, 90, 150]
+      # Add them up with a loop and store the result in `total`.
+    solution: |
+      total = 0
+      for amount in sales:
+          total = total + amount
+    tests:
+      - {name: t1, description: "[120, 90, 150] totals 360", setup: "sales = [120, 90, 150]", check: total, expect: 360}
+      - {name: t2, description: "[5] totals 5", setup: "sales = [5]", check: total, expect: 5}
+      - {name: t3, description: "an empty list totals 0", setup: "sales = []", check: total, expect: 0}
+    hints:
+      l1: |
+        A `for` loop visits each item in a list in turn. To build up a total, you keep a running value that starts at zero and grows each time round.
+      l2: |
+        Before the loop, create the running total with a starting value of nothing. Inside the loop, add the current month's figure to it. After the loop finishes, the running total holds the answer.
+      l4:
+        problem: |
+          `quantities` is a list of items ordered by each customer. Store how many customers ordered more than 10 items in `big_orders`.
+        solution: |
+          big_orders = 0
+          for q in quantities:
+              if q > 10:
+                  big_orders += 1
+        explanation: |
+          The counter starts at 0 before the loop and grows by one only when the condition holds. A running total works the same way, but adds the item itself.
+        prompt: "In a sentence: what does your running value add each time round, compared with this counter?"
+
+  - id: loops.02
+    title: Satisfied respondents
+    kc_count: 3
+    has_edge_case: true
+    prompt: |
+      `scores` is a list of satisfaction ratings from 1 to 5 (already defined).
+
+      Store how many ratings are 4 or higher in `satisfied`.
+    starter: |
+      # `scores` is already defined for you, e.g. [5, 3, 4, 2]
+      # Store how many ratings are 4 or higher in `satisfied`.
+    solution: |
+      satisfied = 0
+      for s in scores:
+          if s >= 4:
+              satisfied += 1
+    tests:
+      - {name: t1, description: "[5, 3, 4, 2] has 2 ratings of 4 or more", setup: "scores = [5, 3, 4, 2]", check: satisfied, expect: 2}
+      - {name: t2, description: "[1, 2, 3] has none", setup: "scores = [1, 2, 3]", check: satisfied, expect: 0}
+      - {name: t3, description: "[4, 4, 4] counts all three", setup: "scores = [4, 4, 4]", check: satisfied, expect: 3}
+    hints:
+      l1: |
+        Counting is a running total that goes up by one each time something qualifies. A loop can contain an `if`, so the counting only happens for some items.
+      l2: |
+        Start a counter at zero. Look at each rating in turn; whenever it reaches the cut-off, increase the counter by one. When every rating has been seen, the counter is the answer.
+      l4:
+        problem: |
+          `temperatures` is a list of daily readings. Store the sum of only the readings above 30 in `hot_total`.
+        solution: |
+          hot_total = 0
+          for t in temperatures:
+              if t > 30:
+                  hot_total += t
+        explanation: |
+          This adds the reading itself when it qualifies. Counting would add 1 instead, which is what your problem asks for.
+        prompt: "In a sentence: what would you add each time to count instead of sum?"
+
+  - id: loops.03
+    title: Highest reading
+    kc_count: 2
+    has_edge_case: true
+    prompt: |
+      `readings` is a non-empty list of numbers (already defined).
+
+      Using a loop (not `max`), store the largest reading in `largest`.
+    starter: |
+      # `readings` is already defined for you, e.g. [12, 45, 7]
+      # Store the largest reading in `largest` using a loop.
+    solution: |
+      largest = readings[0]
+      for r in readings:
+          if r > largest:
+              largest = r
+    tests:
+      - {name: t1, description: "[12, 45, 7] has largest 45", setup: "readings = [12, 45, 7]", check: largest, expect: 45}
+      - {name: t2, description: "all negative [-3, -1, -8] has largest -1", setup: "readings = [-3, -1, -8]", check: largest, expect: -1}
+      - {name: t3, description: "a single reading [9] is the largest", setup: "readings = [9]", check: largest, expect: 9}
+    hints:
+      l1: |
+        To find the biggest value, keep track of the best one seen so far and replace it whenever something bigger comes along. The starting value matters: it must not be bigger than every real reading.
+      l2: |
+        Start your "best so far" with the first reading in the list. Then look at each reading; if it beats the best so far, it becomes the new best. At the end, the best so far is the largest.
+      l4:
+        problem: |
+          `prices` is a non-empty list. Store the smallest price in `cheapest` without using `min`.
+        solution: |
+          cheapest = prices[0]
+          for p in prices[1:]:
+              cheapest = p if p < cheapest else cheapest
+        explanation: |
+          Starting from the first price avoids guessing a starting number. Starting at 0 would break when every value is negative (for a largest) or positive (for a smallest).
+        prompt: "In a sentence: why is starting from the first item safer than starting from 0?"
+
+  - id: loops.04
+    title: Running balance
+    kc_count: 3
+    has_edge_case: true
+    prompt: |
+      `deposits` is a list of amounts paid in each week (already defined).
+
+      Store a list of the running balance after each week in `balances`. For `[100, 50, 25]` it is `[100, 150, 175]`.
+    starter: |
+      # `deposits` is already defined for you.
+      # Store the running balance after each week in `balances`.
+    solution: |
+      balances = []
+      running = 0
+      for d in deposits:
+          running += d
+          balances.append(running)
+    tests:
+      - {name: t1, description: "[100, 50, 25] gives [100, 150, 175]", setup: "deposits = [100, 50, 25]", check: balances, expect: [100, 150, 175]}
+      - {name: t2, description: "a withdrawal [100, -30] gives [100, 70]", setup: "deposits = [100, -30]", check: balances, expect: [100, 70]}
+      - {name: t3, description: "no deposits gives an empty list", setup: "deposits = []", check: balances, expect: []}
+    hints:
+      l1: |
+        This combines two patterns: a running total, and building a new list by adding one item to it at a time with `append`.
+      l2: |
+        Create an empty list for the results and a running total at zero. For each week, add the deposit to the running total and then record the running total at the end of the results list.
+      l4:
+        problem: |
+          `items` is a list of prices. Store a list of each price with 18% tax added, rounded to 2 places, in `with_tax`.
+        solution: |
+          with_tax = []
+          for price in items:
+              with_tax.append(round(price * 1.18, 2))
+        explanation: |
+          Each time round, one new value is calculated and appended. Your problem also needs a value that carries over between rounds.
+        prompt: "In a sentence: what does your loop need to remember from one week to the next?"
+
+  - id: loops.05
+    title: Months to reach a target
+    kc_count: 3
+    has_edge_case: true
+    prompt: |
+      You have `savings` now, add `monthly` each month, and want to reach `target` (all already defined, `monthly` is positive).
+
+      Using a `while` loop, store how many months it takes in `months`. If savings already reach the target, it is 0.
+    starter: |
+      # `savings`, `monthly` and `target` are already defined for you.
+      # Store the number of months needed in `months`.
+    solution: |
+      months = 0
+      while savings < target:
+          savings += monthly
+          months += 1
+    tests:
+      - {name: t1, description: "from 1000, adding 500 a month to reach 3000 takes 4 months", setup: "savings = 1000\nmonthly = 500\ntarget = 3000", check: months, expect: 4}
+      - {name: t2, description: "already at the target takes 0 months", setup: "savings = 5000\nmonthly = 100\ntarget = 5000", check: months, expect: 0}
+      - {name: t3, description: "from 0, adding 300 to reach 1000 takes 4 months", setup: "savings = 0\nmonthly = 300\ntarget = 1000", check: months, expect: 4}
+    hints:
+      l1: |
+        A `while` loop repeats as long as its condition is true. Something inside the loop must change, so the condition eventually becomes false; otherwise it never stops.
+      l2: |
+        Keep a count of months starting at zero. While the savings are still below the target, add one month's saving and add one to the count. When the loop stops, the count is the answer.
+      l4:
+        problem: |
+          A population of `start` grows by 10% a year. Store the number of years until it doubles in `years`.
+        solution: |
+          years = 0
+          size = start
+          while size < 2 * start:
+              size = size * 1.1
+              years = years + 1
+        explanation: |
+          Each pass changes `size`, which moves the condition toward false. Counting passes gives the number of years.
+        prompt: "In a sentence: which variable in your problem must change to let the loop stop?"
+
+  - id: loops.06
+    title: Counting "yes"
+    kc_count: 3
+    has_edge_case: true
+    prompt: |
+      `answers` is a list of text answers like `"Yes"`, `"no"`, `"YES"` (already defined).
+
+      Store how many answers are "yes" in any mix of capital letters in `yes_count`.
+    starter: |
+      # `answers` is already defined for you.
+      # Store how many answers are "yes" (any capitalisation) in `yes_count`.
+    solution: |
+      yes_count = 0
+      for a in answers:
+          if a.lower() == "yes":
+              yes_count += 1
+    tests:
+      - {name: t1, description: "['Yes', 'no', 'YES'] has 2", setup: "answers = ['Yes', 'no', 'YES']", check: yes_count, expect: 2}
+      - {name: t2, description: "['no', 'No'] has 0", setup: "answers = ['no', 'No']", check: yes_count, expect: 0}
+      - {name: t3, description: "'yEs' also counts", setup: "answers = ['yEs', 'yes']", check: yes_count, expect: 2}
+    hints:
+      l1: |
+        Text comparison is exact: "Yes" and "yes" are different. Converting text to one case first, for example with the `lower` method, makes the comparison ignore capitals.
+      l2: |
+        Start a counter at zero. For each answer, make a lower-case version of it and compare that with the lower-case word. Count the ones that match.
+      l4:
+        problem: |
+          `cities` is a list of names typed by hand. Store how many are "delhi" in any capitalisation, ignoring spaces around them, in `delhi_rows`.
+        solution: |
+          delhi_rows = 0
+          for c in cities:
+              delhi_rows += c.strip().upper() == "DELHI"
+        explanation: |
+          `strip` removes spaces at the ends, and `upper` normalises case. Adding `True` counts as adding 1, though an `if` is clearer.
+        prompt: "In a sentence: which normalising step from this example does your problem need?"
+
+  - id: loops.07
+    title: Numbered district list
+    kc_count: 2
+    has_edge_case: false
+    prompt: |
+      `districts` is a list of names (already defined). Print one line per district, numbered from 1, like:
+
+      ```
+      1. North
+      2. South
+      ```
+    starter: |
+      # `districts` is already defined for you.
+      # Print a numbered line for each district, starting at 1.
+    solution: |
+      number = 1
+      for d in districts:
+          print(f"{number}. {d}")
+          number += 1
+    tests:
+      - {name: t1, description: "['North', 'South'] prints two numbered lines", setup: "districts = ['North', 'South']", check: __stdout__, expect: "1. North\n2. South\n"}
+      - {name: t2, description: "a single district prints '1. Pune'", setup: "districts = ['Pune']", check: __stdout__, expect: "1. Pune\n"}
+      - {name: t3, description: "three districts are numbered 1 to 3", setup: "districts = ['A', 'B', 'C']", check: __stdout__, expect: "1. A\n2. B\n3. C\n"}
+    hints:
+      l1: |
+        Printing inside a loop produces one line per item. To show a position number alongside, you need a number that goes up each time, or the built-in `enumerate`.
+      l2: |
+        Keep a number that starts at one. For each district, print the number, a full stop, a space and the name, then increase the number. Check the exact spacing against the example.
+      l4:
+        problem: |
+          `tasks` is a list. Print each as `Task A: <name>`, `Task B: <name>` and so on, using letters.
+        solution: |
+          letters = "ABCDEFGHIJ"
+          for i, t in enumerate(tasks):
+              print("Task " + letters[i] + ": " + t)
+        explanation: |
+          `enumerate` gives a position (from 0) and the item together. Here the position picks a letter; in your problem you need a number starting at 1.
+        prompt: "In a sentence: where does your line's number come from, and where does it start?"
+
+  - id: loops.08
+    title: First fall
+    kc_count: 3
+    has_edge_case: true
+    prompt: |
+      `changes` is a list of month-on-month changes (already defined).
+
+      Store the position (index, starting at 0) of the first negative change in `first_drop`. If there is none, store `-1`.
+    starter: |
+      # `changes` is already defined for you.
+      # Store the index of the first negative change, or -1, in `first_drop`.
+    solution: |
+      first_drop = -1
+      for i in range(len(changes)):
+          if changes[i] < 0:
+              first_drop = i
+              break
+    tests:
+      - {name: t1, description: "[5, 3, -2, -4] first falls at index 2", setup: "changes = [5, 3, -2, -4]", check: first_drop, expect: 2}
+      - {name: t2, description: "[-1, 2] first falls at index 0", setup: "changes = [-1, 2]", check: first_drop, expect: 0}
+      - {name: t3, description: "no negative changes gives -1", setup: "changes = [1, 2, 3]", check: first_drop, expect: -1}
+    hints:
+      l1: |
+        Looping over positions (with `range` and `len`) lets you know where you are in the list. `break` stops a loop early, which is how you keep the *first* match rather than the last.
+      l2: |
+        Start by assuming there is no fall. Walk through the positions in order; at the first position holding a negative value, record that position and stop looking.
+      l4:
+        problem: |
+          `names` is a list. Store the index of the first name longer than 10 letters in `long_at`, or `None` if there is none.
+        solution: |
+          long_at = None
+          i = 0
+          while i < len(names) and long_at is None:
+              if len(names[i]) > 10:
+                  long_at = i
+              i += 1
+        explanation: |
+          Stopping once a match is found keeps the first one. A `for` loop with `break` is a shorter way to do the same.
+        prompt: "In a sentence: what would go wrong in your problem without stopping at the first match?"

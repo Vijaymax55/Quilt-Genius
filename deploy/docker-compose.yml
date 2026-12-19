@@ -1,0 +1,37 @@
+# Trial deployment on one small VPS: Quilt + Postgres. Put a TLS reverse proxy (e.g. Caddy) in front.
+# The arm map and the identity store are NOT on this host's study volume (see README, "Deploy").
+services:
+  db:
+    image: postgres:16
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: quilt
+      POSTGRES_USER: quilt
+      POSTGRES_PASSWORD_FILE: /run/secrets/pg_password
+    secrets: [pg_password]
+    volumes: [pgdata:/var/lib/postgresql/data]
+
+  app:
+    build: ..
+    restart: unless-stopped
+    depends_on: [db]
+    env_file: ../.env            # QUILT_ENV=trial, QUILT_DATABASE_URL=postgresql+psycopg://quilt:...@db:5432/quilt
+    environment:
+      QUILT_ARM_MAP: /run/secrets/arm_map
+    secrets: [arm_map]
+    ports: ["127.0.0.1:8765:8765"]
+    read_only: true
+    tmpfs: [/tmp]
+    volumes: [quiltvar:/srv/quilt/var]   # LLM request log (participant codes only)
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    pids_limit: 256
+    mem_limit: 1g
+
+secrets:
+  pg_password: {file: ./secrets/pg_password}
+  arm_map: {file: ./secrets/arm_map.json}
+
+volumes:
+  pgdata:
+  quiltvar:

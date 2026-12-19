@@ -1,0 +1,165 @@
+slug: numbers
+order: 102
+trial: false
+display_name: Numbers
+docs:
+  - title: "Using Python as a calculator"
+    url: https://docs.python.org/3/tutorial/introduction.html#numbers
+hint_defaults:
+  l1: |
+    Python can do maths: `+` adds, `-` takes away, `*` multiplies, `/` divides. `//` divides and keeps only the whole number, and `%` gives what is left over. A name and `=` store an answer to use later.
+  l4:
+    problem: |
+      A week has 7 days. Given `weeks`, store how many days that is in `days`, plus 2 extra holiday days.
+    solution: |
+      days = weeks * 7 + 2
+    explanation: |
+      Python works out the right-hand side first (multiply, then add) and stores the answer under the name on the left.
+    prompt: "In a sentence: which maths sign does your problem need?"
+problems:
+  - id: numbers.01
+    title: Pocket money
+    difficulty: 1
+    kc_count: 1
+    prompt: |
+      You got `monday` rupees on Monday and `tuesday` rupees on Tuesday (both already set). Store how much you have altogether in `total`.
+    starter: |
+      # monday and tuesday are already set for you
+      # store the total in total
+    solution: |
+      total = monday + tuesday
+    tests:
+      - {name: t1, description: "20 and 30 make 50", setup: "monday = 20\ntuesday = 30", check: total, expect: 50}
+      - {name: t2, description: "5 and 0 make 5", setup: "monday = 5\ntuesday = 0", check: total, expect: 5}
+      - {name: t3, description: "15 and 25 make 40", setup: "monday = 15\ntuesday = 25", check: total, expect: 40}
+    hints:
+      l2: |
+        Add the two amounts together and store the answer under the name total. The name goes on the left of the equals sign.
+
+  - id: numbers.02
+    title: Packs of pencils
+    difficulty: 1
+    kc_count: 1
+    prompt: |
+      There are `packs` packs of pencils and each pack has `per_pack` pencils (already set). Store the number of pencils in `pencils`.
+    starter: |
+      # packs and per_pack are already set for you
+    solution: |
+      pencils = packs * per_pack
+    tests:
+      - {name: t1, description: "3 packs of 10 is 30 pencils", setup: "packs = 3\nper_pack = 10", check: pencils, expect: 30}
+      - {name: t2, description: "1 pack of 12 is 12 pencils", setup: "packs = 1\nper_pack = 12", check: pencils, expect: 12}
+      - {name: t3, description: "0 packs is 0 pencils", setup: "packs = 0\nper_pack = 8", check: pencils, expect: 0}
+    hints:
+      l2: |
+        Several packs, each with the same number inside: that's multiplication. Python's multiply sign is the star.
+
+  - id: numbers.03
+    title: Sharing sweets
+    difficulty: 1
+    kc_count: 2
+    prompt: |
+      Share `sweets` equally between `friends` (already set). Store how many **whole** sweets each friend gets in `each`.
+    starter: |
+      # sweets and friends are already set for you
+    solution: |
+      each = sweets // friends
+    tests:
+      - {name: t1, description: "20 sweets for 4 friends is 5 each", setup: "sweets = 20\nfriends = 4", check: each, expect: 5}
+      - {name: t2, description: "10 sweets for 3 friends is 3 each (whole sweets only)", setup: "sweets = 10\nfriends = 3", check: each, expect: 3}
+      - {name: t3, description: "the answer is a whole number", setup: "sweets = 9\nfriends = 2", check: "type(each).__name__", expect: int}
+    hints:
+      l2: |
+        Ordinary division can give a decimal. There is a second division sign, written as two slashes, that keeps only the whole number.
+
+  - id: numbers.04
+    title: Sweets left over
+    difficulty: 2
+    kc_count: 2
+    prompt: |
+      Share `sweets` between `friends` (already set). Store how many whole sweets each gets in `each`, and how many are left over in `left`.
+    starter: |
+      # sweets and friends are already set for you
+    solution: |
+      each = sweets // friends
+      left = sweets % friends
+    tests:
+      - {name: t1, description: "10 sweets, 3 friends: 3 each", setup: "sweets = 10\nfriends = 3", check: each, expect: 3}
+      - {name: t2, description: "10 sweets, 3 friends: 1 left over", setup: "sweets = 10\nfriends = 3", check: left, expect: 1}
+      - {name: t3, description: "12 sweets, 4 friends: 3 each and 0 left", setup: "sweets = 12\nfriends = 4", check: "[each, left]", expect: [3, 0]}
+    hints:
+      l2: |
+        Work out the whole share first. For the leftovers, Python has a sign (the percent sign) that gives the remainder after dividing.
+
+  - id: numbers.05
+    title: The school garden
+    difficulty: 2
+    kc_count: 2
+    prompt: |
+      A rectangular garden is `length` metres long and `width` metres wide (already set). Store its area in `area` and the distance all the way round in `perimeter`.
+    starter: |
+      # length and width are already set for you
+    solution: |
+      area = length * width
+      perimeter = 2 * (length + width)
+    tests:
+      - {name: t1, description: "5 by 3 has area 15", setup: "length = 5\nwidth = 3", check: area, expect: 15}
+      - {name: t2, description: "5 by 3 has perimeter 16", setup: "length = 5\nwidth = 3", check: perimeter, expect: 16}
+      - {name: t3, description: "a 4 by 4 square: area 16, perimeter 16", setup: "length = 4\nwidth = 4", check: "[area, perimeter]", expect: [16, 16]}
+    hints:
+      l2: |
+        Area is length times width. Going all the way round, you walk each side once: two lengths and two widths. Use brackets so the adding happens before the doubling.
+
+  - id: numbers.06
+    title: Average test mark
+    difficulty: 2
+    kc_count: 2
+    prompt: |
+      You scored `maths`, `science` and `english` (already set). Store the average of the three in `average`.
+    starter: |
+      # maths, science and english are already set for you
+    solution: |
+      average = (maths + science + english) / 3
+    tests:
+      - {name: t1, description: "80, 90 and 70 average 80", setup: "maths = 80\nscience = 90\nenglish = 70", check: average, expect: 80}
+      - {name: t2, description: "10, 20 and 30 average 20", setup: "maths = 10\nscience = 20\nenglish = 30", check: average, expect: 20}
+      - {name: t3, description: "50, 50 and 51 average about 50.33", setup: "maths = 50\nscience = 50\nenglish = 51", check: average, expect: 50.3333333333}
+    hints:
+      l2: |
+        Add all three marks, then divide by how many marks there are. Brackets make sure the whole total is divided.
+
+  - id: numbers.07
+    title: Hot or cold?
+    difficulty: 3
+    kc_count: 2
+    prompt: |
+      Change `celsius` (already set) into Fahrenheit and store it in `fahrenheit`. The rule is: multiply by 9, divide by 5, then add 32.
+    starter: |
+      # celsius is already set for you
+    solution: |
+      fahrenheit = celsius * 9 / 5 + 32
+    tests:
+      - {name: t1, description: "100 °C is 212 °F", setup: "celsius = 100", check: fahrenheit, expect: 212}
+      - {name: t2, description: "0 °C is 32 °F", setup: "celsius = 0", check: fahrenheit, expect: 32}
+      - {name: t3, description: "37 °C is 98.6 °F", setup: "celsius = 37", check: fahrenheit, expect: 98.6}
+    hints:
+      l2: |
+        Follow the rule in order: multiply, divide, then add. Python does multiply and divide before add, so it already follows that order.
+
+  - id: numbers.08
+    title: Area of a round table
+    difficulty: 3
+    kc_count: 3
+    prompt: |
+      A round table has radius `r` (already set). Store its area in `area`, rounded to 2 decimal places. Use 3.14 for pi. Area is pi times the radius times itself. Python's `**` means "to the power of".
+    starter: |
+      # r is already set for you
+    solution: |
+      area = round(3.14 * r ** 2, 2)
+    tests:
+      - {name: t1, description: "radius 1 gives 3.14", setup: "r = 1", check: area, expect: 3.14}
+      - {name: t2, description: "radius 2 gives 12.56", setup: "r = 2", check: area, expect: 12.56}
+      - {name: t3, description: "radius 1.5 gives 7.07", setup: "r = 1.5", check: area, expect: 7.07}
+    hints:
+      l2: |
+        Square the radius (multiply it by itself, or raise it to the power two), multiply by 3.14, then round the answer to two places with round.

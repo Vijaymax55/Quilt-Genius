@@ -1,0 +1,287 @@
+slug: text
+order: 9
+display_name: Cleaning text
+docs:
+  - title: "String methods"
+    url: https://docs.python.org/3/library/stdtypes.html#string-methods
+  - title: "Formatted string literals (f-strings)"
+    url: https://docs.python.org/3/tutorial/inputoutput.html#formatted-string-literals
+  - title: "Format specification mini-language"
+    url: https://docs.python.org/3/library/string.html#formatspec
+problems:
+  - id: text.01
+    title: Tidy a name
+    kc_count: 2
+    has_edge_case: true
+    prompt: |
+      Write `tidy_name(raw)` that removes spaces from both ends and puts the name in title case (first letter of each word capital).
+
+      `tidy_name("  asha RAO ")` returns `"Asha Rao"`.
+    starter: |
+      def tidy_name(raw):
+          pass
+    solution: |
+      def tidy_name(raw):
+          return raw.strip().title()
+    tests:
+      - {name: t1, description: "'  asha RAO ' becomes 'Asha Rao'", check: "tidy_name('  asha RAO ')", expect: Asha Rao}
+      - {name: t2, description: "'VIKRAM' becomes 'Vikram'", check: "tidy_name('VIKRAM')", expect: Vikram}
+      - {name: t3, description: "an already tidy name is unchanged", check: "tidy_name('Meena Iyer')", expect: Meena Iyer}
+    hints:
+      l1: |
+        Text values have methods that return a changed copy: some remove surrounding spaces, some change capitalisation. Methods can be chained, one after another.
+      l2: |
+        First remove the spaces around the name, then convert the result so each word starts with a capital and the rest is lower case. Return that.
+      l4:
+        problem: |
+          Write `shout(message)` that returns the message in capitals with an exclamation mark, ignoring surrounding spaces.
+        solution: |
+          def shout(message):
+              cleaned = message.strip()
+              return cleaned.upper() + "!"
+        explanation: |
+          Each string method returns a new value; the original text is never changed in place.
+        prompt: "In a sentence: which two text methods does your problem need, and in what order?"
+
+  - id: text.02
+    title: Year from a case code
+    kc_count: 2
+    has_edge_case: false
+    prompt: |
+      Case codes look like `"DL-2024-017"`: a state, a year and a number, separated by dashes. Write `case_year(code)` that returns the year as an `int`.
+    starter: |
+      def case_year(code):
+          pass
+    solution: |
+      def case_year(code):
+          parts = code.split("-")
+          return int(parts[1])
+    tests:
+      - {name: t1, description: "'DL-2024-017' returns 2024", check: "case_year('DL-2024-017')", expect: 2024}
+      - {name: t2, description: "'MH-1999-5' returns 1999", check: "case_year('MH-1999-5')", expect: 1999}
+      - {name: t3, description: "returns a number, not text", check: "case_year('KA-2020-1') + 1", expect: 2021}
+    hints:
+      l1: |
+        `split` with a separator breaks text into a list of pieces. You can then pick a piece by its position and convert it.
+      l2: |
+        Split the code at each dash into its pieces. The year is the piece in the middle position; convert it to a whole number and return it.
+      l4:
+        problem: |
+          Dates arrive as `"17/08/2024"`. Write `month_of(date)` that returns the month as an int.
+        solution: |
+          def month_of(date):
+              day, month, year = date.split("/")
+              return int(month)
+        explanation: |
+          Splitting and unpacking into named variables makes it clear which piece is which.
+        prompt: "In a sentence: what is your separator, and which position holds the year?"
+
+  - id: text.03
+    title: Word count
+    kc_count: 2
+    has_edge_case: true
+    prompt: |
+      Write `word_count(comment)` that returns the number of words in a free-text survey comment. Words are separated by any amount of whitespace.
+    starter: |
+      def word_count(comment):
+          pass
+    solution: |
+      def word_count(comment):
+          return len(comment.split())
+    tests:
+      - {name: t1, description: "'service was quick' has 3 words", check: "word_count('service was quick')", expect: 3}
+      - {name: t2, description: "extra spaces do not add words", check: "word_count('  too   many  spaces ')", expect: 3}
+      - {name: t3, description: "an empty comment has 0 words", check: "word_count('')", expect: 0}
+    hints:
+      l1: |
+        `split` with no argument splits on any run of whitespace and ignores spaces at the ends, so it never produces empty pieces.
+      l2: |
+        Break the comment into words and return how many words there are.
+      l4:
+        problem: |
+          Write `line_count(text)` that returns the number of non-empty lines in a block of text.
+        solution: |
+          def line_count(text):
+              return len([ln for ln in text.splitlines() if ln.strip()])
+        explanation: |
+          `splitlines` breaks on newlines. The filter drops empty lines, which `split()` on words already does for you.
+        prompt: "In a sentence: why does split with no argument handle extra spaces well?"
+
+  - id: text.04
+    title: Clean phone numbers
+    kc_count: 2
+    has_edge_case: true
+    prompt: |
+      Write `digits_only(phone)` that returns the phone number with all spaces and dashes removed.
+
+      `digits_only("98-765 43210")` returns `"9876543210"`.
+    starter: |
+      def digits_only(phone):
+          pass
+    solution: |
+      def digits_only(phone):
+          return phone.replace(" ", "").replace("-", "")
+    tests:
+      - {name: t1, description: "'98-765 43210' becomes '9876543210'", check: "digits_only('98-765 43210')", expect: "9876543210"}
+      - {name: t2, description: "an already clean number is unchanged", check: "digits_only('1234567890')", expect: "1234567890"}
+      - {name: t3, description: "'+91 98 76' keeps the plus: '+919876'", check: "digits_only('+91 98 76')", expect: "+919876"}
+    hints:
+      l1: |
+        `replace` returns a copy of text with every occurrence of one piece swapped for another. Replacing with empty text removes it.
+      l2: |
+        Remove every space, then remove every dash from that result, and return what is left.
+      l4:
+        problem: |
+          Write `snake(label)` that turns `"Total Monthly Sales"` into `"total_monthly_sales"`.
+        solution: |
+          def snake(label):
+              return "_".join(label.lower().split())
+        explanation: |
+          Splitting into words and joining with an underscore swaps spaces for underscores. `replace` is another route.
+        prompt: "In a sentence: what are you removing, and what are you replacing it with?"
+
+  - id: text.05
+    title: Format rupees
+    kc_count: 2
+    has_edge_case: false
+    prompt: |
+      Write `rupees(amount)` that returns the amount as text with a `Rs ` prefix, thousands separators and two decimal places.
+
+      `rupees(1234.5)` returns `"Rs 1,234.50"`.
+    starter: |
+      def rupees(amount):
+          pass
+    solution: |
+      def rupees(amount):
+          return f"Rs {amount:,.2f}"
+    tests:
+      - {name: t1, description: "1234.5 becomes 'Rs 1,234.50'", check: "rupees(1234.5)", expect: "Rs 1,234.50"}
+      - {name: t2, description: "7 becomes 'Rs 7.00'", check: "rupees(7)", expect: "Rs 7.00"}
+      - {name: t3, description: "1000000 becomes 'Rs 1,000,000.00'", check: "rupees(1000000)", expect: "Rs 1,000,000.00"}
+    hints:
+      l1: |
+        f-strings can format numbers using a format code after a colon inside the braces. Codes control decimal places and whether to add separators between thousands.
+      l2: |
+        Build text that starts with the prefix and then the amount, formatted with a thousands separator and exactly two decimal places. The format codes are in the documentation for the format mini-language.
+      l4:
+        problem: |
+          Write `pct(x)` that turns `0.1234` into `"12.3%"`.
+        solution: |
+          def pct(x):
+              return "{:.1%}".format(x)
+        explanation: |
+          `.1%` multiplies by 100, keeps one decimal place and adds a percent sign. A comma in a format code adds thousands separators.
+        prompt: "In a sentence: which two formatting effects does your problem need?"
+
+  - id: text.06
+    title: Make a file-friendly title
+    kc_count: 2
+    has_edge_case: true
+    prompt: |
+      Write `slug(title)` that lower-cases the title and joins its words with dashes.
+
+      `slug("Monthly Report  June")` returns `"monthly-report-june"`.
+    starter: |
+      def slug(title):
+          pass
+    solution: |
+      def slug(title):
+          return "-".join(title.lower().split())
+    tests:
+      - {name: t1, description: "'Monthly Report  June' gives 'monthly-report-june'", check: "slug('Monthly Report  June')", expect: monthly-report-june}
+      - {name: t2, description: "one word 'Budget' gives 'budget'", check: "slug('Budget')", expect: budget}
+      - {name: t3, description: "surrounding spaces are dropped", check: "slug('  Q3 Plan ')", expect: q3-plan}
+    hints:
+      l1: |
+        `join` is the opposite of `split`: it glues a list of text pieces together with a chosen separator between them.
+      l2: |
+        Make the title lower case, break it into words (which also drops extra spaces), and join the words back together with a dash between each.
+      l4:
+        problem: |
+          Write `hashtag(phrase)` that turns `"clean water now"` into `"#CleanWaterNow"`.
+        solution: |
+          def hashtag(phrase):
+              words = [w.capitalize() for w in phrase.split()]
+              return "#" + "".join(words)
+        explanation: |
+          `"".join` glues with nothing between; your problem needs a dash as the glue.
+        prompt: "In a sentence: what separator goes between your words?"
+
+  - id: text.07
+    title: Mask an account number
+    kc_count: 2
+    has_edge_case: true
+    prompt: |
+      Write `mask(account)` that replaces every character except the last four with `X`.
+
+      `mask("1234567890")` returns `"XXXXXX7890"`. If the account has 4 or fewer characters, return it unchanged.
+    starter: |
+      def mask(account):
+          pass
+    solution: |
+      def mask(account):
+          if len(account) <= 4:
+              return account
+          return "X" * (len(account) - 4) + account[-4:]
+    tests:
+      - {name: t1, description: "'1234567890' becomes 'XXXXXX7890'", check: "mask('1234567890')", expect: XXXXXX7890}
+      - {name: t2, description: "'98765' becomes 'X8765'", check: "mask('98765')", expect: X8765}
+      - {name: t3, description: "'123' is returned unchanged", check: "mask('123')", expect: "123"}
+    hints:
+      l1: |
+        Text can be sliced like a list, and multiplying text by a number repeats it. Together they let you build a masked version of a value.
+      l2: |
+        Handle short values first by returning them as they are. Otherwise, make as many mask characters as there are characters before the last four, and add the last four characters after them.
+      l4:
+        problem: |
+          Write `redact_email(email)` that keeps the first letter and the domain: `"asha@ngo.org"` becomes `"a***@ngo.org"`.
+        solution: |
+          def redact_email(email):
+              name, domain = email.split("@")
+              return name[0] + "*" * 3 + "@" + domain
+        explanation: |
+          Slicing keeps the visible part, and `"*" * 3` makes the mask. Your problem's mask length depends on the input's length.
+        prompt: "In a sentence: how many mask characters does your problem need for a given account?"
+
+  - id: text.08
+    title: Normalise yes/no answers
+    kc_count: 3
+    has_edge_case: true
+    prompt: |
+      Write `normalise(answers)` that returns a new list where each answer becomes `"yes"`, `"no"` or `"unclear"`.
+
+      After stripping spaces and lower-casing: `"y"` or `"yes"` is `"yes"`; `"n"` or `"no"` is `"no"`; anything else is `"unclear"`.
+    starter: |
+      def normalise(answers):
+          pass
+    solution: |
+      def normalise(answers):
+          result = []
+          for a in answers:
+              a = a.strip().lower()
+              if a in ("y", "yes"):
+                  result.append("yes")
+              elif a in ("n", "no"):
+                  result.append("no")
+              else:
+                  result.append("unclear")
+          return result
+    tests:
+      - {name: t1, description: "['Yes', ' n ', 'maybe'] gives ['yes', 'no', 'unclear']", check: "normalise(['Yes', ' n ', 'maybe'])", expect: ["yes", "no", unclear]}
+      - {name: t2, description: "'Y' and 'NO' are recognised", check: "normalise(['Y', 'NO'])", expect: ["yes", "no"]}
+      - {name: t3, description: "an empty answer is 'unclear'", check: "normalise([''])", expect: [unclear]}
+    hints:
+      l1: |
+        Normalising means turning many spellings of the same thing into one standard value. Clean each value first (spaces, case), then compare it against the accepted spellings.
+      l2: |
+        Build a new list. For each answer, trim it and make it lower case, then decide which of the three standard labels it matches and add that label.
+      l4:
+        problem: |
+          Write `gender_code(values)` that maps `"m"`/`"male"` to `"M"`, `"f"`/`"female"` to `"F"`, and anything else to `"other"`, ignoring case and spaces.
+        solution: |
+          def gender_code(values):
+              table = {"m": "M", "male": "M", "f": "F", "female": "F"}
+              return [table.get(v.strip().lower(), "other") for v in values]
+        explanation: |
+          A dictionary can hold the accepted spellings, with `get` supplying the fallback. An if/elif chain works too.
+        prompt: "In a sentence: what cleaning happens before each comparison in your problem?"

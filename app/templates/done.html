@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% from "_macros.html" import icon %}
+{% block main %}
+<div class="page"><div class="card" style="text-align:center">
+  <span class="icon-tile" style="width:72px;height:72px;border-radius:22px;background:var(--good);color:var(--good-ink)">{{ icon("flag", "ic-xl") }}</span>
+  <p class="eyebrow" style="margin-top:1rem">Journey complete</p>
+  <h1>You've worked through every topic</h1>
+  <p class="muted">That's the whole journey. You can close Quilt now.</p>
+  <p><a class="btn primary" href="/journey">{{ icon("map") }}See your journey</a></p>
+</div></div>
+{% endblock %}

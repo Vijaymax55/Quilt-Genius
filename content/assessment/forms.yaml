@@ -1,0 +1,542 @@
+# Three parallel forms (F1, F2, F3). Same concept per position, same difficulty blueprint,
+# different surface story from each other and from anything practised (transfer items).
+# Pre-test and immediate post-test serve items 1-8; the delayed post-test serves all 10 (scored 0-30).
+# Each item is worth 3 points; auto score = 3 x share of checks passed; raters apply the rubric.
+
+rubric_common: &rubric |
+  - **3**: correct and complete; every requirement met (minor style issues are fine).
+  - **2**: right approach with one small slip (a boundary, rounding, or one missed case).
+  - **1**: partial: relevant code that shows part of the idea, but would not work as asked.
+  - **0**: blank, unrelated, or no meaningful attempt.
+
+forms:
+  F1:
+    items:
+      - id: F1.01
+        concept: variables
+        title: Fuel cost
+        prompt: |
+          A vehicle drove `km` kilometres and uses `km_per_litre`. Fuel costs `price_per_litre`. All three are defined.
+          Store the fuel cost for the trip, rounded to 2 decimal places, in `fuel_cost`.
+        starter: |
+          # km, km_per_litre and price_per_litre are defined for you.
+        solution: |
+          fuel_cost = round(km / km_per_litre * price_per_litre, 2)
+        rubric: *rubric
+        tests:
+          - {name: t1, setup: "km = 150\nkm_per_litre = 15\nprice_per_litre = 100", check: fuel_cost, expect: 1000.0}
+          - {name: t2, setup: "km = 100\nkm_per_litre = 12\nprice_per_litre = 105.5", check: fuel_cost, expect: 879.17}
+          - {name: t3, setup: "km = 0\nkm_per_litre = 10\nprice_per_litre = 90", check: fuel_cost, expect: 0.0}
+      - id: F1.02
+        concept: conditionals
+        title: Water quality label
+        prompt: |
+          A water sample has a `ph` value (defined). Store `"acidic"` in `label` if ph is below 6.5, `"alkaline"` if it is above 8.5, and `"safe"` otherwise (6.5 and 8.5 are safe).
+        starter: |
+          # ph is defined for you.
+        solution: |
+          if ph < 6.5:
+              label = "acidic"
+          elif ph > 8.5:
+              label = "alkaline"
+          else:
+              label = "safe"
+        rubric: *rubric
+        tests:
+          - {name: t1, setup: "ph = 5.9", check: label, expect: acidic}
+          - {name: t2, setup: "ph = 9.1", check: label, expect: alkaline}
+          - {name: t3, setup: "ph = 7", check: label, expect: safe}
+          - {name: t4, setup: "ph = 8.5", check: label, expect: safe}
+      - id: F1.03
+        concept: loops
+        title: Rainy days
+        prompt: |
+          `rainfall` is a list of daily rainfall in mm (defined). Using a loop, store the number of days with more than 10 mm in `rainy_days`.
+        starter: |
+          # rainfall is defined for you.
+        solution: |
+          rainy_days = 0
+          for r in rainfall:
+              if r > 10:
+                  rainy_days += 1
+        rubric: *rubric
+        tests:
+          - {name: t1, setup: "rainfall = [0, 12, 30, 10, 2]", check: rainy_days, expect: 2}
+          - {name: t2, setup: "rainfall = []", check: rainy_days, expect: 0}
+          - {name: t3, setup: "rainfall = [11, 11]", check: rainy_days, expect: 2}
+      - id: F1.04
+        concept: lists
+        title: Latest three entries
+        prompt: |
+          `log` is a list of entries, oldest first (defined). Store the three most recent entries, newest first, in `recent`. If there are fewer than three, include them all, newest first.
+        starter: |
+          # log is defined for you.
+        solution: |
+          recent = log[::-1][:3]
+        rubric: *rubric
+        tests:
+          - {name: t1, setup: "log = ['a', 'b', 'c', 'd']", check: recent, expect: [d, c, b]}
+          - {name: t2, setup: "log = ['x', 'y']", check: recent, expect: ["y", x]}
+          - {name: t3, setup: "log = []", check: recent, expect: []}
+      - id: F1.05
+        concept: dictionaries
+        title: Vaccination tally
+        prompt: |
+          `doses` is a list of vaccine names, one per dose given (defined). Store a dictionary from vaccine name to number of doses in `tally`.
+        starter: |
+          # doses is defined for you.
+        solution: |
+          tally = {}
+          for d in doses:
+              tally[d] = tally.get(d, 0) + 1
+        rubric: *rubric
+        tests:
+          - {name: t1, setup: "doses = ['polio', 'bcg', 'polio']", check: tally, expect: {polio: 2, bcg: 1}}
+          - {name: t2, setup: "doses = []", check: tally, expect: {}}
+          - {name: t3, setup: "doses = ['mmr']", check: tally, expect: {mmr: 1}}
+      - id: F1.06
+        concept: functions
+        title: Attendance percentage
+        prompt: |
+          Write `attendance(present, total_days)` returning the attendance percentage rounded to the nearest whole number, or `0` if `total_days` is 0.
+        starter: |
+          def attendance(present, total_days):
+              pass
+        solution: |
+          def attendance(present, total_days):
+              if total_days == 0:
+                  return 0
+              return round(present / total_days * 100)
+        rubric: *rubric
+        tests:
+          - {name: t1, check: "attendance(18, 20)", expect: 90}
+          - {name: t2, check: "attendance(1, 3)", expect: 33}
+          - {name: t3, check: "attendance(0, 0)", expect: 0}
+      - id: F1.07
+        concept: reading-files
+        title: Average from a file
+        prompt: |
+          `marks.txt` has one whole number per line. Store their average, rounded to 1 decimal place, in `avg_mark`.
+        starter: |
+          # marks.txt is ready to read.
+        solution: |
+          with open("marks.txt") as f:
+              nums = [int(x) for x in f]
+          avg_mark = round(sum(nums) / len(nums), 1)
+        rubric: *rubric
+        tests:
+          - {name: t1, setup: "open('marks.txt', 'w').write('50\\n60\\n70\\n')", check: avg_mark, expect: 60.0}
+          - {name: t2, setup: "open('marks.txt', 'w').write('1\\n2\\n')", check: avg_mark, expect: 1.5}
+          - {name: t3, setup: "open('marks.txt', 'w').write('10\\n')", check: avg_mark, expect: 10.0}
+      - id: F1.08
+        concept: handling-errors
+        title: Parse a quantity
+        prompt: |
+          Write `quantity(text)` that returns `int(text)`, or `0` if the text is not a whole number.
+        starter: |
+          def quantity(text):
+              pass
+        solution: |
+          def quantity(text):
+              try:
+                  return int(text)
+              except ValueError:
+                  return 0
+        rubric: *rubric
+        tests:
+          - {name: t1, check: "quantity('12')", expect: 12}
+          - {name: t2, check: "quantity('twelve')", expect: 0}
+          - {name: t3, check: "quantity('')", expect: 0}
+      - id: F1.09
+        concept: text
+        title: Village names
+        prompt: |
+          Write `clean_village(raw)` that strips surrounding spaces, collapses repeated inner spaces to one, and title-cases the name. `"  rampur   kalan "` becomes `"Rampur Kalan"`.
+        starter: |
+          def clean_village(raw):
+              pass
+        solution: |
+          def clean_village(raw):
+              return " ".join(raw.split()).title()
+        rubric: *rubric
+        tests:
+          - {name: t1, check: "clean_village('  rampur   kalan ')", expect: Rampur Kalan}
+          - {name: t2, check: "clean_village('SONPUR')", expect: Sonpur}
+          - {name: t3, check: "clean_village('a b')", expect: A B}
+      - id: F1.10
+        concept: summarising
+        title: Busiest clinic
+        prompt: |
+          Write `busiest(visits)` where `visits` is a list of `(clinic, patients)` pairs. Return the clinic with the highest total patients.
+        starter: |
+          def busiest(visits):
+              pass
+        solution: |
+          def busiest(visits):
+              totals = {}
+              for clinic, n in visits:
+                  totals[clinic] = totals.get(clinic, 0) + n
+              return max(totals, key=totals.get)
+        rubric: *rubric
+        tests:
+          - {name: t1, check: "busiest([('A', 5), ('B', 7), ('A', 4)])", expect: A}
+          - {name: t2, check: "busiest([('X', 1)])", expect: X}
+          - {name: t3, check: "busiest([('P', 2), ('Q', 9)])", expect: Q}
+
+  F2:
+    items:
+      - id: F2.01
+        concept: variables
+        title: Electricity bill
+        prompt: |
+          A household used `units` of electricity at `rate` rupees per unit, plus a fixed `meter_charge`. All are defined.
+          Store the bill, rounded to 2 decimal places, in `bill`.
+        starter: |
+          # units, rate and meter_charge are defined for you.
+        solution: |
+          bill = round(units * rate + meter_charge, 2)
+        rubric: *rubric
+        tests:
+          - {name: t1, setup: "units = 100\nrate = 6\nmeter_charge = 50", check: bill, expect: 650}
+          - {name: t2, setup: "units = 37\nrate = 5.25\nmeter_charge = 40", check: bill, expect: 234.25}
+          - {name: t3, setup: "units = 0\nrate = 7\nmeter_charge = 50", check: bill, expect: 50}
+      - id: F2.02
+        concept: conditionals
+        title: Attendance status
+        prompt: |
+          `percent` is a student's attendance (defined). Store `"low"` in `status` below 60, `"warning"` from 60 up to but not including 75, and `"ok"` at 75 or above.
+        starter: |
+          # percent is defined for you.
+        solution: |
+          if percent < 60:
+              status = "low"
+          elif percent < 75:
+              status = "warning"
+          else:
+              status = "ok"
+        rubric: *rubric
+        tests:
+          - {name: t1, setup: "percent = 40", check: status, expect: low}
+          - {name: t2, setup: "percent = 70", check: status, expect: warning}
+          - {name: t3, setup: "percent = 90", check: status, expect: ok}
+          - {name: t4, setup: "percent = 75", check: status, expect: ok}
+      - id: F2.03
+        concept: loops
+        title: Total overtime
+        prompt: |
+          `hours` is a list of hours worked each day (defined). Using a loop, store the total hours above 8 per day (overtime) in `overtime`. A 10-hour day adds 2; a 6-hour day adds 0.
+        starter: |
+          # hours is defined for you.
+        solution: |
+          overtime = 0
+          for h in hours:
+              if h > 8:
+                  overtime += h - 8
+        rubric: *rubric
+        tests:
+          - {name: t1, setup: "hours = [10, 6, 9]", check: overtime, expect: 3}
+          - {name: t2, setup: "hours = []", check: overtime, expect: 0}
+          - {name: t3, setup: "hours = [8, 8]", check: overtime, expect: 0}
+      - id: F2.04
+        concept: lists
+        title: Lowest three prices
+        prompt: |
+          `quotes` is a list of supplier prices (defined). Store the three lowest, lowest first, in `cheapest`. If fewer than three, include them all.
+        starter: |
+          # quotes is defined for you.
+        solution: |
+          cheapest = sorted(quotes)[:3]
+        rubric: *rubric
+        tests:
+          - {name: t1, setup: "quotes = [400, 250, 300, 500]", check: cheapest, expect: [250, 300, 400]}
+          - {name: t2, setup: "quotes = [9]", check: cheapest, expect: [9]}
+          - {name: t3, setup: "quotes = [5, 5, 1, 5]", check: cheapest, expect: [1, 5, 5]}
+      - id: F2.05
+        concept: dictionaries
+        title: Seats by party
+        prompt: |
+          `winners` is a list of party names, one per constituency won (defined). Store a dictionary from party to seats won in `seats`.
+        starter: |
+          # winners is defined for you.
+        solution: |
+          seats = {}
+          for w in winners:
+              if w in seats:
+                  seats[w] += 1
+              else:
+                  seats[w] = 1
+        rubric: *rubric
+        tests:
+          - {name: t1, setup: "winners = ['P', 'Q', 'P', 'P']", check: seats, expect: {P: 3, Q: 1}}
+          - {name: t2, setup: "winners = []", check: seats, expect: {}}
+          - {name: t3, setup: "winners = ['R']", check: seats, expect: {R: 1}}
+      - id: F2.06
+        concept: functions
+        title: Pass rate
+        prompt: |
+          Write `pass_rate(passed, appeared)` returning the pass rate as a percentage rounded to the nearest whole number, or `0` if nobody appeared.
+        starter: |
+          def pass_rate(passed, appeared):
+              pass
+        solution: |
+          def pass_rate(passed, appeared):
+              if appeared == 0:
+                  return 0
+              return round(100 * passed / appeared)
+        rubric: *rubric
+        tests:
+          - {name: t1, check: "pass_rate(45, 50)", expect: 90}
+          - {name: t2, check: "pass_rate(2, 3)", expect: 67}
+          - {name: t3, check: "pass_rate(0, 0)", expect: 0}
+      - id: F2.07
+        concept: reading-files
+        title: Largest donation
+        prompt: |
+          `donations.txt` has one whole number per line. Store the largest in `largest_gift`.
+        starter: |
+          # donations.txt is ready to read.
+        solution: |
+          largest_gift = None
+          with open("donations.txt") as f:
+              for line in f:
+                  n = int(line)
+                  if largest_gift is None or n > largest_gift:
+                      largest_gift = n
+        rubric: *rubric
+        tests:
+          - {name: t1, setup: "open('donations.txt', 'w').write('500\\n2000\\n750\\n')", check: largest_gift, expect: 2000}
+          - {name: t2, setup: "open('donations.txt', 'w').write('7\\n')", check: largest_gift, expect: 7}
+          - {name: t3, setup: "open('donations.txt', 'w').write('1\\n3\\n2\\n')", check: largest_gift, expect: 3}
+      - id: F2.08
+        concept: handling-errors
+        title: Parse a price
+        prompt: |
+          Write `price(text)` that returns `float(text)`, or `None` if the text is not a number.
+        starter: |
+          def price(text):
+              pass
+        solution: |
+          def price(text):
+              try:
+                  return float(text)
+              except ValueError:
+                  return None
+        rubric: *rubric
+        tests:
+          - {name: t1, check: "price('99.5')", expect: 99.5}
+          - {name: t2, check: "price('free')", expect: null}
+          - {name: t3, check: "price('3')", expect: 3.0}
+      - id: F2.09
+        concept: text
+        title: Tidy a school name
+        prompt: |
+          Write `school_code(name)` that returns the name upper-cased with spaces replaced by underscores, ignoring surrounding and repeated spaces. `" govt  high school "` becomes `"GOVT_HIGH_SCHOOL"`.
+        starter: |
+          def school_code(name):
+              pass
+        solution: |
+          def school_code(name):
+              return "_".join(name.upper().split())
+        rubric: *rubric
+        tests:
+          - {name: t1, check: "school_code(' govt  high school ')", expect: GOVT_HIGH_SCHOOL}
+          - {name: t2, check: "school_code('Model')", expect: MODEL}
+          - {name: t3, check: "school_code('a b c')", expect: A_B_C}
+      - id: F2.10
+        concept: summarising
+        title: Highest-earning crop
+        prompt: |
+          Write `top_crop(sales)` where `sales` is a list of `(crop, rupees)` pairs. Return the crop with the highest total rupees.
+        starter: |
+          def top_crop(sales):
+              pass
+        solution: |
+          def top_crop(sales):
+              totals = {}
+              for crop, r in sales:
+                  totals[crop] = totals.get(crop, 0) + r
+              best = None
+              for c in totals:
+                  if best is None or totals[c] > totals[best]:
+                      best = c
+              return best
+        rubric: *rubric
+        tests:
+          - {name: t1, check: "top_crop([('rice', 5), ('wheat', 8), ('rice', 4)])", expect: rice}
+          - {name: t2, check: "top_crop([('jowar', 1)])", expect: jowar}
+          - {name: t3, check: "top_crop([('a', 2), ('b', 3)])", expect: b}
+
+  F3:
+    items:
+      - id: F3.01
+        concept: variables
+        title: Training cost per trainee
+        prompt: |
+          A workshop costs `venue` plus `per_trainee` for each of `trainees` people. All are defined.
+          Store the cost per trainee, rounded to 2 decimal places, in `cost_each`.
+        starter: |
+          # venue, per_trainee and trainees are defined for you.
+        solution: |
+          cost_each = round((venue + per_trainee * trainees) / trainees, 2)
+        rubric: *rubric
+        tests:
+          - {name: t1, setup: "venue = 1000\nper_trainee = 200\ntrainees = 10", check: cost_each, expect: 300.0}
+          - {name: t2, setup: "venue = 500\nper_trainee = 0\ntrainees = 3", check: cost_each, expect: 166.67}
+          - {name: t3, setup: "venue = 0\nper_trainee = 75\ntrainees = 4", check: cost_each, expect: 75.0}
+      - id: F3.02
+        concept: conditionals
+        title: Loan risk
+        prompt: |
+          `score` is a credit score (defined). Store `"high"` in `risk` below 550, `"medium"` from 550 up to but not including 700, and `"low"` at 700 or above.
+        starter: |
+          # score is defined for you.
+        solution: |
+          if score < 550:
+              risk = "high"
+          elif score < 700:
+              risk = "medium"
+          else:
+              risk = "low"
+        rubric: *rubric
+        tests:
+          - {name: t1, setup: "score = 500", check: risk, expect: high}
+          - {name: t2, setup: "score = 650", check: risk, expect: medium}
+          - {name: t3, setup: "score = 780", check: risk, expect: low}
+          - {name: t4, setup: "score = 550", check: risk, expect: medium}
+      - id: F3.03
+        concept: loops
+        title: Shortfall total
+        prompt: |
+          `stock` is a list of stock levels for items, and every item should have at least 20 (defined). Using a loop, store the total units needed to bring every item up to 20 in `shortfall`.
+        starter: |
+          # stock is defined for you.
+        solution: |
+          shortfall = 0
+          for s in stock:
+              if s < 20:
+                  shortfall += 20 - s
+        rubric: *rubric
+        tests:
+          - {name: t1, setup: "stock = [5, 25, 18]", check: shortfall, expect: 17}
+          - {name: t2, setup: "stock = []", check: shortfall, expect: 0}
+          - {name: t3, setup: "stock = [20, 30]", check: shortfall, expect: 0}
+      - id: F3.04
+        concept: lists
+        title: Middle readings
+        prompt: |
+          `readings` is a list (defined). Store a new list without the first and last readings in `middle`. If there are two or fewer readings, `middle` is an empty list.
+        starter: |
+          # readings is defined for you.
+        solution: |
+          middle = readings[1:-1]
+        rubric: *rubric
+        tests:
+          - {name: t1, setup: "readings = [1, 2, 3, 4]", check: middle, expect: [2, 3]}
+          - {name: t2, setup: "readings = [1, 2]", check: middle, expect: []}
+          - {name: t3, setup: "readings = [9, 8, 7]", check: middle, expect: [8]}
+      - id: F3.05
+        concept: dictionaries
+        title: Complaints by type
+        prompt: |
+          `complaints` is a list of complaint types (defined). Store a dictionary from type to count in `by_type`.
+        starter: |
+          # complaints is defined for you.
+        solution: |
+          by_type = {}
+          for c in complaints:
+              by_type[c] = by_type.get(c, 0) + 1
+        rubric: *rubric
+        tests:
+          - {name: t1, setup: "complaints = ['water', 'roads', 'water']", check: by_type, expect: {water: 2, roads: 1}}
+          - {name: t2, setup: "complaints = []", check: by_type, expect: {}}
+          - {name: t3, setup: "complaints = ['power'] * 3", check: by_type, expect: {power: 3}}
+      - id: F3.06
+        concept: functions
+        title: Occupancy rate
+        prompt: |
+          Write `occupancy(filled, beds)` returning the occupancy percentage rounded to the nearest whole number, or `0` when there are no beds.
+        starter: |
+          def occupancy(filled, beds):
+              pass
+        solution: |
+          def occupancy(filled, beds):
+              if beds == 0:
+                  return 0
+              return round(filled / beds * 100)
+        rubric: *rubric
+        tests:
+          - {name: t1, check: "occupancy(30, 40)", expect: 75}
+          - {name: t2, check: "occupancy(1, 6)", expect: 17}
+          - {name: t3, check: "occupancy(0, 0)", expect: 0}
+      - id: F3.07
+        concept: reading-files
+        title: Count high readings
+        prompt: |
+          `levels.txt` has one whole number per line. Store how many are above 100 in `high_count`.
+        starter: |
+          # levels.txt is ready to read.
+        solution: |
+          high_count = 0
+          with open("levels.txt") as f:
+              for line in f:
+                  if int(line) > 100:
+                      high_count += 1
+        rubric: *rubric
+        tests:
+          - {name: t1, setup: "open('levels.txt', 'w').write('90\\n120\\n101\\n100\\n')", check: high_count, expect: 2}
+          - {name: t2, setup: "open('levels.txt', 'w').write('5\\n')", check: high_count, expect: 0}
+          - {name: t3, setup: "open('levels.txt', 'w').write('200\\n300\\n')", check: high_count, expect: 2}
+      - id: F3.08
+        concept: handling-errors
+        title: Parse a count
+        prompt: |
+          Write `count_or_none(text)` that returns `int(text)`, or `None` if the text is not a whole number.
+        starter: |
+          def count_or_none(text):
+              pass
+        solution: |
+          def count_or_none(text):
+              try:
+                  return int(text)
+              except ValueError:
+                  return None
+        rubric: *rubric
+        tests:
+          - {name: t1, check: "count_or_none('8')", expect: 8}
+          - {name: t2, check: "count_or_none('eight')", expect: null}
+          - {name: t3, check: "count_or_none('2.5')", expect: null}
+      - id: F3.09
+        concept: text
+        title: Ward label
+        prompt: |
+          Write `ward_label(raw)` that strips surrounding spaces, collapses inner repeated spaces and lower-cases the text, joining words with dashes. `"  Ward  12 East "` becomes `"ward-12-east"`.
+        starter: |
+          def ward_label(raw):
+              pass
+        solution: |
+          def ward_label(raw):
+              return "-".join(raw.lower().split())
+        rubric: *rubric
+        tests:
+          - {name: t1, check: "ward_label('  Ward  12 East ')", expect: ward-12-east}
+          - {name: t2, check: "ward_label('North')", expect: north}
+          - {name: t3, check: "ward_label('A  B')", expect: a-b}
+      - id: F3.10
+        concept: summarising
+        title: Most active volunteer
+        prompt: |
+          Write `top_volunteer(shifts)` where `shifts` is a list of `(name, hours)` pairs. Return the name with the highest total hours.
+        starter: |
+          def top_volunteer(shifts):
+              pass
+        solution: |
+          def top_volunteer(shifts):
+              totals = {}
+              for name, h in shifts:
+                  totals[name] = totals.get(name, 0) + h
+              return max(totals, key=totals.get)
+        rubric: *rubric
+        tests:
+          - {name: t1, check: "top_volunteer([('Asha', 3), ('Ravi', 4), ('Asha', 2)])", expect: Asha}
+          - {name: t2, check: "top_volunteer([('Meena', 1)])", expect: Meena}
+          - {name: t3, check: "top_volunteer([('a', 1), ('b', 5)])", expect: b}

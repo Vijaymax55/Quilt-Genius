@@ -1,0 +1,175 @@
+slug: advanced-functions
+order: 117
+trial: false
+display_name: Advanced functions
+docs:
+  - title: "More on defining functions"
+    url: https://docs.python.org/3/tutorial/controlflow.html#more-on-defining-functions
+  - title: "Lambda expressions"
+    url: https://docs.python.org/3/tutorial/controlflow.html#lambda-expressions
+  - title: "Decorators (glossary)"
+    url: https://docs.python.org/3/glossary.html#term-decorator
+hint_defaults:
+  l1: |
+    In Python, functions are values: you can pass them to other functions, return them, and store them. `*args` and `**kwargs` collect any number of arguments. A lambda is a small unnamed function, and a decorator wraps one function inside another to add behaviour.
+  l4:
+    problem: |
+      Write `logged(func)`, a decorator whose wrapper returns a tuple of the function's name and its result.
+    solution: |
+      def logged(func):
+          def wrapper(*args, **kwargs):
+              return (func.__name__, func(*args, **kwargs))
+          return wrapper
+    explanation: |
+      The decorator receives a function, defines a wrapper that calls it, and returns the wrapper. `*args, **kwargs` pass any arguments straight through.
+    prompt: "In a sentence: what does your function receive, and what does it give back?"
+problems:
+  - id: advanced-functions.01
+    title: Sort by score
+    difficulty: 1
+    kc_count: 2
+    prompt: |
+      `results` is a list of `(name, score)` tuples (already set). Store them sorted by score, highest first, in `ranked`, using `sorted` with a `lambda` key.
+    starter: |
+      # results is already set for you
+    solution: |
+      ranked = sorted(results, key=lambda r: r[1], reverse=True)
+    tests:
+      - {name: t1, description: "highest score first", setup: "results = [('A', 5), ('B', 9), ('C', 7)]", check: ranked, expect: [[B, 9], [C, 7], [A, 5]]}
+      - {name: t2, description: "[] stays []", setup: "results = []", check: ranked, expect: []}
+      - {name: t3, description: "results is not changed", setup: "results = [('A', 1), ('B', 2)]", check: "results[0]", expect: [A, 1]}
+    hints:
+      l2: |
+        Give sorted a key: a small function that takes one tuple and returns its score. Ask for reverse order to get highest first.
+
+  - id: advanced-functions.02
+    title: Add up anything
+    difficulty: 1
+    kc_count: 2
+    prompt: |
+      Write `total(*nums)` that accepts any number of numbers and returns their sum. `total(1, 2, 3)` is 6; `total()` is 0.
+    starter: |
+      def total(*nums):
+          pass
+    solution: |
+      def total(*nums):
+          return sum(nums)
+    tests:
+      - {name: t1, description: "total(1, 2, 3) is 6", check: "total(1, 2, 3)", expect: 6}
+      - {name: t2, description: "total() is 0", check: "total()", expect: 0}
+      - {name: t3, description: "total(5) is 5", check: "total(5)", expect: 5}
+    hints:
+      l2: |
+        A starred parameter collects all the arguments into a tuple. Add up that tuple and return it.
+
+  - id: advanced-functions.03
+    title: Describe with keywords
+    difficulty: 2
+    kc_count: 2
+    prompt: |
+      Write `describe(**info)` that returns `"key=value"` pairs joined with `", "`, keys in alphabetical order. `describe(b=2, a=1)` returns `"a=1, b=2"`.
+    starter: |
+      def describe(**info):
+          pass
+    solution: |
+      def describe(**info):
+          return ", ".join(f"{k}={info[k]}" for k in sorted(info))
+    tests:
+      - {name: t1, description: "describe(b=2, a=1) is 'a=1, b=2'", check: "describe(b=2, a=1)", expect: "a=1, b=2"}
+      - {name: t2, description: "no keywords gives ''", check: "describe()", expect: ""}
+      - {name: t3, description: "text values work", check: "describe(city='Pune')", expect: city=Pune}
+    hints:
+      l2: |
+        A double-starred parameter collects keyword arguments into a dictionary. Sort its keys, make a key=value piece for each, and join them with a comma and a space.
+
+  - id: advanced-functions.04
+    title: Friendly greetings
+    difficulty: 2
+    kc_count: 2
+    prompt: |
+      Write `greet(name, greeting="Hello")` returning `"Hello, Asha!"`; a caller can pass another greeting by keyword: `greet("Asha", greeting="Namaste")`.
+    starter: |
+      def greet(name, greeting="Hello"):
+          pass
+    solution: |
+      def greet(name, greeting="Hello"):
+          return f"{greeting}, {name}!"
+    tests:
+      - {name: t1, description: "greet('Asha') is 'Hello, Asha!'", check: "greet('Asha')", expect: "Hello, Asha!"}
+      - {name: t2, description: "a keyword greeting is used", check: "greet('Asha', greeting='Namaste')", expect: "Namaste, Asha!"}
+      - {name: t3, description: "greet('Ravi', 'Hi') is 'Hi, Ravi!'", check: "greet('Ravi', 'Hi')", expect: "Hi, Ravi!"}
+    hints:
+      l2: |
+        The default is already in the first line. Build the text from the greeting, a comma and space, the name and an exclamation mark, and return it.
+
+  - id: advanced-functions.05
+    title: Map and filter
+    difficulty: 2
+    kc_count: 3
+    prompt: |
+      Write `doubled_positives(values)` that returns a list of the positive values, doubled, using `filter` and `map`.
+    starter: |
+      def doubled_positives(values):
+          pass
+    solution: |
+      def doubled_positives(values):
+          return list(map(lambda v: v * 2, filter(lambda v: v > 0, values)))
+    tests:
+      - {name: t1, description: "[-1, 2, 3] gives [4, 6]", check: "doubled_positives([-1, 2, 3])", expect: [4, 6]}
+      - {name: t2, description: "no positives gives []", check: "doubled_positives([0, -5])", expect: []}
+      - {name: t3, description: "[] gives []", check: "doubled_positives([])", expect: []}
+    hints:
+      l2: |
+        filter keeps items for which a small function says true; map applies a small function to every item. Do the filtering first, then the mapping, and turn the result into a list.
+
+  - id: advanced-functions.06
+    title: A multiplier factory
+    difficulty: 3
+    kc_count: 3
+    prompt: |
+      Write `make_multiplier(n)` that **returns a function**; that function multiplies its argument by `n`. `make_multiplier(3)(5)` is 15.
+    starter: |
+      def make_multiplier(n):
+          pass
+    solution: |
+      def make_multiplier(n):
+          def multiply(x):
+              return x * n
+          return multiply
+    tests:
+      - {name: t1, description: "make_multiplier(3)(5) is 15", check: "make_multiplier(3)(5)", expect: 15}
+      - {name: t2, description: "each multiplier remembers its own n", check: "[make_multiplier(2)(10), make_multiplier(10)(2)]", expect: [20, 20]}
+      - {name: t3, description: "it returns something callable", check: "callable(make_multiplier(1))", expect: true}
+    hints:
+      l2: |
+        Define a small function inside, which uses n from the outer function. Return the inner function itself, without calling it.
+
+  - id: advanced-functions.07
+    title: A shouting decorator
+    difficulty: 3
+    kc_count: 3
+    prompt: |
+      Write a decorator `shout` so that a function returning text returns it in capitals instead:
+
+      ```
+      @shout
+      def hello():
+          return "hi"
+      ```
+
+      makes `hello()` return `"HI"`.
+    starter: |
+      def shout(func):
+          pass
+    solution: |
+      def shout(func):
+          def wrapper(*args, **kwargs):
+              return func(*args, **kwargs).upper()
+          return wrapper
+    tests:
+      - {name: t1, description: "a decorated function returns capitals", check: "shout(lambda: 'hi')()", expect: HI}
+      - {name: t2, description: "arguments are passed through", check: "shout(lambda name: 'hello ' + name)('asha')", expect: HELLO ASHA}
+      - {name: t3, description: "works on any function that returns text", check: "shout(str.title)('hello world')", expect: HELLO WORLD}
+    hints:
+      l2: |
+        Inside, define a wrapper that accepts any arguments, calls the original function with them, and changes its result to upper case. Return the wrapper.

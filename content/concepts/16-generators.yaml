@@ -1,0 +1,176 @@
+slug: generators
+order: 116
+trial: false
+display_name: Iterators and generators
+docs:
+  - title: "Generators (tutorial)"
+    url: https://docs.python.org/3/tutorial/classes.html#generators
+  - title: "Generator expressions"
+    url: https://docs.python.org/3/tutorial/classes.html#generator-expressions
+hint_defaults:
+  l1: |
+    A generator is a function that uses `yield` to hand back values one at a time instead of building a whole list. Each `yield` pauses the function until the next value is asked for, so huge or endless sequences use almost no memory.
+  l4:
+    problem: |
+      Write `squares_upto(limit)` that yields 1, 4, 9, ... for every square up to and including `limit`.
+    solution: |
+      def squares_upto(limit):
+          n = 1
+          while n * n <= limit:
+              yield n * n
+              n += 1
+    explanation: |
+      Each `yield` hands one value out and pauses. `list(squares_upto(10))` collects them: [1, 4, 9].
+    prompt: "In a sentence: what does your generator yield each time?"
+problems:
+  - id: generators.01
+    title: Count up
+    difficulty: 1
+    kc_count: 2
+    prompt: |
+      Write a generator `count_up(n)` that yields 1, 2, ..., n.
+    starter: |
+      def count_up(n):
+          pass
+    solution: |
+      def count_up(n):
+          for i in range(1, n + 1):
+              yield i
+    tests:
+      - {name: t1, description: "list(count_up(3)) is [1, 2, 3]", check: "list(count_up(3))", expect: [1, 2, 3]}
+      - {name: t2, description: "count_up(0) yields nothing", check: "list(count_up(0))", expect: []}
+      - {name: t3, description: "it is a generator", check: "type(count_up(2)).__name__", expect: generator}
+    hints:
+      l2: |
+        Loop over the numbers from one to n and, instead of returning, yield each one.
+
+  - id: generators.02
+    title: Sum of squares, lazily
+    difficulty: 1
+    kc_count: 1
+    prompt: |
+      `nums` is a list (already set). Store the sum of their squares in `total` using a generator expression (round brackets inside `sum`).
+    starter: |
+      # nums is already set for you
+    solution: |
+      total = sum(n * n for n in nums)
+    tests:
+      - {name: t1, description: "[1, 2, 3] gives 14", setup: "nums = [1, 2, 3]", check: total, expect: 14}
+      - {name: t2, description: "[] gives 0", setup: "nums = []", check: total, expect: 0}
+      - {name: t3, description: "[-3] gives 9", setup: "nums = [-3]", check: total, expect: 9}
+    hints:
+      l2: |
+        A generator expression looks like a list comprehension without the square brackets, and can go straight inside sum.
+
+  - id: generators.03
+    title: Even numbers on demand
+    difficulty: 2
+    kc_count: 2
+    prompt: |
+      Write a generator `evens(limit)` that yields 0, 2, 4, ... for every even number **below** `limit`.
+    starter: |
+      def evens(limit):
+          pass
+    solution: |
+      def evens(limit):
+          n = 0
+          while n < limit:
+              yield n
+              n += 2
+    tests:
+      - {name: t1, description: "evens(7) gives [0, 2, 4, 6]", check: "list(evens(7))", expect: [0, 2, 4, 6]}
+      - {name: t2, description: "evens(0) gives []", check: "list(evens(0))", expect: []}
+      - {name: t3, description: "evens(2) gives [0]", check: "list(evens(2))", expect: [0]}
+    hints:
+      l2: |
+        Start at zero. While the number is below the limit, yield it and step on by two.
+
+  - id: generators.04
+    title: Batches of records
+    difficulty: 2
+    kc_count: 3
+    prompt: |
+      Write `chunks(values, size)` that yields lists of up to `size` items. `chunks([1, 2, 3, 4, 5], 2)` yields `[1, 2]`, `[3, 4]`, `[5]`.
+    starter: |
+      def chunks(values, size):
+          pass
+    solution: |
+      def chunks(values, size):
+          for start in range(0, len(values), size):
+              yield values[start:start + size]
+    tests:
+      - {name: t1, description: "5 items in twos", check: "list(chunks([1, 2, 3, 4, 5], 2))", expect: [[1, 2], [3, 4], [5]]}
+      - {name: t2, description: "an empty list yields nothing", check: "list(chunks([], 3))", expect: []}
+      - {name: t3, description: "size bigger than the list", check: "list(chunks([1, 2], 5))", expect: [[1, 2]]}
+    hints:
+      l2: |
+        Step through the starting positions in jumps of size (range takes a step). At each start, yield the slice from there that is size long.
+
+  - id: generators.05
+    title: Numbered lines
+    difficulty: 2
+    kc_count: 2
+    prompt: |
+      Write a generator `numbered(items)` that yields `"1. first"`, `"2. second"`, ... for each item. Use `enumerate`.
+    starter: |
+      def numbered(items):
+          pass
+    solution: |
+      def numbered(items):
+          for i, item in enumerate(items, start=1):
+              yield f"{i}. {item}"
+    tests:
+      - {name: t1, description: "['tea', 'rice'] gives ['1. tea', '2. rice']", check: "list(numbered(['tea', 'rice']))", expect: ["1. tea", "2. rice"]}
+      - {name: t2, description: "[] gives []", check: "list(numbered([]))", expect: []}
+      - {name: t3, description: "numbering starts at 1", check: "next(numbered(['x']))", expect: "1. x"}
+    hints:
+      l2: |
+        enumerate gives the position and the item together; it can be told to start counting at one. Yield the text made from both.
+
+  - id: generators.06
+    title: Running total stream
+    difficulty: 3
+    kc_count: 2
+    prompt: |
+      Write a generator `running_total(values)` that yields the total so far after each value. `[5, 10, 2]` yields 5, 15, 17.
+    starter: |
+      def running_total(values):
+          pass
+    solution: |
+      def running_total(values):
+          total = 0
+          for v in values:
+              total += v
+              yield total
+    tests:
+      - {name: t1, description: "[5, 10, 2] yields [5, 15, 17]", check: "list(running_total([5, 10, 2]))", expect: [5, 15, 17]}
+      - {name: t2, description: "[] yields nothing", check: "list(running_total([]))", expect: []}
+      - {name: t3, description: "works with negatives", check: "list(running_total([3, -3]))", expect: [3, 0]}
+    hints:
+      l2: |
+        Keep a total that survives between yields. Each time round, add the value and yield the new total.
+
+  - id: generators.07
+    title: Parse records lazily
+    difficulty: 3
+    kc_count: 3
+    prompt: |
+      Write a generator `records(lines)` that takes lines like `"Asha,82"` and yields dictionaries `{"name": "Asha", "score": 82}` (score as int). Skip blank lines.
+    starter: |
+      def records(lines):
+          pass
+    solution: |
+      def records(lines):
+          for line in lines:
+              line = line.strip()
+              if not line:
+                  continue
+              name, score = line.split(",")
+              yield {"name": name, "score": int(score)}
+    tests:
+      - {name: t1, description: "two lines give two records", check: "list(records(['Asha,82', 'Ravi,75']))", expect: [{name: Asha, score: 82}, {name: Ravi, score: 75}]}
+      - {name: t2, description: "blank lines are skipped", check: "list(records(['', '  ', 'Zoe,1']))", expect: [{name: Zoe, score: 1}]}
+      - {name: t3, description: "scores are integers", check: "next(records(['A,5']))['score'] + 1", expect: 6}
+    hints:
+      l2: |
+        For each line, trim it and skip it if nothing is left. Split the rest at the comma, convert the score, and yield a dictionary with the two named fields.

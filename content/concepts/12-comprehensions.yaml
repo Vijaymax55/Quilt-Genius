@@ -1,0 +1,146 @@
+slug: comprehensions
+order: 112
+trial: false
+display_name: Comprehensions
+docs:
+  - title: "List comprehensions"
+    url: https://docs.python.org/3/tutorial/datastructures.html#list-comprehensions
+  - title: "Dictionary comprehensions"
+    url: https://docs.python.org/3/tutorial/datastructures.html#dictionaries
+hint_defaults:
+  l1: |
+    A comprehension builds a new list, set or dictionary in one line: what to keep, a `for` that walks the data, and optionally an `if` that filters. It replaces the "empty list, loop, append" pattern.
+  l4:
+    problem: |
+      `prices` is a list of numbers. Store a list of only the prices over 100, each with 10% off, in `sale`.
+    solution: |
+      sale = [round(p * 0.9, 2) for p in prices if p > 100]
+    explanation: |
+      Read it left to right: the value to keep, then where it comes from, then which ones to keep.
+    prompt: "In a sentence: what is your 'value to keep', and do you need an if?"
+problems:
+  - id: comprehensions.01
+    title: Square every number
+    difficulty: 1
+    kc_count: 1
+    prompt: |
+      `nums` is a list of numbers (already set). Using a list comprehension, store each number squared in `squares`.
+    starter: |
+      # nums is already set for you
+    solution: |
+      squares = [n * n for n in nums]
+    tests:
+      - {name: t1, description: "[1, 2, 3] gives [1, 4, 9]", setup: "nums = [1, 2, 3]", check: squares, expect: [1, 4, 9]}
+      - {name: t2, description: "[] gives []", setup: "nums = []", check: squares, expect: []}
+      - {name: t3, description: "[-2] gives [4]", setup: "nums = [-2]", check: squares, expect: [4]}
+    hints:
+      l2: |
+        Inside square brackets, write what each new item should be, then for, a name for each number, in, and the list.
+
+  - id: comprehensions.02
+    title: Only the even ones
+    difficulty: 1
+    kc_count: 2
+    prompt: |
+      `nums` is a list (already set). Store only the even numbers, in order, in `evens`, using a comprehension.
+    starter: |
+      # nums is already set for you
+    solution: |
+      evens = [n for n in nums if n % 2 == 0]
+    tests:
+      - {name: t1, description: "[1, 2, 3, 4] gives [2, 4]", setup: "nums = [1, 2, 3, 4]", check: evens, expect: [2, 4]}
+      - {name: t2, description: "all odd gives []", setup: "nums = [1, 3]", check: evens, expect: []}
+      - {name: t3, description: "0 counts as even", setup: "nums = [0, 5]", check: evens, expect: [0]}
+    hints:
+      l2: |
+        Keep each number as it is, but add an if at the end that only lets through numbers with no remainder when divided by two.
+
+  - id: comprehensions.03
+    title: Word lengths
+    difficulty: 2
+    kc_count: 2
+    prompt: |
+      `words` is a list of words (already set). Store a dictionary mapping each word to its length in `lengths`.
+    starter: |
+      # words is already set for you
+    solution: |
+      lengths = {w: len(w) for w in words}
+    tests:
+      - {name: t1, description: "['hi', 'there'] gives {'hi': 2, 'there': 5}", setup: "words = ['hi', 'there']", check: lengths, expect: {hi: 2, there: 5}}
+      - {name: t2, description: "[] gives {}", setup: "words = []", check: lengths, expect: {}}
+      - {name: t3, description: "a repeated word appears once", setup: "words = ['a', 'a']", check: lengths, expect: {a: 1}}
+    hints:
+      l2: |
+        A dictionary comprehension uses curly brackets and a key, a colon, then a value, followed by the for part.
+
+  - id: comprehensions.04
+    title: Prices with tax
+    difficulty: 2
+    kc_count: 2
+    prompt: |
+      `prices` maps item names to prices (already set). Store a new dictionary with each price increased by 18% and rounded to 2 places in `with_tax`.
+    starter: |
+      # prices is already set for you
+    solution: |
+      with_tax = {item: round(p * 1.18, 2) for item, p in prices.items()}
+    tests:
+      - {name: t1, description: "100 becomes 118.0", setup: "prices = {'pen': 100}", check: with_tax, expect: {pen: 118.0}}
+      - {name: t2, description: "two items are both updated", setup: "prices = {'a': 10, 'b': 50}", check: with_tax, expect: {a: 11.8, b: 59.0}}
+      - {name: t3, description: "prices is not changed", setup: "prices = {'x': 1}", check: prices, expect: {x: 1}}
+    hints:
+      l2: |
+        Walk the dictionary's key and value pairs with items, and for each one keep the same key with the value worked out from the price.
+
+  - id: comprehensions.05
+    title: First letters
+    difficulty: 2
+    kc_count: 2
+    prompt: |
+      `names` is a list (already set). Store the **set** of upper-case first letters in `initials`.
+    starter: |
+      # names is already set for you
+    solution: |
+      initials = {n[0].upper() for n in names}
+    tests:
+      - {name: t1, description: "['asha', 'Ravi', 'arun'] gives {'A', 'R'}", setup: "names = ['asha', 'Ravi', 'arun']", check: "sorted(initials)", expect: [A, R]}
+      - {name: t2, description: "it is a set", setup: "names = ['x']", check: "type(initials).__name__", expect: set}
+      - {name: t3, description: "[] gives an empty set", setup: "names = []", check: "len(initials)", expect: 0}
+    hints:
+      l2: |
+        A set comprehension uses curly brackets without a colon. Keep the first character of each name, made upper case.
+
+  - id: comprehensions.06
+    title: Flatten a table
+    difficulty: 3
+    kc_count: 3
+    prompt: |
+      `grid` is a list of rows, each a list of numbers (already set). Store all the numbers in one flat list, row by row, in `flat`.
+    starter: |
+      # grid is already set for you, e.g. [[1, 2], [3, 4]]
+    solution: |
+      flat = [x for row in grid for x in row]
+    tests:
+      - {name: t1, description: "[[1, 2], [3, 4]] gives [1, 2, 3, 4]", setup: "grid = [[1, 2], [3, 4]]", check: flat, expect: [1, 2, 3, 4]}
+      - {name: t2, description: "an empty row is fine", setup: "grid = [[], [5]]", check: flat, expect: [5]}
+      - {name: t3, description: "[] gives []", setup: "grid = []", check: flat, expect: []}
+    hints:
+      l2: |
+        A comprehension can have two for parts. Write them in the same order you would nest two loops: rows first, then the items in each row.
+
+  - id: comprehensions.07
+    title: Turn rows into columns
+    difficulty: 3
+    kc_count: 3
+    prompt: |
+      `table` is a list of equal-length rows (already set). Store its columns as a list of lists in `columns`. `[[1, 2, 3], [4, 5, 6]]` becomes `[[1, 4], [2, 5], [3, 6]]`.
+    starter: |
+      # table is already set for you
+    solution: |
+      columns = [[row[i] for row in table] for i in range(len(table[0]))]
+    tests:
+      - {name: t1, description: "2 rows of 3 become 3 columns of 2", setup: "table = [[1, 2, 3], [4, 5, 6]]", check: columns, expect: [[1, 4], [2, 5], [3, 6]]}
+      - {name: t2, description: "one row becomes single-item columns", setup: "table = [[7, 8]]", check: columns, expect: [[7], [8]]}
+      - {name: t3, description: "a square table", setup: "table = [[1, 2], [3, 4]]", check: columns, expect: [[1, 3], [2, 4]]}
+    hints:
+      l2: |
+        For each column position, build a list of that position's item from every row. A comprehension can sit inside another comprehension.

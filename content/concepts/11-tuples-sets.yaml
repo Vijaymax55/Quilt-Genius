@@ -1,0 +1,150 @@
+slug: tuples-sets
+order: 111
+trial: false
+display_name: Tuples and sets
+docs:
+  - title: "Tuples and sequences"
+    url: https://docs.python.org/3/tutorial/datastructures.html#tuples-and-sequences
+  - title: "Sets"
+    url: https://docs.python.org/3/tutorial/datastructures.html#sets
+hint_defaults:
+  l1: |
+    A tuple is a fixed group of values in round brackets, handy for things that belong together, like a point's x and y. A set keeps each value only once and can find what two groups share or don't share.
+  l4:
+    problem: |
+      `morning` and `evening` are lists of staff who signed in. Store how many different people signed in at least once in `headcount`, and whether anyone did both shifts as `True`/`False` in `overlap`.
+    solution: |
+      everyone = set(morning) | set(evening)
+      headcount = len(everyone)
+      overlap = len(set(morning).intersection(evening)) > 0
+    explanation: |
+      `|` joins two sets (union), dropping duplicates. `intersection` keeps only what appears in both.
+    prompt: "In a sentence: which set operation does your problem need, union, intersection or difference?"
+problems:
+  - id: tuples-sets.01
+    title: Unpack a map point
+    difficulty: 1
+    kc_count: 1
+    prompt: |
+      `point` is a tuple like `(3, 4)` holding x then y (already set). Store its parts in `x` and `y`.
+    starter: |
+      # point is already set for you
+    solution: |
+      x, y = point
+    tests:
+      - {name: t1, description: "(3, 4) gives x 3", setup: "point = (3, 4)", check: x, expect: 3}
+      - {name: t2, description: "(3, 4) gives y 4", setup: "point = (3, 4)", check: "y", expect: 4}
+      - {name: t3, description: "(-1, 10) gives x -1 and y 10", setup: "point = (-1, 10)", check: "[x, y]", expect: [-1, 10]}
+    hints:
+      l2: |
+        Python can split a tuple into separate names in one line: write the names separated by a comma on the left of the equals sign.
+
+  - id: tuples-sets.02
+    title: Unique visitors
+    difficulty: 1
+    kc_count: 1
+    prompt: |
+      `visitors` is a list of names, with repeats (already set). Store how many **different** people visited in `unique_count`.
+    starter: |
+      # visitors is already set for you
+    solution: |
+      unique_count = len(set(visitors))
+    tests:
+      - {name: t1, description: "['Asha', 'Ravi', 'Asha'] has 2 people", setup: "visitors = ['Asha', 'Ravi', 'Asha']", check: unique_count, expect: 2}
+      - {name: t2, description: "an empty list has 0", setup: "visitors = []", check: unique_count, expect: 0}
+      - {name: t3, description: "no repeats keeps the count", setup: "visitors = ['A', 'B', 'C']", check: unique_count, expect: 3}
+    hints:
+      l2: |
+        Turning a list into a set throws away the repeats. Then count what is left.
+
+  - id: tuples-sets.03
+    title: Swap two values
+    difficulty: 2
+    kc_count: 2
+    prompt: |
+      `a` and `b` are already set. Swap them so `a` has `b`'s old value and `b` has `a`'s old value.
+    starter: |
+      # a and b are already set for you
+    solution: |
+      a, b = b, a
+    tests:
+      - {name: t1, description: "a=1, b=2 becomes a=2, b=1", setup: "a = 1\nb = 2", check: "[a, b]", expect: [2, 1]}
+      - {name: t2, description: "works with text too", setup: "a = 'x'\nb = 'y'", check: "[a, b]", expect: ["y", "x"]}
+      - {name: t3, description: "equal values stay equal", setup: "a = 5\nb = 5", check: "[a, b]", expect: [5, 5]}
+    hints:
+      l2: |
+        Python can pack the right-hand side into a tuple and unpack it into the names on the left, all in one line, so you never lose a value halfway.
+
+  - id: tuples-sets.04
+    title: Items in both orders
+    difficulty: 2
+    kc_count: 2
+    prompt: |
+      `order_a` and `order_b` are lists of item names (already set). Store a **sorted list** of items that appear in both, each once, in `common`.
+    starter: |
+      # order_a and order_b are already set for you
+    solution: |
+      common = sorted(set(order_a) & set(order_b))
+    tests:
+      - {name: t1, description: "['tea', 'rice', 'oil'] and ['oil', 'tea'] share ['oil', 'tea']", setup: "order_a = ['tea', 'rice', 'oil']\norder_b = ['oil', 'tea']", check: common, expect: [oil, tea]}
+      - {name: t2, description: "nothing shared gives []", setup: "order_a = ['a']\norder_b = ['b']", check: common, expect: []}
+      - {name: t3, description: "repeats appear once", setup: "order_a = ['x', 'x']\norder_b = ['x']", check: common, expect: [x]}
+    hints:
+      l2: |
+        Make a set from each list, keep only what both sets have, then turn that into a sorted list.
+
+  - id: tuples-sets.05
+    title: Smallest and largest together
+    difficulty: 2
+    kc_count: 2
+    prompt: |
+      Write `min_max(values)` that returns a tuple `(smallest, largest)` for a non-empty list.
+    starter: |
+      def min_max(values):
+          pass
+    solution: |
+      def min_max(values):
+          return (min(values), max(values))
+    tests:
+      - {name: t1, description: "[4, 1, 9] gives (1, 9)", check: "min_max([4, 1, 9])", expect: [1, 9]}
+      - {name: t2, description: "one value gives (7, 7)", check: "min_max([7])", expect: [7, 7]}
+      - {name: t3, description: "it returns a tuple", check: "type(min_max([1, 2])).__name__", expect: tuple}
+    hints:
+      l2: |
+        Find the smallest and the largest with the built-ins, and return them together separated by a comma (that makes a tuple).
+
+  - id: tuples-sets.06
+    title: Who didn't come back?
+    difficulty: 3
+    kc_count: 2
+    prompt: |
+      `last_year` and `this_year` are lists of member names (already set). Store a sorted list of people who were members last year but **not** this year in `left`.
+    starter: |
+      # last_year and this_year are already set for you
+    solution: |
+      left = sorted(set(last_year) - set(this_year))
+    tests:
+      - {name: t1, description: "['A', 'B', 'C'] then ['B'] leaves ['A', 'C']", setup: "last_year = ['A', 'B', 'C']\nthis_year = ['B']", check: left, expect: [A, C]}
+      - {name: t2, description: "everyone stayed gives []", setup: "last_year = ['A']\nthis_year = ['A', 'Z']", check: left, expect: []}
+      - {name: t3, description: "new members don't appear", setup: "last_year = ['Q']\nthis_year = ['N']", check: left, expect: [Q]}
+    hints:
+      l2: |
+        Sets can be subtracted: what is in the first set minus anything in the second. Sort the result into a list.
+
+  - id: tuples-sets.07
+    title: Pair names with scores
+    difficulty: 3
+    kc_count: 2
+    prompt: |
+      `names` and `scores` are lists of the same length (already set). Store a list of `(name, score)` tuples, in order, in `pairs`.
+    starter: |
+      # names and scores are already set for you
+    solution: |
+      pairs = list(zip(names, scores))
+    tests:
+      - {name: t1, description: "['A', 'B'] and [1, 2] give [('A', 1), ('B', 2)]", setup: "names = ['A', 'B']\nscores = [1, 2]", check: pairs, expect: [[A, 1], [B, 2]]}
+      - {name: t2, description: "empty lists give []", setup: "names = []\nscores = []", check: pairs, expect: []}
+      - {name: t3, description: "each pair is a tuple", setup: "names = ['X']\nscores = [9]", check: "type(pairs[0]).__name__", expect: tuple}
+    hints:
+      l2: |
+        The built-in zip walks two lists side by side and gives their items in pairs. Turn what it gives into a list.

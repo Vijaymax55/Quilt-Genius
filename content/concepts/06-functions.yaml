@@ -1,0 +1,296 @@
+slug: functions
+order: 6
+display_name: Functions
+docs:
+  - title: "Defining functions"
+    url: https://docs.python.org/3/tutorial/controlflow.html#defining-functions
+  - title: "Default argument values"
+    url: https://docs.python.org/3/tutorial/controlflow.html#default-argument-values
+problems:
+  - id: functions.01
+    title: A percentage function
+    kc_count: 2
+    has_edge_case: false
+    prompt: |
+      Write a function `percent(part, whole)` that **returns** `part` as a percentage of `whole`, rounded to one decimal place.
+
+      For example `percent(37, 120)` returns `30.8`.
+    starter: |
+      def percent(part, whole):
+          # return part as a percentage of whole, rounded to 1 decimal place
+          pass
+    solution: |
+      def percent(part, whole):
+          return round(part / whole * 100, 1)
+    tests:
+      - {name: t1, description: "percent(37, 120) returns 30.8", check: "percent(37, 120)", expect: 30.8}
+      - {name: t2, description: "percent(1, 4) returns 25.0", check: "percent(1, 4)", expect: 25.0}
+      - {name: t3, description: "percent(0, 50) returns 0.0", check: "percent(0, 50)", expect: 0.0}
+    hints:
+      l1: |
+        A function packages a calculation under a name so it can be reused with different inputs. `return` sends the answer back to whoever called the function; printing it is not the same as returning it.
+      l2: |
+        Inside the function, use the two parameters to work out the percentage, round it to one place, and hand that value back with return.
+      l4:
+        problem: |
+          Write `per_head(total, people)` that returns the amount per person, rounded to 2 places, or 0 when there are no people.
+        solution: |
+          def per_head(total, people):
+              if people == 0:
+                  return 0
+              share = total / people
+              return round(share, 2)
+        explanation: |
+          The function uses its parameters like ordinary variables and `return` hands the result back. Without `return`, a call gives back `None`.
+        prompt: "In a sentence: what will your function return, and what are its inputs?"
+
+  - id: functions.02
+    title: Last name first
+    kc_count: 2
+    has_edge_case: false
+    prompt: |
+      Write `display_name(first, last)` that returns the name as `"Last, First"`. For example `display_name("Asha", "Rao")` returns `"Rao, Asha"`.
+    starter: |
+      def display_name(first, last):
+          pass
+    solution: |
+      def display_name(first, last):
+          return last + ", " + first
+    tests:
+      - {name: t1, description: "display_name('Asha', 'Rao') returns 'Rao, Asha'", check: "display_name('Asha', 'Rao')", expect: "Rao, Asha"}
+      - {name: t2, description: "display_name('Vikram', 'Singh') returns 'Singh, Vikram'", check: "display_name('Vikram', 'Singh')", expect: "Singh, Vikram"}
+      - {name: t3, description: "the comma is followed by exactly one space", check: "display_name('A', 'B')", expect: "B, A"}
+    hints:
+      l1: |
+        Parameters are the names a function gives to its inputs. The order of parameters matters when calling it, but inside you can use them in any order.
+      l2: |
+        Join the surname, a comma followed by a space, and the first name into one piece of text, and return it.
+      l4:
+        problem: |
+          Write `address_line(city, pin)` that returns text like `"Pune - 411001"`.
+        solution: |
+          def address_line(city, pin):
+              line = f"{city} - {pin}"
+              return line
+        explanation: |
+          Building the text in a variable first and then returning it is the same as returning the expression directly.
+        prompt: "In a sentence: in what order do your parameters appear in the returned text?"
+
+  - id: functions.03
+    title: Tax with a default rate
+    kc_count: 2
+    has_edge_case: false
+    prompt: |
+      Write `tax(amount, rate=0.18)` that returns the tax on `amount` at `rate`, rounded to 2 decimal places. If no rate is given, 18% is used.
+    starter: |
+      def tax(amount, rate=0.18):
+          pass
+    solution: |
+      def tax(amount, rate=0.18):
+          return round(amount * rate, 2)
+    tests:
+      - {name: t1, description: "tax(1000) uses 18% and returns 180.0", check: "tax(1000)", expect: 180.0}
+      - {name: t2, description: "tax(1000, 0.05) returns 50.0", check: "tax(1000, 0.05)", expect: 50.0}
+      - {name: t3, description: "tax(99.99) returns 18.0", check: "tax(99.99)", expect: 18.0}
+    hints:
+      l1: |
+        A parameter can have a default value, used when the caller leaves it out. Inside the function it behaves exactly like any other parameter.
+      l2: |
+        Multiply the amount by the rate parameter (whatever it is this time), round to two places, and return it. The default is already set up in the first line.
+      l4:
+        problem: |
+          Write `late_fee(days, per_day=50, cap=500)` that returns the fee, never more than the cap.
+        solution: |
+          def late_fee(days, per_day=50, cap=500):
+              fee = days * per_day
+              if fee > cap:
+                  fee = cap
+              return fee
+        explanation: |
+          Callers can give `per_day` and `cap` or rely on the defaults. The body just uses the parameter names.
+        prompt: "In a sentence: what does your default parameter mean for someone calling your function?"
+
+  - id: functions.04
+    title: Count above a threshold
+    kc_count: 3
+    has_edge_case: true
+    prompt: |
+      Write `count_above(values, threshold)` that returns how many numbers in `values` are strictly greater than `threshold`.
+    starter: |
+      def count_above(values, threshold):
+          pass
+    solution: |
+      def count_above(values, threshold):
+          count = 0
+          for v in values:
+              if v > threshold:
+                  count += 1
+          return count
+    tests:
+      - {name: t1, description: "count_above([1, 5, 9], 4) returns 2", check: "count_above([1, 5, 9], 4)", expect: 2}
+      - {name: t2, description: "equal values are not counted: count_above([4, 4], 4) returns 0", check: "count_above([4, 4], 4)", expect: 0}
+      - {name: t3, description: "an empty list returns 0", check: "count_above([], 10)", expect: 0}
+    hints:
+      l1: |
+        A function can contain a whole loop. The `return` comes after the loop has finished, so the count is complete before it is handed back.
+      l2: |
+        Start a counter at zero, go through the values, add one whenever a value is above the threshold, and return the counter once the loop is done.
+      l4:
+        problem: |
+          Write `total_below(values, limit)` that returns the sum of the values under `limit`.
+        solution: |
+          def total_below(values, limit):
+              return sum(v for v in values if v < limit)
+        explanation: |
+          A generator expression with a condition feeds `sum` only the matching values. A loop works the same way.
+        prompt: "In a sentence: where must your `return` sit relative to the loop?"
+
+  - id: functions.05
+    title: Initials
+    kc_count: 3
+    has_edge_case: true
+    prompt: |
+      Write `initials(full_name)` that returns the capitalised first letter of each word followed by a full stop.
+
+      `initials("asha devi rao")` returns `"A.D.R."`.
+    starter: |
+      def initials(full_name):
+          pass
+    solution: |
+      def initials(full_name):
+          result = ""
+          for word in full_name.split():
+              result += word[0].upper() + "."
+          return result
+    tests:
+      - {name: t1, description: "'asha devi rao' gives 'A.D.R.'", check: "initials('asha devi rao')", expect: A.D.R.}
+      - {name: t2, description: "'Ravi Kumar' gives 'R.K.'", check: "initials('Ravi Kumar')", expect: R.K.}
+      - {name: t3, description: "extra spaces are ignored: '  meena   iyer ' gives 'M.I.'", check: "initials('  meena   iyer ')", expect: M.I.}
+    hints:
+      l1: |
+        `split` breaks text into words at spaces, ignoring extra spaces. Each word is text, so you can take its first character with position 0.
+      l2: |
+        Split the name into words. For each word, take its first letter, make it a capital, and add it with a full stop to a result that starts empty. Return the result.
+      l4:
+        problem: |
+          Write `acronym(phrase)` that returns the first letters of the words, upper-case, with no full stops.
+        solution: |
+          def acronym(phrase):
+              return "".join(w[0] for w in phrase.upper().split())
+        explanation: |
+          `join` glues the letters together with nothing between them. Your problem adds a full stop after each letter.
+        prompt: "In a sentence: what goes after each letter in your result?"
+
+  - id: functions.06
+    title: Average or nothing
+    kc_count: 3
+    has_edge_case: true
+    prompt: |
+      Write `average(values)` that returns the mean of a list of numbers, or `None` if the list is empty.
+    starter: |
+      def average(values):
+          pass
+    solution: |
+      def average(values):
+          if len(values) == 0:
+              return None
+          return sum(values) / len(values)
+    tests:
+      - {name: t1, description: "average([2, 4, 9]) returns 5.0", check: "average([2, 4, 9])", expect: 5.0}
+      - {name: t2, description: "average([]) returns None", check: "average([])", expect: null}
+      - {name: t3, description: "average([7]) returns 7.0", check: "average([7])", expect: 7.0}
+    hints:
+      l1: |
+        A function can return early: once `return` runs, the function stops. That makes it easy to deal with a special case at the top before the normal calculation.
+      l2: |
+        First check whether the list has nothing in it; if so, give back the "nothing" value straight away. Otherwise return the total divided by the count.
+      l4:
+        problem: |
+          Write `ratio(a, b)` that returns `a / b`, or `None` when `b` is zero.
+        solution: |
+          def ratio(a, b):
+              if b == 0:
+                  result = None
+              else:
+                  result = a / b
+              return result
+        explanation: |
+          The special case is handled before dividing, so the division never sees a zero.
+        prompt: "In a sentence: what is the special case in your problem, and what should be returned?"
+
+  - id: functions.07
+    title: Fiscal quarter
+    kc_count: 2
+    has_edge_case: true
+    prompt: |
+      India's financial year starts in April. Write `fiscal_quarter(month)` that takes a month number (1 = January) and returns `"Q1"` for April to June, `"Q2"` for July to September, `"Q3"` for October to December and `"Q4"` for January to March.
+    starter: |
+      def fiscal_quarter(month):
+          pass
+    solution: |
+      def fiscal_quarter(month):
+          if 4 <= month <= 6:
+              return "Q1"
+          elif 7 <= month <= 9:
+              return "Q2"
+          elif 10 <= month <= 12:
+              return "Q3"
+          else:
+              return "Q4"
+    tests:
+      - {name: t1, description: "April (4) is 'Q1'", check: "fiscal_quarter(4)", expect: Q1}
+      - {name: t2, description: "September (9) is 'Q2'", check: "fiscal_quarter(9)", expect: Q2}
+      - {name: t3, description: "December (12) is 'Q3'", check: "fiscal_quarter(12)", expect: Q3}
+      - {name: t4, description: "January (1) and March (3) are 'Q4'", check: "[fiscal_quarter(1), fiscal_quarter(3)]", expect: [Q4, Q4]}
+    hints:
+      l1: |
+        Each branch of an if/elif chain can return its own value. The tricky part here is that the quarters do not start at January.
+      l2: |
+        Check which three-month range the month falls in, starting with April to June, and return the matching label. The months left over at the start of the calendar year belong to the last quarter.
+      l4:
+        problem: |
+          Write `season(month)` returning `"monsoon"` for June to September, `"winter"` for December to February, and `"other"` otherwise.
+        solution: |
+          def season(month):
+              if month in (6, 7, 8, 9):
+                  return "monsoon"
+              if month in (12, 1, 2):
+                  return "winter"
+              return "other"
+        explanation: |
+          Winter wraps around the end of the year, so it is listed by month rather than as a range. Your last quarter wraps in a similar way.
+        prompt: "In a sentence: which of your quarters is easiest to handle as 'everything else'?"
+
+  - id: functions.08
+    title: Scale a list
+    kc_count: 3
+    has_edge_case: true
+    prompt: |
+      Write `scale(values, factor)` that returns a **new** list with every value multiplied by `factor`. The original list must not change.
+    starter: |
+      def scale(values, factor):
+          pass
+    solution: |
+      def scale(values, factor):
+          result = []
+          for v in values:
+              result.append(v * factor)
+          return result
+    tests:
+      - {name: t1, description: "scale([1, 2, 3], 10) returns [10, 20, 30]", check: "scale([1, 2, 3], 10)", expect: [10, 20, 30]}
+      - {name: t2, description: "scale([], 5) returns []", check: "scale([], 5)", expect: []}
+      - {name: t3, description: "the original list is unchanged", setup: "data = [1, 2]", check: "[scale(data, 3), data]", expect: [[3, 6], [1, 2]]}
+    hints:
+      l1: |
+        Functions that return a new list, rather than changing the one they were given, are easier to reason about. Build a fresh list inside the function and return it.
+      l2: |
+        Make an empty result list. For each value, put the value times the factor into the result. Return the result, leaving the input list alone.
+      l4:
+        problem: |
+          Write `round_all(values)` that returns a new list of the values rounded to whole numbers.
+        solution: |
+          def round_all(values):
+              return [round(v) for v in values]
+        explanation: |
+          A list comprehension creates a brand new list, so the input is left as it was.
+        prompt: "In a sentence: how can you be sure your function doesn't change its input?"

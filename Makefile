@@ -1,0 +1,43 @@
+# Quilt: common tasks. Run `make help`.
+PY      := .venv/bin/python
+PORT    ?= $(shell grep -E '^QUILT_PORT=' .env 2>/dev/null | cut -d= -f2 | tr -d ' ' || echo 8765)
+HOST    ?= $(shell grep -E '^QUILT_HOST=' .env 2>/dev/null | cut -d= -f2 | tr -d ' ' || echo 127.0.0.1)
+
+.PHONY: help setup env migrate dev-data run check-content test replay export ports editor clean-dev
+
+help:            ## list targets
+	@grep -E '^[a-z-]+:.*##' Makefile | sed 's/:.*## /\t/'
+
+setup:           ## create .venv (Python 3.12) and install dependencies
+	uv venv --python 3.12 .venv
+	uv sync
+	@test -f .env || (cp .env.example .env && $(PY) -c "import secrets,re,pathlib;p=pathlib.Path('.env');p.write_text(p.read_text().replace('QUILT_SECRET_KEY=change-me','QUILT_SECRET_KEY='+secrets.token_urlsafe(48)))" && echo "created .env")
+	@mkdir -p var secrets
+
+migrate:         ## apply database migrations (alembic upgrade head)
+	@mkdir -p var
+	$(PY) -m alembic upgrade head
+
+dev-data:        ## DEV ONLY: seed demo participants (one per arm)
+	$(PY) scripts/dev_setup.py
+
+check-content:   ## Phase 0: every reference solution passes, no reviewed hint leaks
+	$(PY) scripts/check_content.py
+
+test:            ## run the test suite
+	$(PY) -m pytest
+
+replay:          ## rebuild concept_state from events and diff (must be identical)
+	$(PY) scripts/replay.py
+
+export:          ## write the OSF dataset (CSV + Parquet + codebook) to exports/<date>
+	$(PY) scripts/export.py
+
+ports:           ## show whether the configured port is free
+	@if lsof -nP -iTCP:$(PORT) -sTCP:LISTEN >/dev/null 2>&1; then echo "port $(PORT) is IN USE:"; lsof -nP -iTCP:$(PORT) -sTCP:LISTEN; else echo "port $(PORT) is free"; fi
+
+run: ports       ## start Quilt at http://HOST:PORT
+	$(PY) -m uvicorn app.main:app --host $(HOST) --port $(PORT) --reload --reload-dir app --reload-dir content
+
+editor:          ## rebuild the vendored CodeMirror bundle (needs Node; rarely needed)
+	./scripts/build_editor.sh

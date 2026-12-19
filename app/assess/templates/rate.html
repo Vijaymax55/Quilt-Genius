@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block main %}
+<div class="page" style="max-width:60rem">
+  {% if not item %}
+    <div class="card"><h1>Nothing left to rate</h1><p>Every submission has its ratings. Thank you.</p></div>
+  {% else %}
+    <p class="muted">{{ remaining }} submissions waiting. Submissions are shown in random order, without any participant or group information.</p>
+    <div class="card">
+      <h1>{{ item.title }}</h1>
+      <div class="prompt">{{ item.prompt | md }}</div>
+      <h2>Submission</h2>
+      <pre>{{ item.code }}</pre>
+      <h2>Rubric</h2>
+      <div>{{ item.rubric | md }}</div>
+      <form method="post" action="/rate" class="row">
+        <input type="hidden" name="row_id" value="{{ item.row_id }}">
+        {% for v in [0, 1, 2, 3] %}<label><input type="radio" name="points" value="{{ v }}" required> {{ v }}</label>{% endfor %}
+        <button class="btn primary" type="submit">Save and next</button>
+      </form>
+    </div>
+  {% endif %}
+</div>
+{% endblock %}

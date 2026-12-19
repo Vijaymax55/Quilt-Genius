@@ -1,0 +1,264 @@
+slug: variables
+order: 1
+display_name: Variables
+docs:
+  - title: "An informal introduction: numbers and variables"
+    url: https://docs.python.org/3/tutorial/introduction.html#numbers
+  - title: "Built-in function round()"
+    url: https://docs.python.org/3/library/functions.html#round
+problems:
+  - id: variables.01
+    title: Order total
+    kc_count: 1
+    has_edge_case: false
+    prompt: |
+      A supplier sends you a unit `price` and a `quantity` ordered. Both are already defined for you.
+
+      Store the cost of the whole order in a variable called `total`.
+    starter: |
+      # `price` and `quantity` are already defined for you.
+      # Store the cost of the whole order in `total`.
+    solution: |
+      total = price * quantity
+    tests:
+      - {name: t1, description: "price 250 and quantity 4 give a total of 1000", setup: "price = 250\nquantity = 4", check: total, expect: 1000}
+      - {name: t2, description: "price 12.5 and quantity 3 give 37.5", setup: "price = 12.5\nquantity = 3", check: total, expect: 37.5}
+      - {name: t3, description: "a quantity of 0 gives a total of 0", setup: "price = 99\nquantity = 0", check: total, expect: 0}
+    hints:
+      l1: |
+        This is about storing the result of a calculation under a name. A variable is a label for a value; the right-hand side of `=` is worked out first, then the label is attached to the answer.
+      l2: |
+        Think about what "the cost of the whole order" means in everyday terms: one unit costs the price, and you have several units. Work that out on the right of an equals sign, and put the name the task asks for on the left.
+      l4:
+        problem: |
+          A canteen charges a daily rate for meals. Given `daily_rate`, store the cost of a 5-day week in `weekly_cost`, plus a fixed `service_fee`.
+        solution: |
+          weekly_cost = daily_rate * 5 + service_fee
+        explanation: |
+          The right-hand side is calculated first: the daily rate times five days, then the fee is added. Only then is the result stored under the name `weekly_cost`.
+        prompt: "In a sentence: how is this example like your order problem, and how is it different?"
+
+  - id: variables.02
+    title: Quarterly average
+    kc_count: 2
+    has_edge_case: false
+    prompt: |
+      Your monthly report has sales for three months: `jan`, `feb` and `mar` (already defined).
+
+      Store their average in `average`.
+    starter: |
+      # `jan`, `feb` and `mar` are already defined for you.
+      # Store their average in `average`.
+    solution: |
+      average = (jan + feb + mar) / 3
+    tests:
+      - {name: t1, description: "120, 150 and 180 average to 150", setup: "jan = 120\nfeb = 150\nmar = 180", check: average, expect: 150}
+      - {name: t2, description: "10, 20 and 40 average to about 23.33", setup: "jan = 10\nfeb = 20\nmar = 40", check: average, expect: 23.333333333}
+      - {name: t3, description: "three equal months average to that same value", setup: "jan = 7\nfeb = 7\nmar = 7", check: average, expect: 7}
+    hints:
+      l1: |
+        An average is the total divided by how many values there are. In Python, the order in which operations happen matters: multiplication and division are done before addition unless brackets say otherwise.
+      l2: |
+        First you need the total of the three months, then you divide that total by the number of months. Make sure the whole total is divided, not just the last month.
+      l4:
+        problem: |
+          A team tracks hours on two projects, `project_a` and `project_b`. Store the share of hours spent on project A as a fraction in `share_a`.
+        solution: |
+          share_a = project_a / (project_a + project_b)
+        explanation: |
+          The brackets force the addition to happen first, so the denominator is the combined total. Without them, Python would divide first and add afterwards.
+        prompt: "In a sentence: what do the brackets do here, and why does your problem need them too?"
+
+  - id: variables.03
+    title: Survey response rate
+    kc_count: 2
+    has_edge_case: false
+    prompt: |
+      You invited `invited` people to a survey and `responded` replied (both already defined).
+
+      Store the response rate as a percentage, rounded to one decimal place, in `response_rate`. For example, 37 out of 120 is 30.8.
+    starter: |
+      # `invited` and `responded` are already defined for you.
+      # Store the response rate as a percentage, rounded to 1 decimal place, in `response_rate`.
+    solution: |
+      response_rate = round(responded / invited * 100, 1)
+    tests:
+      - {name: t1, description: "37 out of 120 is 30.8", setup: "invited = 120\nresponded = 37", check: response_rate, expect: 30.8}
+      - {name: t2, description: "50 out of 200 is 25.0", setup: "invited = 200\nresponded = 50", check: response_rate, expect: 25.0}
+      - {name: t3, description: "everyone replying gives 100.0", setup: "invited = 15\nresponded = 15", check: response_rate, expect: 100.0}
+    hints:
+      l1: |
+        A percentage is a fraction scaled up by 100. Rounding is a separate step: the built-in `round` takes a number and how many decimal places to keep.
+      l2: |
+        Work out the fraction of people who replied, turn it into a percentage, and only at the end round the result to one decimal place.
+      l4:
+        problem: |
+          A clinic saw `patients` people, and `follow_ups` of them came back. Store the follow-up rate as a percentage rounded to the nearest whole number in `follow_up_pct`.
+        solution: |
+          follow_up_pct = round(100 * follow_ups / patients)
+        explanation: |
+          Multiplying by 100 first or last gives the same percentage. Calling `round` with no second argument rounds to a whole number.
+        prompt: "In a sentence: what would you change in this example to keep one decimal place?"
+
+  - id: variables.04
+    title: Year-on-year growth
+    kc_count: 2
+    has_edge_case: false
+    prompt: |
+      An indicator was `last_year` last year and is `this_year` now (already defined).
+
+      Store the change in `growth` (this year minus last year), and the change as a percentage of last year, rounded to one decimal place, in `growth_pct`.
+    starter: |
+      # `last_year` and `this_year` are already defined for you.
+      # Store the change in `growth` and the percentage change (1 decimal) in `growth_pct`.
+    solution: |
+      growth = this_year - last_year
+      growth_pct = round(growth / last_year * 100, 1)
+    tests:
+      - {name: t1, description: "from 200 to 250, growth is 50", setup: "last_year = 200\nthis_year = 250", check: growth, expect: 50}
+      - {name: t2, description: "from 200 to 250, growth_pct is 25.0", setup: "last_year = 200\nthis_year = 250", check: growth_pct, expect: 25.0}
+      - {name: t3, description: "a fall from 80 to 60 gives growth_pct of -25.0", setup: "last_year = 80\nthis_year = 60", check: growth_pct, expect: -25.0}
+      - {name: t4, description: "from 30 to 31, growth_pct is 3.3", setup: "last_year = 30\nthis_year = 31", check: growth_pct, expect: 3.3}
+    hints:
+      l1: |
+        One variable can be built from another. Once `growth` exists, later lines can use it by name, which keeps each line short and readable.
+      l2: |
+        First compute the plain difference and store it. Then, on a second line, express that difference as a share of last year's value, scale it to a percentage, and round to one decimal place.
+      l4:
+        problem: |
+          A district had `budget` allocated and `spent` so far. Store what is left in `remaining`, and what is left as a share of the budget in `remaining_share` (a fraction, not rounded).
+        solution: |
+          remaining = budget - spent
+          remaining_share = remaining / budget
+        explanation: |
+          The second line reuses `remaining` from the first. Splitting the work into two named steps makes each line easy to check on its own.
+        prompt: "In a sentence: which line in this example plays the same role as your `growth` line?"
+
+  - id: variables.05
+    title: Spending per person
+    kc_count: 2
+    has_edge_case: false
+    prompt: |
+      A programme has a `budget` in rupees and serves `population` people (already defined).
+
+      Store the budget per person, rounded to two decimal places, in `per_person`.
+    starter: |
+      # `budget` and `population` are already defined for you.
+      # Store the budget per person, rounded to 2 decimal places, in `per_person`.
+    solution: |
+      per_person = round(budget / population, 2)
+    tests:
+      - {name: t1, description: "100000 for 300 people is 333.33 each", setup: "budget = 100000\npopulation = 300", check: per_person, expect: 333.33}
+      - {name: t2, description: "5000 for 4 people is 1250.0 each", setup: "budget = 5000\npopulation = 4", check: per_person, expect: 1250.0}
+      - {name: t3, description: "10 for 3 people is 3.33 each", setup: "budget = 10\npopulation = 3", check: per_person, expect: 3.33}
+    hints:
+      l1: |
+        Dividing shares a total out equally. Rounding to two places is how money is usually shown; `round` keeps as many decimal places as you ask it to.
+      l2: |
+        Share the budget equally across the people, then round that result to two decimal places, and store it under the requested name.
+      l4:
+        problem: |
+          A warehouse has `boxes` boxes and `trucks` trucks. Store how many boxes each truck carries, rounded to one decimal place and then doubled for a return trip, in `per_trip`.
+        solution: |
+          per_trip = round(boxes / trucks, 1) * 2
+        explanation: |
+          `round(value, 1)` keeps one decimal place. The rounded result is an ordinary number, so it can be used in further arithmetic.
+        prompt: "In a sentence: how does the second number given to round change the answer?"
+
+  - id: variables.06
+    title: Minutes into hours
+    kc_count: 2
+    has_edge_case: true
+    prompt: |
+      A timesheet records `total_minutes` worked (already defined).
+
+      Store the number of whole hours in `hours` and the minutes left over in `minutes`. For example, 135 minutes is 2 hours and 15 minutes.
+    starter: |
+      # `total_minutes` is already defined for you.
+      # Store whole hours in `hours` and the leftover minutes in `minutes`.
+    solution: |
+      hours = total_minutes // 60
+      minutes = total_minutes % 60
+    tests:
+      - {name: t1, description: "135 minutes is 2 whole hours", setup: "total_minutes = 135", check: hours, expect: 2}
+      - {name: t2, description: "135 minutes leaves 15 minutes over", setup: "total_minutes = 135", check: minutes, expect: 15}
+      - {name: t3, description: "45 minutes is 0 hours and 45 minutes", setup: "total_minutes = 45", check: "[hours, minutes]", expect: [0, 45]}
+      - {name: t4, description: "exactly 180 minutes is 3 hours and 0 minutes", setup: "total_minutes = 180", check: "[hours, minutes]", expect: [3, 0]}
+    hints:
+      l1: |
+        Python has two division-related operators besides `/`: `//` gives the whole number of times one number fits into another, and `%` gives what is left over.
+      l2: |
+        Ask how many complete groups of sixty fit into the total; that is the hours. Then ask what remains after taking those complete groups away; that is the minutes.
+      l4:
+        problem: |
+          Eggs are packed in trays of 30. Given `eggs`, store the number of full trays in `trays` and the eggs left unpacked in `loose`.
+        solution: |
+          trays = eggs // 30
+          loose = eggs - trays * 30
+        explanation: |
+          Whole-number division counts the full trays. The leftovers are what remains once the full trays are taken away (the `%` operator would also give this).
+        prompt: "In a sentence: what plays the role of 30 in your problem?"
+
+  - id: variables.07
+    title: Labels for a chart
+    kc_count: 2
+    has_edge_case: false
+    prompt: |
+      You have a `district` name (text) and a `count` (a number), already defined.
+
+      Store a label like `North: 42` in `label`, using a colon and one space.
+    starter: |
+      # `district` and `count` are already defined for you.
+      # Store a label like "North: 42" in `label`.
+    solution: |
+      label = district + ": " + str(count)
+    tests:
+      - {name: t1, description: "North and 42 make 'North: 42'", setup: "district = 'North'\ncount = 42", check: label, expect: "North: 42"}
+      - {name: t2, description: "Pune and 7 make 'Pune: 7'", setup: "district = 'Pune'\ncount = 7", check: label, expect: "Pune: 7"}
+      - {name: t3, description: "a count of 0 still shows as 'East: 0'", setup: "district = 'East'\ncount = 0", check: label, expect: "East: 0"}
+    hints:
+      l1: |
+        Text and numbers are different types of value. Text can be joined with `+`, but a number must first be turned into text, for example with `str`.
+      l2: |
+        Build the label from three pieces in order: the district, the separator (a colon followed by a space), and the count written as text. Join them into one piece of text.
+      l4:
+        problem: |
+          Given a `month` name and a `rainfall` number, store text like `Rain in June = 81 mm` in `caption`.
+        solution: |
+          caption = f"Rain in {month} = {rainfall} mm"
+        explanation: |
+          An f-string (text with an `f` in front) lets you place values inside `{}`; Python converts numbers to text for you. Joining with `+` and `str` is another way.
+        prompt: "In a sentence: which parts of your label are fixed text and which come from variables?"
+
+  - id: variables.08
+    title: Annual pay after tax
+    kc_count: 3
+    has_edge_case: false
+    prompt: |
+      You know a `monthly_salary` and a `tax_rate` as a fraction (for example `0.1` for 10%), both already defined.
+
+      Store the yearly salary in `annual`, and the yearly amount after tax, rounded to two decimal places, in `after_tax`.
+    starter: |
+      # `monthly_salary` and `tax_rate` are already defined for you.
+      # Store the yearly salary in `annual` and the yearly amount after tax (2 decimals) in `after_tax`.
+    solution: |
+      annual = monthly_salary * 12
+      after_tax = round(annual * (1 - tax_rate), 2)
+    tests:
+      - {name: t1, description: "30000 a month is 360000 a year", setup: "monthly_salary = 30000\ntax_rate = 0.1", check: annual, expect: 360000}
+      - {name: t2, description: "with a 10% tax rate, 360000 becomes 324000.0", setup: "monthly_salary = 30000\ntax_rate = 0.1", check: after_tax, expect: 324000.0}
+      - {name: t3, description: "a tax rate of 0 leaves the annual amount unchanged", setup: "monthly_salary = 1000\ntax_rate = 0", check: after_tax, expect: 12000}
+      - {name: t4, description: "12345.67 a month with 15% tax is 125925.83", setup: "monthly_salary = 12345.67\ntax_rate = 0.15", check: after_tax, expect: 125925.83}
+    hints:
+      l1: |
+        A fraction like 0.1 means "this share of". If tax takes a share, what you keep is the rest of the whole, and the whole is 1.
+      l2: |
+        Scale the monthly amount up to a year and store it. Then work out how much of that year's amount is kept once the tax share is removed, round it to two places, and store it.
+      l4:
+        problem: |
+          A shop sells an item at `list_price` with a `discount` fraction (such as 0.25). Store the discounted price in `sale_price`, plus a flat `shipping` charge.
+        solution: |
+          sale_price = list_price - list_price * discount + shipping
+        explanation: |
+          Taking away `list_price * discount` removes the discount share. Your problem can instead multiply by the share that remains; both describe the same idea.
+        prompt: "In a sentence: what does `1 - tax_rate` represent in words?"

@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% from "_macros.html" import icon %}
+{% block main %}
+<div class="page"><div class="card">
+  <span class="icon-tile" style="width:56px;height:56px;background:var(--good);color:var(--good-ink)">{{ icon("check", "ic-lg") }}</span>
+  <p class="eyebrow" style="margin-top:1rem">All saved</p>
+  <h1>Thank you, that's done</h1>
+  <form method="post" action="/assess/{{ kind }}/postdict">
+    <label class="block" for="postdicted">One last guess: out of {{ max_score }}, what do you think you scored?</label>
+    <input id="postdicted" name="postdicted" type="number" min="0" max="{{ max_score }}" required style="max-width:8rem" autofocus>
+    <div class="row"><button class="btn primary big" type="submit">Continue {{ icon("arrow-right") }}</button></div>
+  </form>
+</div></div>
+{% endblock %}

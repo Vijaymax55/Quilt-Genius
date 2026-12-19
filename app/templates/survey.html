@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% from "_macros.html" import icon %}
+{% block main %}
+<div class="page"><div class="card">
+  <p class="eyebrow">Quick check-in</p>
+  <h1>A few quick questions</h1>
+  <p class="muted">There are no right answers. Choose the number that fits best.</p>
+  <form method="post">
+    {% for key, ins in instruments.items() %}
+      <fieldset style="border:0;padding:0;margin:0">
+        <legend><strong>{{ ins.title }}</strong> <span class="muted">({{ ins.scale_label }})</span></legend>
+        {% for item in ins['items'] %}
+          <div class="q" role="radiogroup" aria-labelledby="{{ key }}-{{ item.key }}">
+            <div id="{{ key }}-{{ item.key }}">{{ item.text }}</div>
+            <div class="likert">
+            {% for v in range(ins.min, ins.max + 1) %}
+              <label><input type="radio" name="{{ key }}.{{ item.key }}" value="{{ v }}" required><span>{{ v }}</span></label>
+            {% endfor %}
+            </div>
+          </div>
+        {% endfor %}
+      </fieldset>
+    {% endfor %}
+    <div class="row"><button class="btn primary big" type="submit">Continue {{ icon("arrow-right") }}</button></div>
+  </form>
+</div></div>
+{% endblock %}

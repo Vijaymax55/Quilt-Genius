@@ -1,0 +1,332 @@
+slug: handling-errors
+order: 8
+display_name: Handling errors
+docs:
+  - title: "Errors and exceptions (tutorial)"
+    url: https://docs.python.org/3/tutorial/errors.html
+  - title: "Built-in exceptions"
+    url: https://docs.python.org/3/library/exceptions.html
+problems:
+  - id: handling-errors.01
+    title: Text to number, safely
+    kc_count: 2
+    has_edge_case: true
+    prompt: |
+      Spreadsheet cells sometimes contain text like `"n/a"`. Write `to_number(text)` that returns the text as a `float`, or `None` if it cannot be converted.
+    starter: |
+      def to_number(text):
+          pass
+    solution: |
+      def to_number(text):
+          try:
+              return float(text)
+          except ValueError:
+              return None
+    tests:
+      - {name: t1, description: "to_number('3.5') returns 3.5", check: "to_number('3.5')", expect: 3.5}
+      - {name: t2, description: "to_number('n/a') returns None", check: "to_number('n/a')", expect: null}
+      - {name: t3, description: "to_number('42') returns 42.0", check: "to_number('42')", expect: 42.0}
+      - {name: t4, description: "to_number('') returns None", check: "to_number('')", expect: null}
+    hints:
+      l1: |
+        When Python cannot do something, it raises an exception, and the program stops. A `try` block lets you attempt something risky, and an `except` block says what to do if a particular exception happens instead.
+      l2: |
+        Attempt the conversion inside a try block and return the result. If the conversion raises the exception for an unsuitable value, catch exactly that one and return the "nothing" value.
+      l4:
+        problem: |
+          Write `to_int_or_zero(text)` that returns `int(text)`, or `0` when the text is not a whole number.
+        solution: |
+          def to_int_or_zero(text):
+              result = 0
+              try:
+                  result = int(text)
+              except ValueError:
+                  pass
+              return result
+        explanation: |
+          Only `ValueError` is caught, so other surprises still show up. The fallback is set before trying.
+        prompt: "In a sentence: which exception does your conversion raise, and what is your fallback?"
+
+  - id: handling-errors.02
+    title: Safe division
+    kc_count: 2
+    has_edge_case: true
+    prompt: |
+      Write `safe_divide(a, b)` that returns `a / b`, but returns `None` when `b` is zero. Use `try` and `except`.
+    starter: |
+      def safe_divide(a, b):
+          pass
+    solution: |
+      def safe_divide(a, b):
+          try:
+              return a / b
+          except ZeroDivisionError:
+              return None
+    tests:
+      - {name: t1, description: "safe_divide(10, 4) returns 2.5", check: "safe_divide(10, 4)", expect: 2.5}
+      - {name: t2, description: "safe_divide(5, 0) returns None", check: "safe_divide(5, 0)", expect: null}
+      - {name: t3, description: "safe_divide(0, 5) returns 0.0", check: "safe_divide(0, 5)", expect: 0.0}
+    hints:
+      l1: |
+        Dividing by zero raises a specific exception named for exactly that situation. Catching it by name means other problems are not hidden by accident.
+      l2: |
+        Try the division and return its result. If the exception for dividing by zero occurs, return the "nothing" value instead.
+      l4:
+        problem: |
+          Write `first_item(items)` that returns `items[0]`, or `"empty"` if the list has nothing in it, by catching the right exception.
+        solution: |
+          def first_item(items):
+              try:
+                  value = items[0]
+              except IndexError:
+                  value = "empty"
+              return value
+        explanation: |
+          Reading position 0 of an empty list raises `IndexError`. Each situation has its own exception name.
+        prompt: "In a sentence: what is the name of the exception your problem should catch?"
+
+  - id: handling-errors.03
+    title: Clean a numeric column
+    kc_count: 3
+    has_edge_case: true
+    prompt: |
+      `raw` is a list of text values from a spreadsheet column (already defined). Some are numbers, some are junk like `"-"` or `"N/A"`.
+
+      Store a list of the values that convert to `float`, as floats, in their original order, in `numbers`.
+    starter: |
+      # `raw` is already defined for you.
+      # Store the convertible values, as floats, in `numbers`.
+    solution: |
+      numbers = []
+      for value in raw:
+          try:
+              numbers.append(float(value))
+          except ValueError:
+              continue
+    tests:
+      - {name: t1, description: "['1', '-', '2.5'] gives [1.0, 2.5]", setup: "raw = ['1', '-', '2.5']", check: numbers, expect: [1.0, 2.5]}
+      - {name: t2, description: "all junk gives an empty list", setup: "raw = ['N/A', 'x']", check: numbers, expect: []}
+      - {name: t3, description: "negative numbers are kept", setup: "raw = ['-4', 'none', '0']", check: numbers, expect: [-4.0, 0.0]}
+    hints:
+      l1: |
+        A `try`/`except` can sit inside a loop, so one bad value is skipped without stopping the whole loop.
+      l2: |
+        Start an empty result. For each value, try to convert it and add the converted number to the result. If conversion raises the exception for unsuitable text, move on to the next value.
+      l4:
+        problem: |
+          `pairs` is a list of (a, b) pairs. Store the list of `a / b` for the pairs where division works, in `ratios`.
+        solution: |
+          ratios = []
+          for a, b in pairs:
+              try:
+                  r = a / b
+              except ZeroDivisionError:
+                  r = None
+              if r is not None:
+                  ratios.append(r)
+        explanation: |
+          The exception is handled for each pair separately, so the loop carries on after a bad pair.
+        prompt: "In a sentence: why does the try belong inside the loop rather than around it?"
+
+  - id: handling-errors.04
+    title: Rate with a fallback
+    kc_count: 2
+    has_edge_case: true
+    prompt: |
+      Write `get_rate(rates, key)` that returns `rates[key]`, or `0.0` if the key is missing. Use `try` and `except`.
+    starter: |
+      def get_rate(rates, key):
+          pass
+    solution: |
+      def get_rate(rates, key):
+          try:
+              return rates[key]
+          except KeyError:
+              return 0.0
+    tests:
+      - {name: t1, description: "an existing key returns its rate", check: "get_rate({'gst': 0.18}, 'gst')", expect: 0.18}
+      - {name: t2, description: "a missing key returns 0.0", check: "get_rate({'gst': 0.18}, 'vat')", expect: 0.0}
+      - {name: t3, description: "an empty dictionary returns 0.0", check: "get_rate({}, 'x')", expect: 0.0}
+    hints:
+      l1: |
+        Looking up a key that a dictionary does not have raises its own named exception. Catching it gives you a place to supply a fallback.
+      l2: |
+        Try to return the looked-up value. If the lookup raises the missing-key exception, return the fallback number instead.
+      l4:
+        problem: |
+          Write `nth_score(scores, n)` that returns `scores[n]`, or `None` when `n` is beyond the end of the list.
+        solution: |
+          def nth_score(scores, n):
+              try:
+                  found = scores[n]
+              except IndexError:
+                  found = None
+              return found
+        explanation: |
+          Lists raise `IndexError` for a missing position; dictionaries raise a different exception for a missing key.
+        prompt: "In a sentence: what exception does a missing dictionary key raise?"
+
+  - id: handling-errors.05
+    title: Missing file, gently
+    kc_count: 3
+    has_edge_case: true
+    prompt: |
+      Write `read_or_empty(path)` that returns the whole text of the file at `path`, or an empty string `""` if the file does not exist.
+    starter: |
+      def read_or_empty(path):
+          pass
+    solution: |
+      def read_or_empty(path):
+          try:
+              with open(path) as f:
+                  return f.read()
+          except FileNotFoundError:
+              return ""
+    tests:
+      - {name: t1, description: "an existing file's text is returned", setup: "open('report.txt', 'w').write('Q1 done')", check: "read_or_empty('report.txt')", expect: Q1 done}
+      - {name: t2, description: "a missing file returns ''", check: "read_or_empty('nope.txt')", expect: ""}
+      - {name: t3, description: "an empty file returns ''", setup: "open('blank.txt', 'w').write('')", check: "read_or_empty('blank.txt')", expect: ""}
+    hints:
+      l1: |
+        Opening a file that is not there raises a specific exception. Wrapping the open in `try` lets the function return something sensible instead of stopping.
+      l2: |
+        Try to open the file and return everything it contains. If opening raises the exception for a missing file, return empty text.
+      l4:
+        problem: |
+          Write `line_count_or_minus_one(path)` that returns the number of lines in a file, or -1 if it is missing.
+        solution: |
+          def line_count_or_minus_one(path):
+              try:
+                  f = open(path)
+              except FileNotFoundError:
+                  return -1
+              n = len(f.readlines())
+              f.close()
+              return n
+        explanation: |
+          Only the risky step, opening, is inside `try`. The rest runs normally once the file is open.
+        prompt: "In a sentence: which step of your function might fail?"
+
+  - id: handling-errors.06
+    title: Reject impossible ages
+    kc_count: 3
+    has_edge_case: true
+    prompt: |
+      Write `parse_age(text)` that converts `text` to an `int` and returns it. If the number is negative, **raise** a `ValueError` yourself. (Text that is not a number will raise `ValueError` on its own.)
+    starter: |
+      def parse_age(text):
+          pass
+    solution: |
+      def parse_age(text):
+          age = int(text)
+          if age < 0:
+              raise ValueError("age cannot be negative")
+          return age
+    tests:
+      - {name: t1, description: "parse_age('34') returns 34", check: "parse_age('34')", expect: 34}
+      - {name: t2, description: "parse_age('-3') raises ValueError", setup: "def raised(f, *a):\n    try:\n        f(*a)\n        return 'nothing raised'\n    except Exception as e:\n        return type(e).__name__", check: "raised(parse_age, '-3')", expect: ValueError}
+      - {name: t3, description: "parse_age('abc') raises ValueError", setup: "def raised(f, *a):\n    try:\n        f(*a)\n        return 'nothing raised'\n    except Exception as e:\n        return type(e).__name__", check: "raised(parse_age, 'abc')", expect: ValueError}
+      - {name: t4, description: "parse_age('0') returns 0", check: "parse_age('0')", expect: 0}
+    hints:
+      l1: |
+        You can raise exceptions as well as catch them. `raise` stops the function and signals a problem to whoever called it, which is better than returning a misleading number.
+      l2: |
+        Convert the text to a whole number. Then check whether it is below zero; if it is, raise the value-problem exception with a short message. Otherwise return the number.
+      l4:
+        problem: |
+          Write `check_percent(x)` that returns `x` if it is between 0 and 100, and raises `ValueError` otherwise.
+        solution: |
+          def check_percent(x):
+              if x < 0 or x > 100:
+                  raise ValueError(f"{x} is not a percentage")
+              return x
+        explanation: |
+          `raise ValueError(message)` creates and raises the exception. The `return` only runs when no exception was raised.
+        prompt: "In a sentence: when should your function raise, and when should it return?"
+
+  - id: handling-errors.07
+    title: Count good and bad rows
+    kc_count: 3
+    has_edge_case: true
+    prompt: |
+      `rows` is a list of text values (already defined). Store a pair `(good, bad)` in `tally`: how many convert to `int`, and how many do not.
+    starter: |
+      # `rows` is already defined for you.
+      # Store (good, bad) counts in `tally`.
+    solution: |
+      good = 0
+      bad = 0
+      for r in rows:
+          try:
+              int(r)
+              good += 1
+          except ValueError:
+              bad += 1
+      tally = (good, bad)
+    tests:
+      - {name: t1, description: "['1', 'x', '3'] gives (2, 1)", setup: "rows = ['1', 'x', '3']", check: tally, expect: [2, 1]}
+      - {name: t2, description: "all good gives (2, 0)", setup: "rows = ['5', '6']", check: tally, expect: [2, 0]}
+      - {name: t3, description: "decimals do not convert to int: ['2.5'] gives (0, 1)", setup: "rows = ['2.5']", check: tally, expect: [0, 1]}
+    hints:
+      l1: |
+        `try` and `except` give two paths through a loop: one for values that work, one for values that do not. Each path can update its own counter.
+      l2: |
+        Keep two counters at zero. For each row, try the conversion and add one to the first counter if it works; if it raises the exception, add one to the second. At the end, store both counts together as a pair.
+      l4:
+        problem: |
+          `paths` is a list of file names. Store a list of those that exist (that can be opened) in `found`.
+        solution: |
+          found = []
+          for p in paths:
+              try:
+                  open(p).close()
+              except FileNotFoundError:
+                  continue
+              found.append(p)
+        explanation: |
+          `continue` skips to the next item when the exception happens; otherwise the code after the `try` runs.
+        prompt: "In a sentence: what happens in your loop on the 'works' path and on the 'doesn't work' path?"
+
+  - id: handling-errors.08
+    title: First valid entry
+    kc_count: 3
+    has_edge_case: true
+    prompt: |
+      Write `first_valid(values)` that returns the first value in the list that converts to `int` (as an int), or `None` if none do.
+    starter: |
+      def first_valid(values):
+          pass
+    solution: |
+      def first_valid(values):
+          for v in values:
+              try:
+                  return int(v)
+              except ValueError:
+                  pass
+          return None
+    tests:
+      - {name: t1, description: "['x', '7', '9'] returns 7", check: "first_valid(['x', '7', '9'])", expect: 7}
+      - {name: t2, description: "no valid values returns None", check: "first_valid(['a', 'b'])", expect: null}
+      - {name: t3, description: "an empty list returns None", check: "first_valid([])", expect: null}
+    hints:
+      l1: |
+        A `return` inside a loop ends the function at once, which is a natural way to stop at the first success. If the loop finishes without returning, nothing worked.
+      l2: |
+        Go through the values in order. Try converting each one; if it works, return it straight away. If the conversion raises its exception, carry on. After the loop, return the "nothing" value.
+      l4:
+        problem: |
+          Write `first_readable(paths)` that returns the text of the first file that exists, or `""` if none do.
+        solution: |
+          def first_readable(paths):
+              text = ""
+              for p in paths:
+                  try:
+                      with open(p) as f:
+                          text = f.read()
+                      break
+                  except FileNotFoundError:
+                      continue
+              return text
+        explanation: |
+          `break` leaves the loop after the first success. Returning from inside the loop is another way to stop early.
+        prompt: "In a sentence: how does your function stop at the first value that works?"

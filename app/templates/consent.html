@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% from "_macros.html" import icon %}
+{% block main %}
+<div class="page">
+  <div class="card">
+    <p class="eyebrow">Before you begin</p>
+    <h1>Welcome. Here's how this works.</h1>
+    <ul class="feature-list">
+      <li><span class="icon-tile">{{ icon("briefcase", "ic-lg") }}</span><div><strong>Practical problems</strong><span class="muted">Short Python tasks drawn from everyday office data work.</span></div></li>
+      <li><span class="icon-tile">{{ icon("bulb", "ic-lg") }}</span><div><strong>Support when you want it</strong><span class="muted">Nothing pops up. You decide when to look for help.</span></div></li>
+      <li><span class="icon-tile">{{ icon("shield", "ic-lg") }}</span><div><strong>Part of a research study</strong><span class="muted">Quilt records the code you run and submit, and when you open help. You are known only by your code, never your name.</span></div></li>
+    </ul>
+    <p class="muted">You can stop at any time without giving a reason. The information sheet you received explains how the data is stored and used.</p>
+    <form method="post" action="/consent">
+      <label class="row" style="margin-top:.4rem"><input type="checkbox" name="agree" value="yes" required> I have read the information sheet and agree to take part.</label>
+      <div class="row"><button class="btn primary big" type="submit">Let's begin {{ icon("arrow-right") }}</button></div>
+    </form>
+  </div>
+</div>
+{% endblock %}

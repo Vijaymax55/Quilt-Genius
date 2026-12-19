@@ -1,0 +1,283 @@
+slug: reading-files
+order: 7
+display_name: Reading files
+docs:
+  - title: "Reading and writing files"
+    url: https://docs.python.org/3/tutorial/inputoutput.html#reading-and-writing-files
+  - title: "csv: CSV file reading"
+    url: https://docs.python.org/3/library/csv.html
+problems:
+  - id: reading-files.01
+    title: How many responses?
+    kc_count: 2
+    has_edge_case: false
+    prompt: |
+      A file called `responses.txt` has one survey response per line. Store the number of lines in `line_count`.
+    starter: |
+      # The file responses.txt is ready for you to read.
+      # Store the number of lines in `line_count`.
+    solution: |
+      with open("responses.txt") as f:
+          line_count = len(f.readlines())
+    tests:
+      - {name: t1, description: "a file with 3 lines gives 3", setup: "open('responses.txt', 'w').write('good\\nok\\nexcellent\\n')", check: line_count, expect: 3}
+      - {name: t2, description: "a file with 1 line gives 1", setup: "open('responses.txt', 'w').write('fine\\n')", check: line_count, expect: 1}
+      - {name: t3, description: "a file with 5 lines gives 5", setup: "open('responses.txt', 'w').write('a\\nb\\nc\\nd\\ne\\n')", check: line_count, expect: 5}
+    hints:
+      l1: |
+        `open` gives you a file object; the `with` statement closes it again when you are done. A file object can hand you all its lines as a list.
+      l2: |
+        Open the file by its name, get all of its lines as a list, and count how many items that list has.
+      l4:
+        problem: |
+          A file `log.txt` has one entry per line. Store the first line, without its newline character, in `first_entry`.
+        solution: |
+          f = open("log.txt")
+          first_entry = f.readline().strip()
+          f.close()
+        explanation: |
+          `readline` reads one line, including the newline at its end, which `strip` removes. `with` would close the file automatically.
+        prompt: "In a sentence: what does your problem need from the file: one line, or all of them?"
+
+  - id: reading-files.02
+    title: Total from a file
+    kc_count: 3
+    has_edge_case: false
+    prompt: |
+      `sales.txt` contains one whole number per line. Store their total in `total`.
+    starter: |
+      # sales.txt has one whole number per line.
+      # Store their total in `total`.
+    solution: |
+      total = 0
+      with open("sales.txt") as f:
+          for line in f:
+              total += int(line)
+    tests:
+      - {name: t1, description: "lines 10, 20, 30 total 60", setup: "open('sales.txt', 'w').write('10\\n20\\n30\\n')", check: total, expect: 60}
+      - {name: t2, description: "a single line 7 totals 7", setup: "open('sales.txt', 'w').write('7\\n')", check: total, expect: 7}
+      - {name: t3, description: "negative numbers are included: 5, -2 total 3", setup: "open('sales.txt', 'w').write('5\\n-2\\n')", check: total, expect: 3}
+    hints:
+      l1: |
+        Everything read from a file is text, even if it looks like a number. To do arithmetic you convert each line with `int` (or `float`). Looping over a file gives its lines one at a time.
+      l2: |
+        Start a total at zero. Open the file and go through it line by line; convert each line to a whole number and add it to the total.
+      l4:
+        problem: |
+          `weights.txt` has one decimal number per line. Store the largest one in `heaviest`.
+        solution: |
+          with open("weights.txt") as f:
+              heaviest = max(float(x) for x in f.read().split())
+        explanation: |
+          `read().split()` gives the text pieces; `float` turns each into a number before comparing.
+        prompt: "In a sentence: why must each line be converted before adding?"
+
+  - id: reading-files.03
+    title: Column names
+    kc_count: 2
+    has_edge_case: false
+    prompt: |
+      `survey.csv` is a CSV file whose first line holds the column names, separated by commas. Store the column names as a list of text in `columns`.
+    starter: |
+      # survey.csv is ready to read. Its first line is the header.
+      # Store the column names as a list in `columns`.
+    solution: |
+      with open("survey.csv") as f:
+          header = f.readline().strip()
+      columns = header.split(",")
+    tests:
+      - {name: t1, description: "header 'id,age,district' gives ['id', 'age', 'district']", setup: "open('survey.csv', 'w').write('id,age,district\\n1,34,Pune\\n')", check: columns, expect: [id, age, district]}
+      - {name: t2, description: "a single column 'name' gives ['name']", setup: "open('survey.csv', 'w').write('name\\nAsha\\n')", check: columns, expect: [name]}
+      - {name: t3, description: "no newline character is left on the last name", setup: "open('survey.csv', 'w').write('a,b\\n1,2\\n')", check: "columns[-1]", expect: b}
+    hints:
+      l1: |
+        Lines read from a file end with an invisible newline character. `strip` removes it, and `split` with a comma breaks a line into its fields.
+      l2: |
+        Read only the first line of the file, remove the newline from its end, then split it at each comma to get the list of names.
+      l4:
+        problem: |
+          `staff.tsv` separates fields with tabs. Store the number of columns in its first line in `n_cols`.
+        solution: |
+          with open("staff.tsv") as f:
+              n_cols = len(f.readline().rstrip("\n").split("\t"))
+        explanation: |
+          `\t` is the tab character; CSV uses a comma instead. `rstrip("\n")` removes only the newline.
+        prompt: "In a sentence: what separates the fields in your file?"
+
+  - id: reading-files.04
+    title: Sum a CSV column
+    kc_count: 3
+    has_edge_case: false
+    prompt: |
+      `budget.csv` has a header line `item,amount` followed by one row per item. Store the total of the `amount` column (whole numbers) in `total`.
+    starter: |
+      # budget.csv has a header line: item,amount
+      # Store the total of the amount column in `total`.
+    solution: |
+      import csv
+      total = 0
+      with open("budget.csv") as f:
+          for row in csv.DictReader(f):
+              total += int(row["amount"])
+    tests:
+      - {name: t1, description: "rows of 100 and 250 total 350", setup: "open('budget.csv', 'w').write('item,amount\\nstaff,100\\ntravel,250\\n')", check: total, expect: 350}
+      - {name: t2, description: "the header row is not counted", setup: "open('budget.csv', 'w').write('item,amount\\nrent,40\\n')", check: total, expect: 40}
+      - {name: t3, description: "a header with no rows totals 0", setup: "open('budget.csv', 'w').write('item,amount\\n')", check: total, expect: 0}
+    hints:
+      l1: |
+        The first line of a CSV is a header, not data, so it must be skipped or used for names. The `csv` module's `DictReader` reads each row as a dictionary keyed by the header names.
+      l2: |
+        Open the file and read it row by row, making sure the header is not treated as a number. For each row, take the amount field, convert it to a whole number, and add it to a running total.
+      l4:
+        problem: |
+          `visits.csv` has header `date,clinic,patients`. Store the largest number of patients in a single row in `busiest`.
+        solution: |
+          busiest = 0
+          with open("visits.csv") as f:
+              next(f)
+              for line in f:
+                  busiest = max(busiest, int(line.strip().split(",")[2]))
+        explanation: |
+          `next(f)` skips the header line. Each remaining line is split on commas and the third field (position 2) is converted.
+        prompt: "In a sentence: how will your code avoid treating the header as data?"
+
+  - id: reading-files.05
+    title: Urgent notes
+    kc_count: 3
+    has_edge_case: true
+    prompt: |
+      `notes.txt` has one note per line. Store a list of the notes (with surrounding spaces and newlines removed) that contain the word "urgent" in any capitalisation, in `urgent`.
+    starter: |
+      # notes.txt has one note per line.
+      # Store the notes containing "urgent" (any case), stripped, in `urgent`.
+    solution: |
+      urgent = []
+      with open("notes.txt") as f:
+          for line in f:
+              if "urgent" in line.lower():
+                  urgent.append(line.strip())
+    tests:
+      - {name: t1, description: "finds 'URGENT: fix pump' among other notes", setup: "open('notes.txt', 'w').write('call back\\nURGENT: fix pump\\nfile report\\n')", check: urgent, expect: ["URGENT: fix pump"]}
+      - {name: t2, description: "no urgent notes gives an empty list", setup: "open('notes.txt', 'w').write('lunch\\nmeeting\\n')", check: urgent, expect: []}
+      - {name: t3, description: "keeps order and strips spaces", setup: "open('notes.txt', 'w').write('  Urgent one \\nno\\nvery urgent two\\n')", check: urgent, expect: [Urgent one, very urgent two]}
+    hints:
+      l1: |
+        `in` also works on text: it checks whether one piece of text appears inside another. Lower-casing first makes the check ignore capitals.
+      l2: |
+        Go through the file line by line. For each line, check a lower-case copy for the word. When it is found, add the line, with spaces and the newline trimmed, to your results.
+      l4:
+        problem: |
+          `emails.txt` has one address per line. Store how many end with `.gov.in` in `gov_count`.
+        solution: |
+          with open("emails.txt") as f:
+              gov_count = sum(1 for line in f if line.strip().endswith(".gov.in"))
+        explanation: |
+          `endswith` checks the end of the text only; `in` would match anywhere. Stripping first removes the newline that would otherwise spoil the check.
+        prompt: "In a sentence: does your check look anywhere in the line, or only at one end?"
+
+  - id: reading-files.06
+    title: Code lookup table
+    kc_count: 3
+    has_edge_case: false
+    prompt: |
+      `codes.csv` has a header `code,name` and one row per district. Store a dictionary from code to name in `lookup`.
+    starter: |
+      # codes.csv has a header: code,name
+      # Store a dictionary from code to name in `lookup`.
+    solution: |
+      lookup = {}
+      with open("codes.csv") as f:
+          f.readline()
+          for line in f:
+              code, name = line.strip().split(",")
+              lookup[code] = name
+    tests:
+      - {name: t1, description: "two rows make a two-entry dictionary", setup: "open('codes.csv', 'w').write('code,name\\nPN,Pune\\nNG,Nagpur\\n')", check: lookup, expect: {PN: Pune, NG: Nagpur}}
+      - {name: t2, description: "the header is not an entry", setup: "open('codes.csv', 'w').write('code,name\\nTH,Thane\\n')", check: lookup, expect: {TH: Thane}}
+      - {name: t3, description: "names have no trailing newline", setup: "open('codes.csv', 'w').write('code,name\\nA,Alpha\\n')", check: "lookup['A']", expect: Alpha}
+    hints:
+      l1: |
+        This joins two ideas: reading lines from a file, and adding entries to a dictionary. Each data line has two fields that become one key and one value.
+      l2: |
+        Open the file and skip the header line. For each remaining line, trim it, split it at the comma into the code and the name, and store the name under the code.
+      l4:
+        problem: |
+          `rates.csv` has header `currency,rate`. Store a dictionary from currency to rate as a decimal number in `rates`.
+        solution: |
+          import csv
+          with open("rates.csv") as f:
+              rates = {r["currency"]: float(r["rate"]) for r in csv.DictReader(f)}
+        explanation: |
+          `DictReader` handles the header for you and gives each row as a dictionary keyed by the header names.
+        prompt: "In a sentence: which field is your key and which is your value?"
+
+  - id: reading-files.07
+    title: Non-empty responses
+    kc_count: 3
+    has_edge_case: true
+    prompt: |
+      `feedback.txt` has one response per line, but some lines are empty or only spaces. Store the number of lines with real text in `answered`.
+    starter: |
+      # feedback.txt has one response per line; some are blank.
+      # Store the number of non-blank lines in `answered`.
+    solution: |
+      answered = 0
+      with open("feedback.txt") as f:
+          for line in f:
+              if line.strip() != "":
+                  answered += 1
+    tests:
+      - {name: t1, description: "'good', blank, 'ok' gives 2", setup: "open('feedback.txt', 'w').write('good\\n\\nok\\n')", check: answered, expect: 2}
+      - {name: t2, description: "a line of only spaces is blank", setup: "open('feedback.txt', 'w').write('   \\nfine\\n')", check: answered, expect: 1}
+      - {name: t3, description: "all blank gives 0", setup: "open('feedback.txt', 'w').write('\\n\\n')", check: answered, expect: 0}
+    hints:
+      l1: |
+        A blank-looking line still contains a newline character, and maybe spaces. Stripping a line leaves empty text only if it had nothing real in it.
+      l2: |
+        Count lines as you go through the file, but only those that still have something in them after removing surrounding spaces and the newline.
+      l4:
+        problem: |
+          `ids.txt` has one id per line, with some repeated. Store the number of distinct ids, ignoring surrounding spaces, in `distinct`.
+        solution: |
+          with open("ids.txt") as f:
+              distinct = len({line.strip() for line in f})
+        explanation: |
+          A set keeps each value once. Stripping first makes `"A12 "` and `"A12"` the same id.
+        prompt: "In a sentence: what makes a line count as blank in your problem?"
+
+  - id: reading-files.08
+    title: A reusable reader
+    kc_count: 3
+    has_edge_case: false
+    prompt: |
+      Write a function `read_scores(path)` that opens the file at `path`, which has one whole number per line, and returns them as a list of integers.
+    starter: |
+      def read_scores(path):
+          pass
+    solution: |
+      def read_scores(path):
+          scores = []
+          with open(path) as f:
+              for line in f:
+                  scores.append(int(line))
+          return scores
+    tests:
+      - {name: t1, description: "a file with 3, 8, 5 returns [3, 8, 5]", setup: "open('a.txt', 'w').write('3\\n8\\n5\\n')", check: "read_scores('a.txt')", expect: [3, 8, 5]}
+      - {name: t2, description: "works for any file name", setup: "open('other.txt', 'w').write('42\\n')", check: "read_scores('other.txt')", expect: [42]}
+      - {name: t3, description: "returns integers, not text", setup: "open('b.txt', 'w').write('1\\n2\\n')", check: "sum(read_scores('b.txt'))", expect: 3}
+    hints:
+      l1: |
+        A function that reads a file takes the file's name as a parameter, so the same code works for any file. The result is returned, not printed.
+      l2: |
+        Inside the function, open the file named by the parameter, turn each line into a whole number collected in a list, and return the list after the file has been read.
+      l4:
+        problem: |
+          Write `count_words(path)` that returns the total number of words in the file at `path`.
+        solution: |
+          def count_words(path):
+              with open(path) as f:
+                  text = f.read()
+              return len(text.split())
+        explanation: |
+          The parameter holds the file name; `return` comes after reading. `read` gets the whole file as one text value.
+        prompt: "In a sentence: how is using `path` different from writing a fixed file name?"

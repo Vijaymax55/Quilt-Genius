@@ -1,0 +1,135 @@
+{% extends "base.html" %}
+{% from "_macros.html" import icon, meter as meter_widget, ring %}
+{% block title %}{{ problem.title }} · Quilt{% endblock %}
+{% block head %}<link rel="modulepreload" href="/static/js/practice.js">{% endblock %}
+{% block top %}
+<header class="top">
+  <a class="brand" href="/journey" aria-label="Quilt: back to your journey">{% include "_brand.html" %}</a>
+  <span class="top-concept">
+    <span class="icon-tile sm">{{ icon(concept.icon) }}</span>
+    <span><span class="level">Level {{ concept.level_index }} · {{ concept.level_name }}</span><span class="name">{{ concept.display_name }}</span></span>
+  </span>
+  {{ meter_widget(meter) }}
+  <span class="spacer"></span>
+  <svg class="session-arc" id="session-arc" viewBox="0 0 28 28" role="img" aria-label="Time in this session">
+    <circle class="track" cx="14" cy="14" r="10"></circle>
+    <circle class="done" cx="14" cy="14" r="10" stroke-dasharray="0 63" transform="rotate(-90 14 14)"></circle>
+  </svg>
+  <a class="navlink" href="/journey">{{ icon("map") }}<span>Journey</span></a>
+</header>
+{% endblock %}
+{% block main %}
+<div class="practice">
+  <section class="problem-pane" aria-labelledby="problem-title">
+    <div class="problem-scroll">
+      <p class="continuity">{{ icon("sparkle") }}<span>{{ continuity }}</span></p>
+      <div class="problem-meta">
+        <span class="chip primary">{{ icon("briefcase") }}Work task</span>
+        <span class="chip">{{ icon("code") }}Problem {{ problem_number }}</span>
+      </div>
+      <h1 id="problem-title">{{ problem.title }}</h1>
+      <div class="prompt">{{ problem.prompt | md }}</div>
+    </div>
+    <div class="help-dock">
+      <button class="btn" id="help-toggle" type="button" aria-expanded="false" aria-controls="help-panel">{{ icon("bulb") }}Help</button>
+      <span class="muted" style="font-size:.88rem">Open it whenever you like.</span>
+    </div>
+
+    {# ---------- Everything below differs by arm. Nothing above or outside it may. ---------- #}
+    <aside id="help-panel" class="help-panel" hidden aria-label="Help" data-channel="{{ help.channel }}">
+      <div class="help-head">
+        <strong>{{ icon("bulb") }}Help</strong>
+        <button class="btn ghost" type="button" id="help-close">{{ icon("x") }}Close <span class="sr-only">help (Escape)</span></button>
+      </div>
+      <div class="help-body">
+        {% if help.channel == "ladder" %}
+          <p class="muted">Choose how much you'd like to see.</p>
+          <ul class="levels" id="levels">
+            {% for lv in help.levels %}
+            <li><button class="btn level-btn" type="button" data-level="{{ lv.n }}" data-confirm="{{ lv.confirm }}">
+              <span class="icon-tile sm">{{ icon(lv.icon) }}</span>
+              <span><strong>{{ lv.name }}</strong><span class="gives">{{ lv.gives }}</span></span></button></li>
+            {% endfor %}
+          </ul>
+          <div class="confirm" id="confirm" hidden role="dialog" aria-live="polite">
+            <p id="confirm-text" style="margin-top:0"></p>
+            <div class="row"><button class="btn primary" type="button" id="confirm-yes">Open it</button>
+              <button class="btn" type="button" id="confirm-no">Not now</button></div>
+          </div>
+          <div class="confirm" id="selfexp" hidden>
+            <p style="margin-top:0"><strong>A similar problem</strong></p>
+            <div id="selfexp-problem"></div>
+            <label class="block" for="selfexp-text" id="selfexp-prompt"></label>
+            <textarea id="selfexp-text" rows="3"></textarea>
+            <div class="row"><button class="btn primary" type="button" id="selfexp-submit" disabled>Show the worked example</button></div>
+          </div>
+          <div class="hint-body" id="hint-body" hidden aria-live="polite"></div>
+        {% elif help.channel == "chat" %}
+          <div class="chat-log" id="chat-log" aria-live="polite">
+            {% for t in help.chat %}<div class="chat-turn {{ t.role }}">{{ t.content }}</div>{% endfor %}
+          </div>
+          <form id="chat-form">
+            <label class="block" for="chat-input">Ask the assistant</label>
+            <textarea id="chat-input" rows="3" maxlength="4000"></textarea>
+            <div class="row"><button class="btn primary" type="submit" id="chat-send">{{ icon("send") }}Send</button></div>
+          </form>
+        {% elif help.channel == "docs" %}
+          <p class="muted">The official Python documentation for this topic:</p>
+          <ul class="doc-list">
+            {% for d in help.docs %}<li><a href="{{ d.url }}" target="_blank" rel="noopener" data-doc="{{ d.url }}"><span class="icon-tile sm">{{ icon("book") }}</span><span>{{ d.title }}</span>{{ icon("external") }}</a></li>{% endfor %}
+          </ul>
+        {% endif %}
+      </div>
+    </aside>
+    {# ---------- end of the arm-specific region ---------- #}
+  </section>
+
+  <section class="editor-pane" aria-label="Your code">
+    <div class="editor-tab"><span class="file">{{ icon("code") }}your_code.py</span></div>
+    <div id="editor"><textarea class="code" id="code-fallback" aria-label="Python code editor" spellcheck="false">{{ code }}</textarea></div>
+    <div class="actions">
+      <button class="btn" type="button" id="run">{{ icon("play") }}Run checks</button>
+      <button class="btn primary" type="button" id="submit">{{ icon("upload") }}Submit</button>
+      <span class="runner-status"><span class="runner-dot" id="runner-dot" aria-hidden="true"></span><span id="runner-status" role="status">You can start reading — the runner is warming up.</span></span>
+    </div>
+    <div class="results" id="results" aria-live="polite"></div>
+  </section>
+</div>
+
+<div class="overlay" id="topic-complete" hidden>
+  <div class="card" role="dialog" aria-labelledby="topic-complete-title">
+    <div class="celebrate-emblem">{{ ring(4, True, 120) }}<span class="face">{{ icon(concept.icon, "ic-xl") }}</span></div>
+    <p class="eyebrow">Topic complete</p>
+    <h2 id="topic-complete-title" style="margin:.2rem 0">{{ concept.display_name }}</h2>
+    <p class="muted">You can do this one unaided.</p>
+    <p id="topic-next" class="muted"></p>
+    <div class="row" style="justify-content:center"><a class="btn primary big" href="/practice">Continue {{ icon("arrow-right") }}</a>
+      <a class="btn big" href="/journey">{{ icon("map") }}See your journey</a></div>
+  </div>
+</div>
+
+<div class="overlay" id="session-end" hidden>
+  <div class="card" role="dialog" aria-labelledby="session-end-title">
+    <span class="icon-tile" style="width:56px;height:56px">{{ icon("flag", "ic-lg") }}</span>
+    <h2 id="session-end-title">That's your session for today</h2>
+    <p id="session-end-summary" class="muted"></p>
+    <div class="summary-tiles">
+      <div class="tile">{{ icon("check-circle", "ic-lg") }}<span class="stat-num" id="sum-solved">0</span><span class="stat-label">solved</span></div>
+      <div class="tile">{{ icon("hand", "ic-lg") }}<span class="stat-num" id="sum-unaided">0</span><span class="stat-label">on your own</span></div>
+      <div class="tile">{{ icon("clock", "ic-lg") }}<span class="stat-num" id="sum-minutes">0</span><span class="stat-label">minutes</span></div>
+    </div>
+    <p>One quick question: during this session, did you use any other tool, such as a chatbot or a search engine?</p>
+    <div class="row" id="external-use" style="justify-content:center">
+      <button class="btn" type="button" data-use="none">No</button>
+      <button class="btn" type="button" data-use="some">A little</button>
+      <button class="btn" type="button" data-use="a_lot">A lot</button>
+    </div>
+    <div class="row" style="margin-top:1rem;justify-content:center">
+      <a class="btn primary" href="/journey">Stop here</a>
+      <button class="btn" type="button" id="keep-going">Keep going</button>
+    </div>
+  </div>
+</div>
+<script type="application/json" id="page-data">{{ page | tojson }}</script>
+{% endblock %}
+{% block scripts %}<script type="module" src="/static/js/practice.js"></script>{% endblock %}

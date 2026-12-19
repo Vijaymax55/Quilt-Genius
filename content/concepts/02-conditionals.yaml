@@ -1,0 +1,309 @@
+slug: conditionals
+order: 2
+display_name: Conditionals
+docs:
+  - title: "if statements"
+    url: https://docs.python.org/3/tutorial/controlflow.html#if-statements
+  - title: "Comparisons"
+    url: https://docs.python.org/3/library/stdtypes.html#comparisons
+  - title: "Boolean operations: and, or, not"
+    url: https://docs.python.org/3/library/stdtypes.html#boolean-operations-and-or-not
+problems:
+  - id: conditionals.01
+    title: Target met?
+    kc_count: 2
+    has_edge_case: true
+    prompt: |
+      A field team had a monthly `target` and reached `actual` (both already defined).
+
+      Store the text `"met"` in `status` if the actual is at least the target, otherwise `"not met"`.
+    starter: |
+      # `target` and `actual` are already defined for you.
+      # Store "met" or "not met" in `status`.
+    solution: |
+      if actual >= target:
+          status = "met"
+      else:
+          status = "not met"
+    tests:
+      - {name: t1, description: "120 against a target of 100 is 'met'", setup: "target = 100\nactual = 120", check: status, expect: met}
+      - {name: t2, description: "80 against a target of 100 is 'not met'", setup: "target = 100\nactual = 80", check: status, expect: not met}
+      - {name: t3, description: "exactly reaching the target counts as 'met'", setup: "target = 50\nactual = 50", check: status, expect: met}
+    hints:
+      l1: |
+        An `if` statement runs a block of code only when a condition is true, and `else` covers every other case. "At least" includes being exactly equal.
+      l2: |
+        Compare the actual figure with the target. In the case where it reaches or passes the target, store the first label; in every other case store the second label. Check what should happen when the two are equal.
+      l4:
+        problem: |
+          Given a `temperature`, store `"alert"` in `warning` if it is above 40, and `"normal"` otherwise.
+        solution: |
+          warning = "normal"
+          if temperature > 40:
+              warning = "alert"
+        explanation: |
+          This version sets a default first and changes it only when the condition holds. `>` excludes 40 itself; `>=` would include it.
+        prompt: "In a sentence: which comparison does your problem need at the boundary, and why?"
+
+  - id: conditionals.02
+    title: Age groups
+    kc_count: 2
+    has_edge_case: true
+    prompt: |
+      A survey respondent's `age` is already defined. Store their group in `group`:
+
+      - `"under 18"` for ages below 18
+      - `"18-59"` for ages 18 to 59
+      - `"60+"` for ages 60 and above
+    starter: |
+      # `age` is already defined for you.
+      # Store "under 18", "18-59" or "60+" in `group`.
+    solution: |
+      if age < 18:
+          group = "under 18"
+      elif age < 60:
+          group = "18-59"
+      else:
+          group = "60+"
+    tests:
+      - {name: t1, description: "age 12 is 'under 18'", setup: "age = 12", check: group, expect: under 18}
+      - {name: t2, description: "age 35 is '18-59'", setup: "age = 35", check: group, expect: 18-59}
+      - {name: t3, description: "age 72 is '60+'", setup: "age = 72", check: group, expect: 60+}
+      - {name: t4, description: "age 18 is '18-59' (the boundary belongs to the middle band)", setup: "age = 18", check: group, expect: 18-59}
+      - {name: t5, description: "age 60 is '60+'", setup: "age = 60", check: group, expect: 60+}
+    hints:
+      l1: |
+        `elif` lets you test several conditions in order; Python takes the first one that is true and skips the rest. That ordering means later conditions can assume earlier ones were false.
+      l2: |
+        Check the youngest band first. If that does not apply, check whether the person is below the start of the oldest band. Anyone left over belongs to the oldest band. Test your thinking on the exact boundary ages.
+      l4:
+        problem: |
+          Given a `distance` in km, store the delivery `zone`: `"local"` up to and including 10, `"regional"` up to and including 100, and `"national"` beyond that.
+        solution: |
+          zone = "national"
+          if distance <= 10:
+              zone = "local"
+          elif distance <= 100:
+              zone = "regional"
+        explanation: |
+          The checks go from the smallest band upward, so the second check only runs for distances already known to be over 10.
+        prompt: "In a sentence: why does the order of the checks matter in both problems?"
+
+  - id: conditionals.03
+    title: Budget flag
+    kc_count: 3
+    has_edge_case: true
+    prompt: |
+      You have a `budget` and the amount `spent` (already defined). Store a flag in `flag`:
+
+      - `"over"` if spent is more than the budget
+      - `"close"` if spent is at least 90% of the budget (but not over)
+      - `"fine"` otherwise
+    starter: |
+      # `budget` and `spent` are already defined for you.
+      # Store "over", "close" or "fine" in `flag`.
+    solution: |
+      if spent > budget:
+          flag = "over"
+      elif spent >= 0.9 * budget:
+          flag = "close"
+      else:
+          flag = "fine"
+    tests:
+      - {name: t1, description: "1100 spent of 1000 is 'over'", setup: "budget = 1000\nspent = 1100", check: flag, expect: over}
+      - {name: t2, description: "950 spent of 1000 is 'close'", setup: "budget = 1000\nspent = 950", check: flag, expect: close}
+      - {name: t3, description: "500 spent of 1000 is 'fine'", setup: "budget = 1000\nspent = 500", check: flag, expect: fine}
+      - {name: t4, description: "spending exactly the budget is 'close', not 'over'", setup: "budget = 1000\nspent = 1000", check: flag, expect: close}
+    hints:
+      l1: |
+        When the bands overlap ("90% or more" also includes "over"), the order of the checks decides the answer. A percentage of a value can be written as a fraction times that value.
+      l2: |
+        Handle the most extreme case first, being over budget. Then check whether spending has reached ninety per cent of the budget. Everything else is the remaining label.
+      l4:
+        problem: |
+          Given `stock` units on hand, store `"empty"` in `level` if stock is 0, `"low"` if it is under 20, and `"ok"` otherwise.
+        solution: |
+          if stock == 0:
+              level = "empty"
+          elif stock < 20:
+              level = "low"
+          else:
+              level = "ok"
+        explanation: |
+          A stock of 0 is also under 20, so the "empty" check must come first; otherwise it would never be reached.
+        prompt: "In a sentence: which of your three cases must be checked first, and why?"
+
+  - id: conditionals.04
+    title: Alternating shifts
+    kc_count: 2
+    has_edge_case: false
+    prompt: |
+      Teams alternate weekly. Given `week_number` (already defined), store `"A"` in `shift` for even weeks and `"B"` for odd weeks.
+    starter: |
+      # `week_number` is already defined for you.
+      # Store "A" for even weeks and "B" for odd weeks in `shift`.
+    solution: |
+      if week_number % 2 == 0:
+          shift = "A"
+      else:
+          shift = "B"
+    tests:
+      - {name: t1, description: "week 4 is shift 'A'", setup: "week_number = 4", check: shift, expect: A}
+      - {name: t2, description: "week 7 is shift 'B'", setup: "week_number = 7", check: shift, expect: B}
+      - {name: t3, description: "week 52 is shift 'A'", setup: "week_number = 52", check: shift, expect: A}
+    hints:
+      l1: |
+        A number is even when dividing it by 2 leaves nothing over. The remainder operator `%` tells you what is left over after division.
+      l2: |
+        Find what is left over when the week number is divided by two. If nothing is left, it is an even week; otherwise it is odd. Choose the label accordingly.
+      l4:
+        problem: |
+          Every third invoice is audited. Given `invoice_id`, store `True` in `audit` when the id is a multiple of 3, otherwise `False`.
+        solution: |
+          audit = invoice_id % 3 == 0
+        explanation: |
+          A comparison already produces `True` or `False`, so the result can be stored directly without an `if`.
+        prompt: "In a sentence: what would you divide by in your problem, and what remainder means even?"
+
+  - id: conditionals.05
+    title: Valid percentage
+    kc_count: 2
+    has_edge_case: true
+    prompt: |
+      A spreadsheet cell holds a `value` (already defined) that should be a percentage.
+
+      Store `True` in `is_valid` if the value is between 0 and 100 inclusive, otherwise `False`.
+    starter: |
+      # `value` is already defined for you.
+      # Store True or False in `is_valid`.
+    solution: |
+      is_valid = 0 <= value <= 100
+    tests:
+      - {name: t1, description: "45 is valid", setup: "value = 45", check: is_valid, expect: true}
+      - {name: t2, description: "120 is not valid", setup: "value = 120", check: is_valid, expect: false}
+      - {name: t3, description: "-5 is not valid", setup: "value = -5", check: is_valid, expect: false}
+      - {name: t4, description: "0 and 100 are both valid (inclusive)", setup: "value = 100", check: is_valid, expect: true}
+    hints:
+      l1: |
+        A condition can combine two comparisons: the value must be at or above the lower limit and at or below the upper limit. The result is `True` or `False`.
+      l2: |
+        Express "not below zero" and "not above one hundred" as two comparisons that must both hold. Store the combined result directly, or use an if and else to store the right boolean.
+      l4:
+        problem: |
+          A form accepts a `quantity` only if it is positive and at most 500. Store `True` in `ok` when it is acceptable.
+        solution: |
+          ok = quantity > 0 and quantity <= 500
+        explanation: |
+          `and` is true only when both sides are true. Python also allows chained comparisons such as `a < b <= c`.
+        prompt: "In a sentence: how do the limits in this example differ from yours (inclusive or not)?"
+
+  - id: conditionals.06
+    title: Grade bands
+    kc_count: 2
+    has_edge_case: true
+    prompt: |
+      Training `marks` (0 to 100) are already defined. Store the band in `band`:
+      `"A"` for 80 and above, `"B"` for 60 and above, `"C"` for 40 and above, and `"D"` below 40.
+    starter: |
+      # `marks` is already defined for you.
+      # Store "A", "B", "C" or "D" in `band`.
+    solution: |
+      if marks >= 80:
+          band = "A"
+      elif marks >= 60:
+          band = "B"
+      elif marks >= 40:
+          band = "C"
+      else:
+          band = "D"
+    tests:
+      - {name: t1, description: "92 is band A", setup: "marks = 92", check: band, expect: A}
+      - {name: t2, description: "65 is band B", setup: "marks = 65", check: band, expect: B}
+      - {name: t3, description: "40 is band C", setup: "marks = 40", check: band, expect: C}
+      - {name: t4, description: "39 is band D", setup: "marks = 39", check: band, expect: D}
+    hints:
+      l1: |
+        A chain of `if`, `elif` and `else` picks exactly one branch: the first whose condition is true. Ordering thresholds from highest to lowest keeps each condition simple.
+      l2: |
+        Start with the highest band's threshold. For each following band, you only need to check its own lower limit, because anything higher was already caught. Whatever is left gets the lowest band.
+      l4:
+        problem: |
+          Given a monthly `income`, store the tax slab in `slab`: `"none"` below 25000, `"low"` below 75000, and `"high"` otherwise.
+        solution: |
+          slab = "high"
+          if income < 25000:
+              slab = "none"
+          elif income < 75000:
+              slab = "low"
+        explanation: |
+          Here the thresholds go from lowest upward with `<`. Going from the highest downward with `>=` works equally well; what matters is a consistent order.
+        prompt: "In a sentence: would you order your thresholds from highest or lowest, and why?"
+
+  - id: conditionals.07
+    title: Bonus eligibility
+    kc_count: 2
+    has_edge_case: true
+    prompt: |
+      An employee has `years` of service and a performance `rating` from 1 to 5 (already defined).
+
+      Store `True` in `eligible` if they have at least 2 years of service **and** a rating of 4 or more; otherwise `False`.
+    starter: |
+      # `years` and `rating` are already defined for you.
+      # Store True or False in `eligible`.
+    solution: |
+      if years >= 2 and rating >= 4:
+          eligible = True
+      else:
+          eligible = False
+    tests:
+      - {name: t1, description: "3 years and rating 5 is eligible", setup: "years = 3\nrating = 5", check: eligible, expect: true}
+      - {name: t2, description: "1 year and rating 5 is not eligible", setup: "years = 1\nrating = 5", check: eligible, expect: false}
+      - {name: t3, description: "4 years and rating 3 is not eligible", setup: "years = 4\nrating = 3", check: eligible, expect: false}
+      - {name: t4, description: "exactly 2 years and rating 4 is eligible", setup: "years = 2\nrating = 4", check: eligible, expect: true}
+    hints:
+      l1: |
+        `and` joins two conditions so that both must hold; `or` would need only one. Each side is its own comparison.
+      l2: |
+        Write one comparison for the service length and one for the rating, joined so that both must be true. Store `True` when they are and `False` otherwise.
+      l4:
+        problem: |
+          A loan is flagged for review if the `amount` is over 500000 **or** the applicant's `score` is under 600. Store the result in `review`.
+        solution: |
+          review = amount > 500000 or score < 600
+        explanation: |
+          `or` is true when either side holds. Your problem needs both conditions at once, which is the other joining word.
+        prompt: "In a sentence: why does your problem need `and` where this example uses `or`?"
+
+  - id: conditionals.08
+    title: Missing answers
+    kc_count: 2
+    has_edge_case: true
+    prompt: |
+      An `answer` from a survey form is already defined as text. Blank answers arrive as an empty string `""`.
+
+      Store `"no answer"` in `cleaned` if the answer is empty; otherwise store the answer unchanged.
+    starter: |
+      # `answer` is already defined for you.
+      # Store "no answer" for blanks, otherwise the answer itself, in `cleaned`.
+    solution: |
+      if answer == "":
+          cleaned = "no answer"
+      else:
+          cleaned = answer
+    tests:
+      - {name: t1, description: "an empty answer becomes 'no answer'", setup: "answer = ''", check: cleaned, expect: no answer}
+      - {name: t2, description: "'Yes' stays 'Yes'", setup: "answer = 'Yes'", check: cleaned, expect: "Yes"}
+      - {name: t3, description: "'Sometimes' stays 'Sometimes'", setup: "answer = 'Sometimes'", check: cleaned, expect: Sometimes}
+    hints:
+      l1: |
+        Text can be compared with `==` just like numbers. An empty piece of text is written as two quote marks with nothing between them.
+      l2: |
+        Check whether the answer is the empty text. If it is, store the replacement label; if not, store the original answer as it is.
+      l4:
+        problem: |
+          A `region` code may be `"NA"` when unknown. Store `"Unknown region"` in `region_name` in that case, otherwise the code followed by `" region"`.
+        solution: |
+          region_name = "Unknown region" if region == "NA" else region + " region"
+        explanation: |
+          This one-line form, `x if condition else y`, is a compact if/else that produces a value.
+        prompt: "In a sentence: what is the special value in your problem, and what replaces it?"

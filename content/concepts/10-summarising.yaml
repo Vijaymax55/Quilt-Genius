@@ -1,0 +1,314 @@
+slug: summarising
+order: 10
+display_name: Summarising data
+docs:
+  - title: "Data structures (tutorial)"
+    url: https://docs.python.org/3/tutorial/datastructures.html
+  - title: "statistics: mathematical statistics functions"
+    url: https://docs.python.org/3/library/statistics.html
+  - title: "csv: CSV file reading"
+    url: https://docs.python.org/3/library/csv.html
+problems:
+  - id: summarising.01
+    title: Average by district
+    kc_count: 4
+    has_edge_case: false
+    prompt: |
+      Write `average_by_district(rows)` where `rows` is a list of `(district, value)` pairs. Return a dictionary mapping each district to the average of its values, rounded to 1 decimal place.
+    starter: |
+      def average_by_district(rows):
+          pass
+    solution: |
+      def average_by_district(rows):
+          totals = {}
+          counts = {}
+          for district, value in rows:
+              totals[district] = totals.get(district, 0) + value
+              counts[district] = counts.get(district, 0) + 1
+          return {d: round(totals[d] / counts[d], 1) for d in totals}
+    tests:
+      - {name: t1, description: "Pune 10 and 20, Thane 5 gives Pune 15.0, Thane 5.0", check: "average_by_district([('Pune', 10), ('Thane', 5), ('Pune', 20)])", expect: {Pune: 15.0, Thane: 5.0}}
+      - {name: t2, description: "averages are rounded to 1 place", check: "average_by_district([('A', 1), ('A', 2), ('A', 2)])", expect: {A: 1.7}}
+      - {name: t3, description: "no rows gives an empty dictionary", check: "average_by_district([])", expect: {}}
+    hints:
+      l1: |
+        Grouping means keeping a separate running total (and count) for each group, which a dictionary keyed by group name does well. The average for a group is its total over its count.
+      l2: |
+        Go through the pairs once, keeping a total and a count for each district. Then build the result: for each district, divide its total by its count and round to one place.
+      l4:
+        problem: |
+          Write `max_by_month(rows)` where rows are `(month, amount)` pairs; return the largest amount per month.
+        solution: |
+          def max_by_month(rows):
+              best = {}
+              for month, amount in rows:
+                  if month not in best or amount > best[month]:
+                      best[month] = amount
+              return best
+        explanation: |
+          One dictionary holds the best-so-far for each month. An average needs two pieces per group: a total and a count.
+        prompt: "In a sentence: what do you need to keep for each district to compute an average?"
+
+  - id: summarising.02
+    title: Monthly totals from records
+    kc_count: 3
+    has_edge_case: false
+    prompt: |
+      Write `monthly_totals(records)` where each record is a dictionary like `{"month": "Apr", "amount": 250}`. Return a dictionary of total amount per month.
+    starter: |
+      def monthly_totals(records):
+          pass
+    solution: |
+      def monthly_totals(records):
+          totals = {}
+          for r in records:
+              month = r["month"]
+              totals[month] = totals.get(month, 0) + r["amount"]
+          return totals
+    tests:
+      - {name: t1, description: "two April records and one May record", check: "monthly_totals([{'month': 'Apr', 'amount': 250}, {'month': 'May', 'amount': 100}, {'month': 'Apr', 'amount': 50}])", expect: {Apr: 300, May: 100}}
+      - {name: t2, description: "a single record", check: "monthly_totals([{'month': 'Jun', 'amount': 7}])", expect: {Jun: 7}}
+      - {name: t3, description: "no records gives an empty dictionary", check: "monthly_totals([])", expect: {}}
+    hints:
+      l1: |
+        Each record is itself a dictionary, so you read its fields with square brackets. The results are grouped into another dictionary keyed by month.
+      l2: |
+        Start with an empty result. For each record, read its month and amount, and add the amount to that month's running total, creating the month if it is new.
+      l4:
+        problem: |
+          Write `count_by_status(tickets)` where each ticket is like `{"id": 3, "status": "open"}`; return how many tickets have each status.
+        solution: |
+          def count_by_status(tickets):
+              counts = {}
+              for t in tickets:
+                  counts[t["status"]] = counts.get(t["status"], 0) + 1
+              return counts
+        explanation: |
+          Reading a field from each record and counting by it is the same shape as totalling, with 1 in place of the amount.
+        prompt: "In a sentence: which field is your group, and which field do you add up?"
+
+  - id: summarising.03
+    title: Response rate table
+    kc_count: 3
+    has_edge_case: true
+    prompt: |
+      Write `response_rates(invited, responded)`. Both are dictionaries keyed by district. Return a dictionary of response rate percentages (rounded to 1 place) for every district in `invited`. A district missing from `responded` has a rate of 0.0.
+    starter: |
+      def response_rates(invited, responded):
+          pass
+    solution: |
+      def response_rates(invited, responded):
+          rates = {}
+          for d in invited:
+              got = responded.get(d, 0)
+              rates[d] = round(got / invited[d] * 100, 1)
+          return rates
+    tests:
+      - {name: t1, description: "A: 25 of 100 is 25.0, B: 1 of 3 is 33.3", check: "response_rates({'A': 100, 'B': 3}, {'A': 25, 'B': 1})", expect: {A: 25.0, B: 33.3}}
+      - {name: t2, description: "a district with no responses is 0.0", check: "response_rates({'C': 40}, {})", expect: {C: 0.0}}
+      - {name: t3, description: "extra districts in responded are ignored", check: "response_rates({'A': 10}, {'A': 10, 'Z': 5})", expect: {A: 100.0}}
+    hints:
+      l1: |
+        Combining two dictionaries that share keys is a matter of looping over one and looking up the same key in the other, with a fallback for keys that are missing.
+      l2: |
+        Go through each district that was invited. Look up how many responded there, using zero when it is missing, turn that into a rounded percentage of the invited number, and store it under the district.
+      l4:
+        problem: |
+          Write `spend_ratio(budget, spent)` returning, for each line in `budget`, spent divided by budget (missing spend counts as 0), rounded to 2 places.
+        solution: |
+          def spend_ratio(budget, spent):
+              return {k: round(spent.get(k, 0) / v, 2) for k, v in budget.items()}
+        explanation: |
+          The loop runs over the first dictionary, and `get` with a default handles keys missing from the second.
+        prompt: "In a sentence: which dictionary decides which districts appear in your result?"
+
+  - id: summarising.04
+    title: Top categories
+    kc_count: 3
+    has_edge_case: true
+    prompt: |
+      Write `top_n(counts, n)` where `counts` maps categories to numbers. Return a list of the `n` categories with the highest numbers, highest first. Break ties by category name in alphabetical order.
+    starter: |
+      def top_n(counts, n):
+          pass
+    solution: |
+      def top_n(counts, n):
+          ordered = sorted(counts, key=lambda k: (-counts[k], k))
+          return ordered[:n]
+    tests:
+      - {name: t1, description: "top 2 of water 9, roads 4, power 7 is ['water', 'power']", check: "top_n({'water': 9, 'roads': 4, 'power': 7}, 2)", expect: [water, power]}
+      - {name: t2, description: "ties are broken alphabetically", check: "top_n({'b': 5, 'a': 5, 'c': 1}, 2)", expect: [a, b]}
+      - {name: t3, description: "n larger than the number of categories returns all", check: "top_n({'x': 1}, 3)", expect: [x]}
+    hints:
+      l1: |
+        `sorted` accepts a `key`: a function that says what to sort each item by. A key can be a pair of values, so ties on the first are settled by the second.
+      l2: |
+        Sort the category names so that higher numbers come first and, among equal numbers, names come in alphabetical order. Then keep the first n of that order.
+      l4:
+        problem: |
+          Write `youngest(people)` where `people` is a list of `(name, age)`; return the names sorted by age ascending, ties by name.
+        solution: |
+          def youngest(people):
+              people = sorted(people, key=lambda p: (p[1], p[0]))
+              return [name for name, age in people]
+        explanation: |
+          The key `(age, name)` sorts by age, then by name for equal ages. Negating a number in the key reverses its order.
+        prompt: "In a sentence: how will your sort put the largest numbers first but names A to Z?"
+
+  - id: summarising.05
+    title: Month-on-month change
+    kc_count: 3
+    has_edge_case: true
+    prompt: |
+      Write `pct_changes(series)` that returns a list of the percentage change from each value to the next, rounded to 1 place. A series of 4 values gives 3 changes.
+
+      `pct_changes([100, 110, 99])` returns `[10.0, -10.0]`.
+    starter: |
+      def pct_changes(series):
+          pass
+    solution: |
+      def pct_changes(series):
+          changes = []
+          for i in range(1, len(series)):
+              prev = series[i - 1]
+              changes.append(round((series[i] - prev) / prev * 100, 1))
+          return changes
+    tests:
+      - {name: t1, description: "[100, 110, 99] gives [10.0, -10.0]", check: "pct_changes([100, 110, 99])", expect: [10.0, -10.0]}
+      - {name: t2, description: "a single value gives no changes", check: "pct_changes([50])", expect: []}
+      - {name: t3, description: "[200, 200, 300] gives [0.0, 50.0]", check: "pct_changes([200, 200, 300])", expect: [0.0, 50.0]}
+    hints:
+      l1: |
+        Comparing each value with the one before it means looping over positions, starting from the second position, so that "the one before" always exists.
+      l2: |
+        Make an empty result. For every position from the second one onwards, take the value there and the value just before it, work out the percentage change relative to the earlier one, round it, and add it.
+      l4:
+        problem: |
+          Write `gaps(times)` returning the differences between consecutive timestamps in a sorted list.
+        solution: |
+          def gaps(times):
+              return [b - a for a, b in zip(times, times[1:])]
+        explanation: |
+          `zip(times, times[1:])` pairs each value with the next one; a list of n values gives n - 1 pairs.
+        prompt: "In a sentence: why does your list of changes have one fewer item than the series?"
+
+  - id: summarising.06
+    title: Quick summary
+    kc_count: 3
+    has_edge_case: false
+    prompt: |
+      Write `summarise(values)` for a non-empty list of numbers. Return a dictionary with keys `"min"`, `"max"` and `"mean"`, with the mean rounded to 2 places.
+    starter: |
+      def summarise(values):
+          pass
+    solution: |
+      def summarise(values):
+          return {"min": min(values), "max": max(values), "mean": round(sum(values) / len(values), 2)}
+    tests:
+      - {name: t1, description: "[3, 9, 6] gives min 3, max 9, mean 6.0", check: "summarise([3, 9, 6])", expect: {min: 3, max: 9, mean: 6.0}}
+      - {name: t2, description: "the mean is rounded to 2 places", check: "summarise([1, 2, 2])['mean']", expect: 1.67}
+      - {name: t3, description: "one value is its own min, max and mean", check: "summarise([5])", expect: {min: 5, max: 5, mean: 5.0}}
+    hints:
+      l1: |
+        A dictionary is a handy way to return several named results at once. Python has built-ins for the smallest, largest and total of a list.
+      l2: |
+        Work out the smallest value, the largest value and the average (total over count, rounded to two places), and return them together in a dictionary under the three requested keys.
+      l4:
+        problem: |
+          Write `spread(values)` returning a dictionary with the `"range"` (max minus min) and the `"count"` of values.
+        solution: |
+          def spread(values):
+              result = {}
+              result["range"] = max(values) - min(values)
+              result["count"] = len(values)
+              return result
+        explanation: |
+          The dictionary is filled one key at a time, then returned. Building it in one expression works too.
+        prompt: "In a sentence: what are the three keys your dictionary needs?"
+
+  - id: summarising.07
+    title: Totals from a CSV file
+    kc_count: 4
+    has_edge_case: true
+    prompt: |
+      Write `region_totals(path)`. The CSV file at `path` has a header `region,amount` and one row per sale. Return a dictionary of total amount (as a float) per region. Skip rows whose amount is not a number.
+    starter: |
+      def region_totals(path):
+          pass
+    solution: |
+      import csv
+
+      def region_totals(path):
+          totals = {}
+          with open(path) as f:
+              for row in csv.DictReader(f):
+                  try:
+                      amount = float(row["amount"])
+                  except ValueError:
+                      continue
+                  totals[row["region"]] = totals.get(row["region"], 0) + amount
+          return totals
+    tests:
+      - {name: t1, description: "North 10 + 5 and South 2.5", setup: "open('s.csv', 'w').write('region,amount\\nNorth,10\\nSouth,2.5\\nNorth,5\\n')", check: "region_totals('s.csv')", expect: {North: 15.0, South: 2.5}}
+      - {name: t2, description: "a row with amount 'n/a' is skipped", setup: "open('t.csv', 'w').write('region,amount\\nEast,n/a\\nEast,4\\n')", check: "region_totals('t.csv')", expect: {East: 4.0}}
+      - {name: t3, description: "a header-only file gives an empty dictionary", setup: "open('u.csv', 'w').write('region,amount\\n')", check: "region_totals('u.csv')", expect: {}}
+    hints:
+      l1: |
+        This draws everything together: reading a CSV, converting text to numbers safely, and grouping totals in a dictionary.
+      l2: |
+        Open the file and read it as rows keyed by the header. For each row, try to convert the amount; if that fails, skip the row. Otherwise add the amount to its region's running total. Return the totals.
+      l4:
+        problem: |
+          Write `late_counts(path)` for a file with header `staff,minutes_late`; return how many late arrivals each staff member had (minutes over 0), ignoring unreadable rows.
+        solution: |
+          def late_counts(path):
+              counts = {}
+              with open(path) as f:
+                  next(f)
+                  for line in f:
+                      name, mins = line.strip().split(",")
+                      if mins.isdigit() and int(mins) > 0:
+                          counts[name] = counts.get(name, 0) + 1
+              return counts
+        explanation: |
+          Here unreadable rows are filtered with `isdigit` rather than `try`. Both are ways to keep one bad row from stopping the whole file.
+        prompt: "In a sentence: which three earlier topics does your problem combine?"
+
+  - id: summarising.08
+    title: Flag outliers
+    kc_count: 3
+    has_edge_case: true
+    prompt: |
+      Write `outliers(values)` that returns the positions (indexes) of values more than twice the mean of the list. An empty list gives `[]`.
+    starter: |
+      def outliers(values):
+          pass
+    solution: |
+      def outliers(values):
+          if not values:
+              return []
+          mean = sum(values) / len(values)
+          return [i for i, v in enumerate(values) if v > 2 * mean]
+    tests:
+      - {name: t1, description: "[1, 1, 1, 10] flags index 3", check: "outliers([1, 1, 1, 10])", expect: [3]}
+      - {name: t2, description: "no outliers gives []", check: "outliers([5, 6, 7])", expect: []}
+      - {name: t3, description: "an empty list gives []", check: "outliers([])", expect: []}
+    hints:
+      l1: |
+        Two passes are often simplest: first compute a summary (the mean), then go through the values again comparing each one with it. `enumerate` gives the position alongside each value.
+      l2: |
+        Handle the empty case first. Work out the mean. Then go through the values with their positions and collect the positions whose value is above double the mean.
+      l4:
+        problem: |
+          Write `below_average(scores)` returning the names in a `{name: score}` dictionary whose score is under the average.
+        solution: |
+          def below_average(scores):
+              avg = sum(scores.values()) / len(scores)
+              low = []
+              for name in scores:
+                  if scores[name] < avg:
+                      low.append(name)
+              return low
+        explanation: |
+          The average is computed once, before the loop; each value is then compared with it.
+        prompt: "In a sentence: why must the mean be computed before the comparison loop?"

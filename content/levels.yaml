@@ -1,0 +1,34 @@
+# Curricula. "trial" is the pre-registered course (spec §10: named levels and visible progression only).
+# "tutor" is the full beginner-to-advanced path used in tutor mode (QUILT_MODE=tutor).
+trial:
+  - {name: Foundations,        tagline: "Store values, make decisions, repeat work", concepts: [variables, conditionals, loops]}
+  - {name: Working with data,  tagline: "Organise and reuse what you compute",        concepts: [lists, dictionaries, functions]}
+  - {name: Real-world files,   tagline: "Read data safely, even when it is messy",     concepts: [reading-files, handling-errors]}
+  - {name: Analyst,            tagline: "Clean text and summarise like a pro",        concepts: [text, summarising]}
+tutor:
+  - {name: First steps,            tagline: "Your very first lines of Python",              concepts: [printing, numbers, variables]}
+  - {name: Decisions and loops,    tagline: "Make choices and repeat work",                  concepts: [conditionals, loops]}
+  - {name: Collections,            tagline: "Keep many values together",                     concepts: [lists, text, dictionaries, tuples-sets]}
+  - {name: Building blocks,        tagline: "Write your own reusable tools",                 concepts: [functions, comprehensions, modules]}
+  - {name: Working with data,      tagline: "Read, clean and summarise real data",           concepts: [reading-files, handling-errors, summarising]}
+  - {name: Advanced Python,        tagline: "Objects, recursion and powerful patterns",      concepts: [classes, recursion, generators, advanced-functions]}
+icons:
+  printing: chat
+  numbers: calculator
+  variables: box
+  conditionals: branch
+  loops: repeat
+  lists: list
+  text: type
+  dictionaries: key
+  tuples-sets: layers
+  functions: function
+  comprehensions: sparkle
+  modules: package
+  reading-files: file
+  handling-errors: shield
+  summarising: chart
+  classes: blocks
+  recursion: spiral
+  generators: stream
+  advanced-functions: wand

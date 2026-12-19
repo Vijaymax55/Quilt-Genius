@@ -1,0 +1,270 @@
+slug: lists
+order: 4
+display_name: Lists
+docs:
+  - title: "Lists (tutorial)"
+    url: https://docs.python.org/3/tutorial/introduction.html#lists
+  - title: "More on lists: methods"
+    url: https://docs.python.org/3/tutorial/datastructures.html#more-on-lists
+  - title: "Sorting techniques"
+    url: https://docs.python.org/3/howto/sorting.html
+problems:
+  - id: lists.01
+    title: Add the new month
+    kc_count: 1
+    has_edge_case: false
+    prompt: |
+      `monthly` is a list of figures so far and `new_value` is this month's figure (both already defined).
+
+      Add `new_value` to the end of `monthly`.
+    starter: |
+      # `monthly` and `new_value` are already defined for you.
+      # Add new_value to the end of monthly.
+    solution: |
+      monthly.append(new_value)
+    tests:
+      - {name: t1, description: "[10, 20] with 30 becomes [10, 20, 30]", setup: "monthly = [10, 20]\nnew_value = 30", check: monthly, expect: [10, 20, 30]}
+      - {name: t2, description: "an empty list with 5 becomes [5]", setup: "monthly = []\nnew_value = 5", check: monthly, expect: [5]}
+      - {name: t3, description: "the new value goes at the end, not the start", setup: "monthly = [1, 2, 3]\nnew_value = 0", check: monthly, expect: [1, 2, 3, 0]}
+    hints:
+      l1: |
+        Lists can grow. A list has methods, actions you call with a dot after its name, and one of them adds an item at the end.
+      l2: |
+        Use the list's own method for adding an item at the end, giving it the new figure. You do not need to create a new list or store anything else.
+      l4:
+        problem: |
+          `queue` is a list of ticket numbers. Put the urgent ticket `urgent_id` at the **front** of the queue.
+        solution: |
+          queue.insert(0, urgent_id)
+        explanation: |
+          `insert` takes a position and an item; position 0 is the front. Adding at the end has its own, simpler method.
+        prompt: "In a sentence: which end of the list does your problem add to?"
+
+  - id: lists.02
+    title: First and last readings
+    kc_count: 2
+    has_edge_case: false
+    prompt: |
+      `readings` is a non-empty list (already defined). Store its first item in `first` and its last item in `last`.
+    starter: |
+      # `readings` is already defined for you.
+      # Store the first item in `first` and the last item in `last`.
+    solution: |
+      first = readings[0]
+      last = readings[-1]
+    tests:
+      - {name: t1, description: "[4, 8, 15] has first 4", setup: "readings = [4, 8, 15]", check: first, expect: 4}
+      - {name: t2, description: "[4, 8, 15] has last 15", setup: "readings = [4, 8, 15]", check: last, expect: 15}
+      - {name: t3, description: "a one-item list has the same first and last", setup: "readings = [7]", check: "[first, last]", expect: [7, 7]}
+    hints:
+      l1: |
+        Items in a list are numbered from 0, so the first item is at position 0. Negative positions count from the end: -1 is the last item.
+      l2: |
+        Read the item at the very first position and store it. Then read the item at the position that means "last", which works whatever the list's length, and store that.
+      l4:
+        problem: |
+          `steps` is a list of at least three stages. Store the second stage in `second` and the second-to-last in `penultimate`.
+        solution: |
+          second = steps[1]
+          penultimate = steps[len(steps) - 2]
+        explanation: |
+          Position 1 is the second item because counting starts at 0. `len(steps) - 2` and `-2` point to the same place.
+        prompt: "In a sentence: which positions does your problem need, counting from 0 or from the end?"
+
+  - id: lists.03
+    title: Top three scores
+    kc_count: 2
+    has_edge_case: true
+    prompt: |
+      `scores` is a list of numbers (already defined). Store the three highest, from highest to lowest, in `top3`.
+      If there are fewer than three scores, `top3` holds all of them, highest first.
+    starter: |
+      # `scores` is already defined for you.
+      # Store the three highest scores, highest first, in `top3`.
+    solution: |
+      top3 = sorted(scores, reverse=True)[:3]
+    tests:
+      - {name: t1, description: "[50, 90, 70, 85] gives [90, 85, 70]", setup: "scores = [50, 90, 70, 85]", check: top3, expect: [90, 85, 70]}
+      - {name: t2, description: "only two scores [3, 9] gives [9, 3]", setup: "scores = [3, 9]", check: top3, expect: [9, 3]}
+      - {name: t3, description: "ties are kept: [5, 5, 5, 1] gives [5, 5, 5]", setup: "scores = [5, 5, 5, 1]", check: top3, expect: [5, 5, 5]}
+    hints:
+      l1: |
+        Two list skills combine here: sorting (which can go from largest to smallest) and slicing, which takes a stretch of a list by position. A slice past the end simply stops at the end.
+      l2: |
+        Put the scores in order from highest to lowest, then keep only the first three of that ordered list.
+      l4:
+        problem: |
+          `delays` is a list of minutes. Store the two smallest delays, smallest first, in `best_two`.
+        solution: |
+          ordered = sorted(delays)
+          best_two = ordered[0:2]
+        explanation: |
+          `sorted` returns a new ordered list without changing the original. A slice `[0:2]` keeps positions 0 and 1.
+        prompt: "In a sentence: what would you change here to get the largest values first?"
+
+  - id: lists.04
+    title: Remove blank names
+    kc_count: 3
+    has_edge_case: true
+    prompt: |
+      `names` is a list of text values from a spreadsheet column, some of which are empty strings `""` (already defined).
+
+      Store a new list without the empty strings in `cleaned`, keeping the original order.
+    starter: |
+      # `names` is already defined for you.
+      # Store the list without empty strings in `cleaned`.
+    solution: |
+      cleaned = []
+      for n in names:
+          if n != "":
+              cleaned.append(n)
+    tests:
+      - {name: t1, description: "['Asha', '', 'Ravi'] becomes ['Asha', 'Ravi']", setup: "names = ['Asha', '', 'Ravi']", check: cleaned, expect: [Asha, Ravi]}
+      - {name: t2, description: "all blanks gives an empty list", setup: "names = ['', '']", check: cleaned, expect: []}
+      - {name: t3, description: "no blanks keeps everything in order", setup: "names = ['B', 'A']", check: cleaned, expect: [B, A]}
+    hints:
+      l1: |
+        Filtering a list means building a new list that keeps only some items. The usual pattern is an empty list, a loop, and a condition that decides what to keep.
+      l2: |
+        Start with an empty result list. Go through the names one at a time and add a name to the result only when it is not empty.
+      l4:
+        problem: |
+          `amounts` is a list of numbers. Store only the positive ones in `credits`.
+        solution: |
+          credits = [a for a in amounts if a > 0]
+        explanation: |
+          A list comprehension builds a filtered list in one line: an expression, a `for`, and an `if`. A loop with `append` does the same thing step by step.
+        prompt: "In a sentence: what is your keep-condition, in words?"
+
+  - id: lists.05
+    title: Median of an odd list
+    kc_count: 3
+    has_edge_case: false
+    prompt: |
+      `values` is a list with an odd number of numbers (already defined). Store its median, the middle value once sorted, in `median`.
+    starter: |
+      # `values` is already defined for you (odd length).
+      # Store the middle value of the sorted list in `median`.
+    solution: |
+      ordered = sorted(values)
+      median = ordered[len(ordered) // 2]
+    tests:
+      - {name: t1, description: "[7, 1, 3] has median 3", setup: "values = [7, 1, 3]", check: median, expect: 3}
+      - {name: t2, description: "[10, 50, 20, 40, 30] has median 30", setup: "values = [10, 50, 20, 40, 30]", check: median, expect: 30}
+      - {name: t3, description: "a single value is its own median", setup: "values = [4]", check: median, expect: 4}
+    hints:
+      l1: |
+        The median is the value in the middle position once the list is in order. The middle position depends on the list's length, which `len` gives you.
+      l2: |
+        Make a sorted copy of the values. Work out the middle position from the length using whole-number division, then read the item at that position.
+      l4:
+        problem: |
+          `queue_times` is a list. Store the value a quarter of the way through the sorted list in `q1` (use whole-number division to find the position).
+        solution: |
+          ordered = sorted(queue_times)
+          q1 = ordered[len(queue_times) // 4]
+        explanation: |
+          `len(...) // 4` turns "a quarter of the way" into a whole-number position. The middle uses the same idea with 2.
+        prompt: "In a sentence: how would you change this example to find the middle instead?"
+
+  - id: lists.06
+    title: Combine two branches
+    kc_count: 2
+    has_edge_case: false
+    prompt: |
+      `north` and `south` are lists of order numbers (already defined).
+
+      Store one list containing all of them, sorted from smallest to largest, in `all_orders`. Do not change `north` or `south`.
+    starter: |
+      # `north` and `south` are already defined for you.
+      # Store all order numbers, sorted, in `all_orders`.
+    solution: |
+      all_orders = sorted(north + south)
+    tests:
+      - {name: t1, description: "[5, 1] and [3] give [1, 3, 5]", setup: "north = [5, 1]\nsouth = [3]", check: all_orders, expect: [1, 3, 5]}
+      - {name: t2, description: "an empty south gives just north, sorted", setup: "north = [2, 1]\nsouth = []", check: all_orders, expect: [1, 2]}
+      - {name: t3, description: "north is left unchanged", setup: "north = [9, 4]\nsouth = [1]", check: "[all_orders, north]", expect: [[1, 4, 9], [9, 4]]}
+    hints:
+      l1: |
+        Two lists can be joined into a new list with `+`. `sorted` returns a new ordered list, while a list's `sort` method reorders the list itself.
+      l2: |
+        Join the two lists into a single new list, then put that new list in order and store it. Prefer the approach that makes a new list over one that changes an original.
+      l4:
+        problem: |
+          `morning` and `evening` are lists of visitor counts. Store all counts, largest first, in `ranked`, without changing either list.
+        solution: |
+          ranked = list(morning)
+          ranked.extend(evening)
+          ranked.sort(reverse=True)
+        explanation: |
+          `list(morning)` makes a copy, so `extend` and `sort` change only the copy. Sorting the original directly would change it.
+        prompt: "In a sentence: why does it matter whether you change the original lists?"
+
+  - id: lists.07
+    title: Second quarter
+    kc_count: 2
+    has_edge_case: false
+    prompt: |
+      `monthly` holds 12 values, January to December (already defined). Store the April, May and June values, in order, in `q2`.
+    starter: |
+      # `monthly` has 12 values, January first.
+      # Store April, May and June in `q2`.
+    solution: |
+      q2 = monthly[3:6]
+    tests:
+      - {name: t1, description: "values 1..12 give [4, 5, 6]", setup: "monthly = list(range(1, 13))", check: q2, expect: [4, 5, 6]}
+      - {name: t2, description: "values 10..120 give [40, 50, 60]", setup: "monthly = [10*i for i in range(1, 13)]", check: q2, expect: [40, 50, 60]}
+      - {name: t3, description: "q2 always has three values", setup: "monthly = [0]*12", check: "len(q2)", expect: 3}
+    hints:
+      l1: |
+        A slice `[start:stop]` takes the items from position `start` up to, but not including, position `stop`. Positions count from 0, so January is at 0.
+      l2: |
+        Work out the position of April when January is position zero. The slice should start there and stop just after June's position.
+      l4:
+        problem: |
+          `weekly` has 52 values. Store the last four weeks in `last_month`.
+        solution: |
+          last_month = weekly[-4:]
+        explanation: |
+          A negative start counts from the end, and leaving out the stop runs to the end of the list.
+        prompt: "In a sentence: what are the start and stop positions for your quarter?"
+
+  - id: lists.08
+    title: Unique districts
+    kc_count: 3
+    has_edge_case: true
+    prompt: |
+      `districts` is a list of district names with repeats (already defined).
+
+      Store a list of each name once, in the order it first appears, in `unique`.
+    starter: |
+      # `districts` is already defined for you.
+      # Store each name once, in first-appearance order, in `unique`.
+    solution: |
+      unique = []
+      for d in districts:
+          if d not in unique:
+              unique.append(d)
+    tests:
+      - {name: t1, description: "['A', 'B', 'A', 'C', 'B'] gives ['A', 'B', 'C']", setup: "districts = ['A', 'B', 'A', 'C', 'B']", check: unique, expect: [A, B, C]}
+      - {name: t2, description: "no repeats keeps the list as it was", setup: "districts = ['X', 'Y']", check: unique, expect: [X, Y]}
+      - {name: t3, description: "an empty list stays empty", setup: "districts = []", check: unique, expect: []}
+    hints:
+      l1: |
+        `in` checks whether a value is already in a list. Building a new list and adding only things not yet in it keeps each value once, in the order first seen.
+      l2: |
+        Start with an empty result. Go through the names in order; add a name to the result only if the result does not already contain it.
+      l4:
+        problem: |
+          `codes` is a list. Store how many codes appear more than once in `repeated`.
+        solution: |
+          seen = []
+          repeated_codes = []
+          for c in codes:
+              if c in seen and c not in repeated_codes:
+                  repeated_codes.append(c)
+              seen.append(c)
+          repeated = len(repeated_codes)
+        explanation: |
+          `in` and `not in` test membership. Keeping a list of what has been seen lets the loop decide what is new.
+        prompt: "In a sentence: what is your 'already seen' check, and what do you do when it is true?"

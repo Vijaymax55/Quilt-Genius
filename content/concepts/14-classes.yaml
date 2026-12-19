@@ -1,0 +1,214 @@
+slug: classes
+order: 114
+trial: false
+display_name: Classes and objects
+docs:
+  - title: "Classes (tutorial)"
+    url: https://docs.python.org/3/tutorial/classes.html
+  - title: "Inheritance"
+    url: https://docs.python.org/3/tutorial/classes.html#inheritance
+hint_defaults:
+  l1: |
+    A class is a blueprint; each object made from it keeps its own data (attributes) and can do things (methods). `__init__` runs when an object is created and sets up its attributes on `self`. A child class can reuse and change a parent class's behaviour.
+  l4:
+    problem: |
+      Make a `Timer` class that starts at 0 seconds, has `tick(seconds)` to add time, and `minutes()` that returns whole minutes passed.
+    solution: |
+      class Timer:
+          def __init__(self):
+              self.seconds = 0
+
+          def tick(self, seconds):
+              self.seconds += seconds
+
+          def minutes(self):
+              return self.seconds // 60
+    explanation: |
+      `self` is the object itself. `__init__` sets the starting value; each method reads or changes `self.seconds`.
+    prompt: "In a sentence: which attributes does your object need to remember?"
+problems:
+  - id: classes.01
+    title: A pet with a name
+    difficulty: 1
+    kc_count: 1
+    prompt: |
+      Write a class `Pet` whose `__init__` takes a `name` and stores it, so that `Pet("Rex").name` is `"Rex"`.
+    starter: |
+      class Pet:
+          pass
+    solution: |
+      class Pet:
+          def __init__(self, name):
+              self.name = name
+    tests:
+      - {name: t1, description: "Pet('Rex').name is 'Rex'", check: "Pet('Rex').name", expect: Rex}
+      - {name: t2, description: "two pets keep their own names", check: "[Pet('A').name, Pet('B').name]", expect: [A, B]}
+      - {name: t3, description: "Pet('Milo').name is 'Milo'", check: "Pet('Milo').name", expect: Milo}
+    hints:
+      l2: |
+        Add an init method that takes self and the name, and store the name on self so the object remembers it.
+
+  - id: classes.02
+    title: A click counter
+    difficulty: 1
+    kc_count: 2
+    prompt: |
+      Write a class `Counter` that starts with `count` at 0 and has a method `click()` that adds 1 to `count`.
+    starter: |
+      class Counter:
+          pass
+    solution: |
+      class Counter:
+          def __init__(self):
+              self.count = 0
+
+          def click(self):
+              self.count += 1
+    tests:
+      - {name: t1, description: "a new counter starts at 0", check: "Counter().count", expect: 0}
+      - {name: t2, description: "three clicks make 3", setup: "", check: "(lambda c: (c.click(), c.click(), c.click(), c.count)[-1])(Counter())", expect: 3}
+      - {name: t3, description: "two counters are separate", check: "(lambda a, b: (a.click(), (a.count, b.count))[-1])(Counter(), Counter())", expect: [1, 0]}
+    hints:
+      l2: |
+        Set the count to zero when the object is created. The click method takes self and increases self's count by one.
+
+  - id: classes.03
+    title: A bank account
+    difficulty: 2
+    kc_count: 3
+    prompt: |
+      Write `BankAccount` with a `balance` starting at 0, `deposit(amount)`, and `withdraw(amount)`. A withdrawal larger than the balance must not happen and returns `False`; a successful one returns `True`.
+    starter: |
+      class BankAccount:
+          pass
+    solution: |
+      class BankAccount:
+          def __init__(self):
+              self.balance = 0
+
+          def deposit(self, amount):
+              self.balance += amount
+
+          def withdraw(self, amount):
+              if amount > self.balance:
+                  return False
+              self.balance -= amount
+              return True
+    tests:
+      - {name: t1, description: "deposit 100 then withdraw 30 leaves 70", check: "(lambda a: (a.deposit(100), a.withdraw(30), a.balance)[-1])(BankAccount())", expect: 70}
+      - {name: t2, description: "withdrawing too much returns False", check: "(lambda a: (a.deposit(10), a.withdraw(50))[-1])(BankAccount())", expect: false}
+      - {name: t3, description: "and leaves the balance unchanged", check: "(lambda a: (a.deposit(10), a.withdraw(50), a.balance)[-1])(BankAccount())", expect: 10}
+    hints:
+      l2: |
+        Keep the balance on self. Deposit adds to it. Withdraw first checks whether there is enough; if not, it gives back False without changing anything; otherwise it takes the money away and gives back True.
+
+  - id: classes.04
+    title: A readable book
+    difficulty: 2
+    kc_count: 2
+    prompt: |
+      Write `Book(title, author)` so that `str(Book("Godan", "Premchand"))` is `"Godan by Premchand"`.
+    starter: |
+      class Book:
+          pass
+    solution: |
+      class Book:
+          def __init__(self, title, author):
+              self.title = title
+              self.author = author
+
+          def __str__(self):
+              return f"{self.title} by {self.author}"
+    tests:
+      - {name: t1, description: "'Godan by Premchand'", check: "str(Book('Godan', 'Premchand'))", expect: Godan by Premchand}
+      - {name: t2, description: "the attributes are stored", check: "Book('A', 'B').author", expect: B}
+      - {name: t3, description: "an f-string shows the same text", check: "f\"{Book('X', 'Y')}\"", expect: X by Y}
+    hints:
+      l2: |
+        Store both values in init. A special method named with double underscores around str decides what text an object turns into; it returns that text.
+
+  - id: classes.05
+    title: Rectangle measurements
+    difficulty: 2
+    kc_count: 2
+    prompt: |
+      Write `Rectangle(width, height)` with methods `area()` and `perimeter()`.
+    starter: |
+      class Rectangle:
+          pass
+    solution: |
+      class Rectangle:
+          def __init__(self, width, height):
+              self.width = width
+              self.height = height
+
+          def area(self):
+              return self.width * self.height
+
+          def perimeter(self):
+              return 2 * (self.width + self.height)
+    tests:
+      - {name: t1, description: "3 by 4 has area 12", check: "Rectangle(3, 4).area()", expect: 12}
+      - {name: t2, description: "3 by 4 has perimeter 14", check: "Rectangle(3, 4).perimeter()", expect: 14}
+      - {name: t3, description: "a 1 by 1 square: area 1, perimeter 4", check: "[Rectangle(1, 1).area(), Rectangle(1, 1).perimeter()]", expect: [1, 4]}
+    hints:
+      l2: |
+        Remember the width and height on self. Each method uses those stored values to work out its answer and returns it.
+
+  - id: classes.06
+    title: Animals that speak
+    difficulty: 3
+    kc_count: 3
+    prompt: |
+      Write a class `Animal` with `speak()` returning `"..."`, and a class `Cat` that **inherits** from `Animal` and overrides `speak()` to return `"Meow"`. A Cat must still count as an Animal.
+    starter: |
+      class Animal:
+          pass
+
+      class Cat:
+          pass
+    solution: |
+      class Animal:
+          def speak(self):
+              return "..."
+
+      class Cat(Animal):
+          def speak(self):
+              return "Meow"
+    tests:
+      - {name: t1, description: "Animal().speak() is '...'", check: "Animal().speak()", expect: "..."}
+      - {name: t2, description: "Cat().speak() is 'Meow'", check: "Cat().speak()", expect: Meow}
+      - {name: t3, description: "a Cat is an Animal", check: "isinstance(Cat(), Animal)", expect: true}
+    hints:
+      l2: |
+        Put the parent class's name in brackets after the child's class name. Then give the child its own speak method; it replaces the parent's.
+
+  - id: classes.07
+    title: A stock inventory
+    difficulty: 3
+    kc_count: 4
+    prompt: |
+      Write `Inventory` with `add(item, qty)` (adding to any existing quantity), `total()` returning all units, and support for `len()` giving the number of different items.
+    starter: |
+      class Inventory:
+          pass
+    solution: |
+      class Inventory:
+          def __init__(self):
+              self.items = {}
+
+          def add(self, item, qty):
+              self.items[item] = self.items.get(item, 0) + qty
+
+          def total(self):
+              return sum(self.items.values())
+
+          def __len__(self):
+              return len(self.items)
+    tests:
+      - {name: t1, description: "adding 5 pens and 3 pens totals 8", check: "(lambda i: (i.add('pen', 5), i.add('pen', 3), i.total())[-1])(Inventory())", expect: 8}
+      - {name: t2, description: "len counts different items", check: "(lambda i: (i.add('pen', 1), i.add('ink', 2), i.add('pen', 1), len(i))[-1])(Inventory())", expect: 2}
+      - {name: t3, description: "an empty inventory totals 0", check: "Inventory().total()", expect: 0}
+    hints:
+      l2: |
+        Keep a dictionary of item to quantity on self. Add updates that dictionary; total adds up its values. A special method named len with double underscores lets the built-in len work on your object.
