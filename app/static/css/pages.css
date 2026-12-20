@@ -371,3 +371,23 @@ body.panel-open .pet-lane { right: min(380px, 92vw); }
 }
 .account-card > div { flex: 1; min-width: 0; }
 .profile-head { background: none !important; box-shadow: none !important; border: 0 !important; padding-left: 0 !important; padding-right: 0 !important; }
+
+/* ---- brand logo (inline SVG; navy follows the theme) ---- */
+:root { --logo-ink: #2B3A8F; }
+:root[data-theme="dark"] { --logo-ink: #b9c3ff; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --logo-ink: #b9c3ff; } }
+.logo-icon { width: 1.35em; height: 1.35em; flex: none; }
+.lg-ink { stroke: var(--logo-ink); } .lg-teal { stroke: #0E9BB5; } .lg-amber { stroke: #F5A623; }
+a.brand, .brand-sm { display: inline-flex; align-items: center; gap: .4em; }
+a.brand span { color: var(--logo-ink); }
+
+/* ---- pet page: 3D room ---- */
+.room3d { margin-top: 22px; background: var(--surface); border: 1px solid var(--line); border-radius: 24px; padding: 18px; box-shadow: var(--shadow); }
+.room-head { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 12px; }
+.room-head h2 { margin: 0; font-size: 1.2rem; margin-right: auto; }
+.room-moods { display: flex; gap: 6px; flex-wrap: wrap; }
+.room-moods .chip { cursor: pointer; border: 1px solid var(--line); background: var(--surface-2); font: 600 .85rem var(--sans); color: var(--text); }
+.room-moods .chip:hover { background: var(--accent-soft); border-color: var(--accent); }
+.room-stage { position: relative; height: 380px; border-radius: 18px; overflow: hidden; background: var(--surface-2); }
+.room-stage canvas { display: block; width: 100% !important; height: 100% !important; border-radius: 18px; }
+.room-caption { margin: 10px 2px 0; color: var(--muted); font-weight: 600; text-align: center; }

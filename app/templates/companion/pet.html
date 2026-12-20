@@ -1,0 +1,51 @@
+{% extends "layout.html" %}
+{% from "partials/icons.html" import icon %}
+{% block title %}{{ pet.name }}{% endblock %}
+{% block bodyclass %}page-pet{% endblock %}
+{% block main %}
+<header class="page-head" style="grid-template-columns:1fr">
+  <div>
+    <span class="kicker">{{ icon("heart") }} Your companion</span>
+    <h1>{{ pet.name }}</h1>
+    <p>Feeling {{ mood }}. Drag {{ pet.name }} around, toss them, or tap to say hi.</p>
+  </div>
+</header>
+<div class="band" style="padding-top:0">
+  {% if note %}<div class="note">{{ note }}</div>{% endif %}
+  {% if error %}<div class="error" role="alert">{{ error }}</div>{% endif %}
+  <div class="playground" data-playground aria-label="Play with {{ pet.name }}. Drag, or focus and press Enter to react; arrow keys walk.">
+    <button type="button" class="roamer" aria-label="{{ pet.name }}" style="width:150px;height:150px"><span class="flip"><span class="squash"><span class="pet" data-state="{{ mood }}">{{ pet_svg(pet.species) }}</span></span></span></button>
+  </div>
+  {% set map3d = {"cat": "cat", "dog": "puppy", "rabbit": "bunny", "bot": "robot"} %}
+  <section class="room3d" {% if pet.species in map3d %}data-pet3d="{{ map3d[pet.species] }}" data-name="{{ pet.name }}"{% endif %} aria-label="{{ pet.name }}'s 3D room">
+    <div class="room-head"><h2>{{ pet.name }}'s 3D room</h2>
+      {% if pet.species in map3d %}<div class="room-moods">{% for m, label in [("wave", "Wave"), ("happy", "Cheer"), ("eat", "Feed"), ("think", "Think"), ("celebrate", "Party"), ("sleep", "Nap")] %}<button type="button" class="chip" data-mood="{{ m }}">{{ label }}</button>{% endfor %}</div>{% endif %}</div>
+    {% if pet.species in map3d %}
+      <div class="room-stage"></div><p class="room-caption" aria-live="polite">Scroll here to open the room.</p>
+    {% else %}
+      <p class="muted">The 3D room is ready for the cat, dog, rabbit and bot. {{ pet.name }} the muse is 2D for now.</p>
+    {% endif %}
+  </section>
+  <div class="pet-settings">
+    <form method="post" action="/pet/species" class="tile">
+      <span class="ico">{{ icon("users") }}</span><h3>Change companion</h3>
+      <div class="pet-pick mini">
+        {% for s in species %}
+        <label class="pp-card"><input type="radio" name="species" value="{{ s.id }}" {% if s.id == pet.species %}checked{% endif %}>
+          <span class="pp-stage"><span class="pet" data-state="idle">{{ pet_svg(s.id) }}</span></span><span class="pp-name">{{ s.label }}</span></label>
+        {% endfor %}
+      </div>
+      <button class="btn secondary" type="submit">Switch companion</button>
+    </form>
+    <form method="post" action="/pet/rename" class="tile">
+      <span class="ico">{{ icon("spark") }}</span><h3>Rename</h3>
+      <div class="field"><label for="name">Name</label><input id="name" name="name" type="text" maxlength="20" required value="{{ pet.name }}"></div>
+      <div class="name-ideas">{% for n in ideas.get(pet.species, []) %}<button type="button" class="chip" onclick="document.getElementById('name').value='{{ n }}'">{{ n }}</button>{% endfor %}</div>
+      <button class="btn secondary" type="submit">Save name</button>
+    </form>
+    <div class="tile"><span class="ico">{{ icon("clock") }}</span><h3>Recent moments</h3>
+      <ul class="small">{% for e in history %}<li>{{ e.created_at.strftime("%d %b %H:%M") }}: {{ e.state }}</li>{% else %}<li class="muted">Nothing yet.</li>{% endfor %}</ul></div>
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}<script src="/static/js/petplay.js" defer></script><script src="/static/js/pet3d.js" defer></script>{% endblock %}

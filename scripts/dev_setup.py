@@ -10,10 +10,10 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 from sqlalchemy import select  # noqa: E402
 
-from app import auth  # noqa: E402
-from app.config import settings  # noqa: E402
-from app.db import SessionLocal  # noqa: E402
-from app.models import Learner  # noqa: E402
+from app.accounts import auth  # noqa: E402
+from app.core.config import settings  # noqa: E402
+from app.core.db import SessionLocal  # noqa: E402
+from app.core.models import Learner  # noqa: E402
 
 PASSWORD = "quilt-demo-pass"
 DEMO = [("a@demo.quilt", "A", "cat", "Pip"), ("b@demo.quilt", "B", "muse", "Juniper"), ("c@demo.quilt", "C", None, None)]

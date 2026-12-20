@@ -18,7 +18,7 @@ migrate:         ## apply database migrations (alembic upgrade head)
 	@mkdir -p var
 	$(PY) -m alembic upgrade head
 
-dev-data:        ## DEV ONLY: seed demo learners (one per arm)
+dev-data:        ## DEV ONLY: seed demo learners
 	$(PY) scripts/dev_setup.py
 
 check-content:   ## Phase 0: every reference solution passes, no reviewed hint leaks
@@ -50,4 +50,4 @@ run: ports       ## start Quilt at http://HOST:PORT
 	$(PY) -m uvicorn app.main:app --host $(HOST) --port $(PORT) --reload --reload-dir app --reload-dir content
 
 editor:          ## rebuild the vendored CodeMirror bundle (needs Node; rarely needed)
-	./scripts/build_editor.sh
+	./tools/editor/build.sh

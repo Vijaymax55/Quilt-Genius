@@ -16,14 +16,17 @@ from sqlalchemy import inspect, select
 from sqlalchemy.orm import Session
 from starlette.middleware.sessions import SessionMiddleware
 
-from . import adaptive, auth, capstone, economy, instruments, learn, pets, policy
-from .config import ROOT, check_startup, settings
-from .content import get_content, public_item
-from .db import SessionLocal, engine, get_db, now
-from .events import CLIENT_TYPES, telemetry
-from .markup import md
-from .models import AssessmentSession, Attempt, ContentVersion, Draft, GateAttempt, Learner, PasteEvent, Skip
-from .strings import S, t
+from app.learning import adaptive, capstone, economy, learn, policy
+from app.accounts import auth
+from app.research import instruments
+from app.companion import pets
+from app.core.config import ROOT, check_startup, settings
+from app.core.content import get_content, public_item
+from app.core.db import SessionLocal, engine, get_db, now
+from app.core.events import CLIENT_TYPES, telemetry
+from app.core.markup import md
+from app.core.models import AssessmentSession, Attempt, ContentVersion, Draft, GateAttempt, Learner, PasteEvent, Skip
+from app.core.strings import S, t
 
 log = logging.getLogger("quilt")
 HERE = Path(__file__).parent
@@ -159,6 +162,11 @@ def pet_ctx(l: Learner | None) -> dict:
 
 # ------------------------------------------------------------- public pages ---
 
+@app.get("/favicon.ico", include_in_schema=False)
+def favicon():
+    return FileResponse(HERE / "static" / "img" / "brand" / "favicon.ico")
+
+
 @app.get("/healthz")
 def healthz():
     return {"ok": True}
@@ -166,17 +174,17 @@ def healthz():
 
 @app.get("/", response_class=HTMLResponse)
 def landing(request: Request):
-    return render(request, "landing.html", species=pets.species())
+    return render(request, "public/landing.html", species=pets.species())
 
 
 @app.get("/about", response_class=HTMLResponse)
 def about(request: Request):
-    return render(request, "about.html")
+    return render(request, "public/about.html")
 
 
 @app.get("/journey", response_class=HTMLResponse)
 def journey(request: Request):
-    return render(request, "journey_public.html")
+    return render(request, "public/journey.html")
 
 
 @app.get("/curriculum", response_class=HTMLResponse)
@@ -189,7 +197,7 @@ def curriculum(request: Request):
     chapters = []
     for ch in c.manifest["chapters"]:
         chapters.append({"id": ch["id"], "title": ch["title"], "modules": [r for r in rows if r["chapter"] == ch["id"]]})
-    return render(request, "curriculum.html", chapters=chapters, capstone=c.manifest["capstone"],
+    return render(request, "public/curriculum.html", chapters=chapters, capstone=c.manifest["capstone"],
                   hours=sum(m["hours"] for m in c.modules) + c.manifest["capstone"]["hours"], floor=c.item_floor)
 
 
@@ -200,19 +208,19 @@ def research(request: Request):
 
 @app.get("/privacy", response_class=HTMLResponse)
 def privacy(request: Request):
-    return render(request, "privacy.html")
+    return render(request, "public/privacy.html")
 
 
 @app.get("/terms", response_class=HTMLResponse)
 def terms(request: Request):
-    return render(request, "terms.html")
+    return render(request, "public/terms.html")
 
 
 # --------------------------------------------------------------------- auth ---
 
 @app.get("/signup", response_class=HTMLResponse)
 def signup_page(request: Request):
-    return render(request, "signup.html", error=None, email="", first_name="", last_name="")
+    return render(request, "account/signup.html", error=None, email="", first_name="", last_name="")
 
 
 @app.post("/signup")
@@ -226,7 +234,7 @@ def signup(request: Request, email: str = Form(...), password: str = Form(...), 
     if not err and db.scalar(select(Learner.id).where(Learner.email == email)):
         err = "There's already an account with that email. Sign in instead."
     if err:
-        return render(request, "signup.html", error=err, email=email, first_name=first_name[:60], last_name=last_name[:60])
+        return render(request, "account/signup.html", error=err, email=email, first_name=first_name[:60], last_name=last_name[:60])
     l = auth.create_learner(db, email, password, first, last)
     db.commit()
     request.session.clear()
@@ -236,7 +244,7 @@ def signup(request: Request, email: str = Form(...), password: str = Form(...), 
 
 @app.get("/login", response_class=HTMLResponse)
 def login_page(request: Request):
-    return render(request, "login.html", error=None, note=request.query_params.get("note"))
+    return render(request, "account/login.html", error=None, note=request.query_params.get("note"))
 
 
 @app.post("/login")
@@ -244,7 +252,7 @@ def login(request: Request, email: str = Form(...), password: str = Form(...), s
           db: Session = Depends(get_db)):
     l = auth.authenticate(db, email, password)
     if l is None or l.withdrawn_at:
-        return render(request, "login.html", error="That email and password don't match an account.", note=None)
+        return render(request, "account/login.html", error="That email and password don't match an account.", note=None)
     db.commit()
     request.session.clear()
     request.session["lid"] = l.id
@@ -259,14 +267,14 @@ def logout(request: Request):
 
 @app.get("/forgot", response_class=HTMLResponse)
 def forgot_page(request: Request):
-    return render(request, "forgot.html", stage="email", email="", error=None)
+    return render(request, "account/forgot.html", stage="email", email="", error=None)
 
 
 @app.post("/forgot")
 def forgot(request: Request, email: str = Form(...), db: Session = Depends(get_db)):
     auth.start_reset(db, email)
     db.commit()
-    return render(request, "forgot.html", stage="code", email=auth.normalise_email(email), error=None)
+    return render(request, "account/forgot.html", stage="code", email=auth.normalise_email(email), error=None)
 
 
 @app.post("/forgot/verify")
@@ -278,7 +286,7 @@ def forgot_verify(request: Request, email: str = Form(...), code: str = Form(...
         l, err = auth.finish_reset(db, email, code, password)
     db.commit()
     if l is None:
-        return render(request, "forgot.html", stage="code", email=auth.normalise_email(email), error=err)
+        return render(request, "account/forgot.html", stage="code", email=auth.normalise_email(email), error=err)
     return RedirectResponse("/login?note=Password+changed.+Sign+in.", 303)
 
 
@@ -297,7 +305,7 @@ def name_ideas() -> dict:
 def welcome(request: Request, l: Learner = Depends(learner_dep), db: Session = Depends(get_db)):
     if l.onboarding_step > 6 or l.arm == "C":
         return RedirectResponse(next_step(db, l), 303)
-    return render(request, "welcome.html", species=pets.species(), ideas=name_ideas(), error=None,
+    return render(request, "companion/welcome.html", species=pets.species(), ideas=name_ideas(), error=None,
                   chosen=l.pet_species or pets.species()[0]["id"], typed_name=l.pet_name or "")
 
 
@@ -308,14 +316,14 @@ def welcome_post(request: Request, species: str = Form(""), name: str = Form("")
         return RedirectResponse(next_step(db, l), 303)
     clean = pets.clean_name(name)
     if not pets.valid_species(species) or not clean:
-        return render(request, "welcome.html", species=pets.species(), ideas=name_ideas(), chosen=species if pets.valid_species(species) else pets.species()[0]["id"],
+        return render(request, "companion/welcome.html", species=pets.species(), ideas=name_ideas(), chosen=species if pets.valid_species(species) else pets.species()[0]["id"],
                       typed_name=name[:20], error="Pick a companion." if not pets.valid_species(species) else "Use 1 to 20 letters, and keep it friendly.")
     l.pet_species, l.pet_name = species, clean
     l.onboarding_step = 7
     if not l.entry_module:
         l.entry_module = get_content().module_order[0]
     db.commit()
-    return render(request, "meet.html", pet=pet_ctx(l), line=t("pet.meet", clean))
+    return render(request, "companion/meet.html", pet=pet_ctx(l), line=t("pet.meet", clean))
 
 
 @app.get("/onboarding/{step}")
@@ -329,13 +337,13 @@ def onboarding(step: int, request: Request, l: Learner = Depends(learner_dep), d
 
 @app.get("/study", response_class=HTMLResponse)
 def study_page(request: Request, l: Learner = Depends(learner_dep)):
-    return render(request, "study.html", joined=in_study(l), error=None)
+    return render(request, "research/study.html", joined=in_study(l), error=None)
 
 
 @app.post("/study/join")
 def study_join(request: Request, agree: str = Form(""), l: Learner = Depends(learner_dep), db: Session = Depends(get_db)):
     if agree != "yes":
-        return render(request, "study.html", joined=False, error="Tick the box to say you agree to take part.")
+        return render(request, "research/study.html", joined=False, error="Tick the box to say you agree to take part.")
     auth.join_study(db, l, request.client.host if request.client else "")
     db.commit()
     return RedirectResponse("/study?joined=1", 303)
@@ -374,7 +382,7 @@ TRACK_TYPES = {"page_view", "click", "page_hide", "scroll_depth"}
 @app.post("/api/track", dependencies=[Depends(api_guard)])
 def api_track(batch: TrackBatch, l: Learner = Depends(learner_dep), db: Session = Depends(get_db)):
     """Clickstream for every signed-in learner. Research use is limited to people who joined the study (export filters)."""
-    from .events import telemetry
+    from app.core.events import telemetry
     n = 0
     for e in batch.events:
         if e.type in TRACK_TYPES:
@@ -398,12 +406,12 @@ def learn_page(request: Request, l: Learner = Depends(learner_dep), db: Session 
             return RedirectResponse("/capstone", 303)
         return RedirectResponse("/assess/home" if in_study(l) else "/me?done=1", 303)
     if scr.kind == "no_content":
-        return render(request, "no_content.html", module=scr.module, pet=pet_ctx(l),
+        return render(request, "learn/no_content.html", module=scr.module, pet=pet_ctx(l),
                       text=t("module.no_content", l.pet_name, module=scr.module["title"]))
     page = {"item": public_item(scr.item), "context": scr.context, "assist": scr.assistance_enabled,
             "skip": scr.skip_allowed, "skip_cost": settings.skip_cost, "pyodide": settings.pyodide_url,
             "draft": scr.draft, "idle_stop": settings.idle_stop_seconds, "in_study": in_study(l)}
-    return render(request, "learn.html", scr=scr, page=page, pet=pet_ctx(l), balance=economy.balance(db, l.id),
+    return render(request, "learn/learn.html", scr=scr, page=page, pet=pet_ctx(l), balance=economy.balance(db, l.id),
                   prog=learn.progress_view(db, l, scr),
                   framing=t(f"tier.{scr.tier}", l.pet_name) if scr.tier else t("panel.disabled", l.pet_name))
 
@@ -537,7 +545,7 @@ def api_events(batch: EventBatch, l: Learner = Depends(learner_dep), db: Session
         payload = e.payload if len(json.dumps(e.payload)) <= 10_000 else {"truncated": True}
         telemetry(db, l.id, e.type, payload, session_id=sess.id, item_id=batch.item_id, client_ts=e.client_ts)
         if e.type == "cognitive_load" and str(payload.get("value", "")).isdigit():
-            from .models import InstrumentResponse
+            from app.core.models import InstrumentResponse
             db.add(InstrumentResponse(learner_id=l.id, instrument="cognitive_load", wave="task",
                                       item_key=batch.item_id or "", value=int(payload["value"])))
         if e.type == "idle_start":
@@ -560,7 +568,7 @@ def api_paste(body: PasteIn, l: Learner = Depends(learner_dep), db: Session = De
     it = c.items.get(body.item_id)
     passes = None
     if it and it.get("tests") and body.source == "external" and body.chars >= 20:
-        from .grading import grade
+        from app.learning.grading import grade
         passes = grade(body.text, it["tests"]).all_passed
     db.add(PasteEvent(learner_id=l.id, item_id=body.item_id, chars=body.chars,
                       source="in_app" if body.source == "in_app" else "external", passes_tests=passes))
@@ -590,7 +598,7 @@ def assess_home(request: Request, l: Learner = Depends(learner_dep), db: Session
         todo.append("delayed")
     cap_todo = l.arm != "C" and _programme_done(db, l) and not capstone.passed(db, l.id)
     end_wave = instruments.done(db, l, "post_assisted") and instruments.done(db, l, "post_unassisted") and not instruments.wave_done(db, l, "end")
-    return render(request, "assess_home.html", todo=todo, titles=ASSESS_TITLES, end_wave=end_wave, cap_todo=cap_todo,
+    return render(request, "research/assess_home.html", todo=todo, titles=ASSESS_TITLES, end_wave=end_wave, cap_todo=cap_todo,
                   finished=instruments.done(db, l, "delayed"))
 
 
@@ -620,7 +628,7 @@ def assess_page(kind: str, request: Request, l: Learner = Depends(learner_dep), 
     assisted = kind == "post_assisted"
     page = {"item": public_item(it), "kind": kind, "assist": assisted, "pyodide": settings.pyodide_url,
             "draft": it.get("starter", ""), "skip": False, "idle_stop": settings.idle_stop_seconds}
-    return render(request, "assess.html", item=it, page=page, kind=kind, title=ASSESS_TITLES[kind], pos=s.position + 1,
+    return render(request, "research/assess.html", item=it, page=page, kind=kind, title=ASSESS_TITLES[kind], pos=s.position + 1,
                   n=n, pet=pet_ctx(l), step=4 if kind == "pretest" and l.onboarding_step == 4 else None,
                   pretest_note=kind == "pretest")
 
@@ -658,8 +666,8 @@ def api_assess_chat(body: AssessChatIn, l: Learner = Depends(learner_dep), db: S
     it = instruments.current_item(s)
     if it is None or it["id"] != body.item_id:
         raise HTTPException(403, "assistance_disabled")
-    from . import llm
-    from .events import log_assistance
+    from app.ai import llm
+    from app.core.events import log_assistance
     out = llm.chat(db, l, it, 3, body.message, [], "Your companion", "Try reading the code once more, line by line.")
     log_assistance(db, l, session_id=None, module=it["module"], topic=it["topic"], item_id=it["id"], attempt_no=1,
                    tier_before=3, tier_after=3, trigger="request", kind="llm_chat", source=out["source"],
@@ -670,7 +678,7 @@ def api_assess_chat(body: AssessChatIn, l: Learner = Depends(learner_dep), db: S
 
 @app.get("/survey/{wave}", response_class=HTMLResponse)
 def survey_page(wave: str, request: Request, l: Learner = Depends(learner_dep)):
-    return render(request, "survey.html", wave=wave, instruments=instruments.instruments_for(wave))
+    return render(request, "research/survey.html", wave=wave, instruments=instruments.instruments_for(wave))
 
 
 @app.post("/survey/{wave}")
@@ -697,7 +705,7 @@ def map_page(request: Request, l: Learner = Depends(learner_dep), db: Session = 
                            "framing": t(f"tier.{tier}", l.pet_name) if tier else ""})
         mods.append({**m, "status": st, "topics_view": topics, "current": m["id"] == cur,
                      "passed": adaptive.gate_passed(db, l.id, m["id"]), "has_content": c.has_content(m["id"])})
-    return render(request, "map.html", modules=mods, pet=pet_ctx(l))
+    return render(request, "learn/map.html", modules=mods, pet=pet_ctx(l))
 
 
 @app.get("/me", response_class=HTMLResponse)
@@ -736,7 +744,7 @@ def me_page(request: Request, l: Learner = Depends(learner_dep), db: Session = D
         progress.append({"title": m["title"], "id": m["id"], "passed": adaptive.gate_passed(db, l.id, m["id"]),
                          "count": adaptive.module_practice_count(db, l.id, c, m["id"]), "floor": c.item_floor,
                          "framing": t(f"tier.{round(sum(tiers) / len(tiers))}", l.pet_name) if tiers else ""})
-    return render(request, "me.html", pet=pet_ctx(l), mood=pets.current_mood(db, l.id), coins=economy.totals(db, l.id),
+    return render(request, "account/me.html", pet=pet_ctx(l), mood=pets.current_mood(db, l.id), coins=economy.totals(db, l.id),
                   attempted=len(atts), correct=sum(1 for a in atts if a.correct), skipped=skips,
                   strengths=[c.topics[x]["title"] for x in ranked[::-1][:3]],
                   growth=[c.topics[x]["title"] for x in ranked[:3] if x not in ranked[::-1][:3]],
@@ -746,7 +754,7 @@ def me_page(request: Request, l: Learner = Depends(learner_dep), db: Session = D
 
 
 def _pet_page(request: Request, db: Session, l: Learner, error: str | None = None, note: str | None = None):
-    return render(request, "pet.html", pet=pet_ctx(l), mood=pets.current_mood(db, l.id), history=pets.mood_history(db, l.id, 8),
+    return render(request, "companion/pet.html", pet=pet_ctx(l), mood=pets.current_mood(db, l.id), history=pets.mood_history(db, l.id, 8),
                   species=pets.species(), ideas=name_ideas(), error=error, note=note or request.query_params.get("note"))
 
 
@@ -776,7 +784,7 @@ def pet_change_species(request: Request, species: str = Form(""), l: Learner = D
 
 @app.get("/settings", response_class=HTMLResponse)
 def settings_page(request: Request, l: Learner = Depends(learner_dep)):
-    return render(request, "settings.html", note=request.query_params.get("note"), error=None, in_study=in_study(l))
+    return render(request, "account/settings.html", note=request.query_params.get("note"), error=None, in_study=in_study(l))
 
 
 @app.post("/settings/profile")
@@ -784,7 +792,7 @@ def settings_profile(request: Request, first_name: str = Form(""), last_name: st
                      db: Session = Depends(get_db)):
     first, last = auth.clean_person_name(first_name), auth.clean_person_name(last_name)
     if not (first and last):
-        return render(request, "settings.html", note=None, error="Please add your first and last name.", in_study=in_study(l))
+        return render(request, "account/settings.html", note=None, error="Please add your first and last name.", in_study=in_study(l))
     l.first_name, l.last_name = first, last
     db.commit()
     return RedirectResponse("/settings?note=Name+updated.", 303)
@@ -793,7 +801,7 @@ def settings_profile(request: Request, first_name: str = Form(""), last_name: st
 @app.post("/settings/avatar")
 def settings_avatar(request: Request, avatar: str = Form(""), l: Learner = Depends(learner_dep), db: Session = Depends(get_db)):
     if avatar not in ("m", "f", "upload") or (avatar == "upload" and not l.profile_image):
-        return render(request, "settings.html", note=None, error="Choose one of the pictures.", in_study=in_study(l))
+        return render(request, "account/settings.html", note=None, error="Choose one of the pictures.", in_study=in_study(l))
     l.avatar = avatar
     db.commit()
     return RedirectResponse("/settings?note=Picture+updated.", 303)
@@ -803,10 +811,10 @@ def settings_avatar(request: Request, avatar: str = Form(""), l: Learner = Depen
 def settings_password(request: Request, current_pw: str = Form(...), new_pw: str = Form(...),
                       l: Learner = Depends(learner_dep), db: Session = Depends(get_db)):
     if auth.authenticate(db, l.email, current_pw) is None:
-        return render(request, "settings.html", in_study=in_study(l), note=None, error="Your current password didn't match.")
+        return render(request, "account/settings.html", in_study=in_study(l), note=None, error="Your current password didn't match.")
     err = auth.password_problem(new_pw, l.email)
     if err:
-        return render(request, "settings.html", in_study=in_study(l), note=None, error=err)
+        return render(request, "account/settings.html", in_study=in_study(l), note=None, error=err)
     l.password_hash = auth.ph.hash(new_pw)
     db.commit()
     return RedirectResponse("/settings?note=Password+changed.", 303)
@@ -816,7 +824,7 @@ def settings_password(request: Request, current_pw: str = Form(...), new_pw: str
 def settings_email(request: Request, email: str = Form(...), l: Learner = Depends(learner_dep), db: Session = Depends(get_db)):
     email = auth.normalise_email(email)
     if not auth.valid_email(email) or db.scalar(select(Learner.id).where(Learner.email == email, Learner.id != l.id)):
-        return render(request, "settings.html", in_study=in_study(l), note=None, error="That email can't be used.")
+        return render(request, "account/settings.html", in_study=in_study(l), note=None, error="That email can't be used.")
     l.email = email
     db.commit()
     return RedirectResponse("/settings?note=Email+updated.", 303)
@@ -827,7 +835,7 @@ async def settings_picture(request: Request, picture: UploadFile, l: Learner = D
     data = await picture.read(2_000_001)
     kind = "png" if data[:8] == b"\x89PNG\r\n\x1a\n" else "jpg" if data[:3] == b"\xff\xd8\xff" else None
     if kind is None or len(data) > 2_000_000:
-        return render(request, "settings.html", in_study=in_study(l), note=None, error="Use a PNG or JPEG under 2 MB.")
+        return render(request, "account/settings.html", in_study=in_study(l), note=None, error="Use a PNG or JPEG under 2 MB.")
     UPLOADS.mkdir(parents=True, exist_ok=True)
     path = UPLOADS / f"{l.pseudo_id}.{kind}"
     path.write_bytes(data)
@@ -852,7 +860,7 @@ def settings_export(l: Learner = Depends(learner_dep), db: Session = Depends(get
 @app.post("/settings/withdraw")
 def settings_withdraw(request: Request, confirm: str = Form(""), l: Learner = Depends(learner_dep), db: Session = Depends(get_db)):
     if confirm != "withdraw":
-        return render(request, "settings.html", in_study=in_study(l), note=None, error="Type the word withdraw to confirm.")
+        return render(request, "account/settings.html", in_study=in_study(l), note=None, error="Type the word withdraw to confirm.")
     auth.record_consent(db, l, request.client.host if request.client else "", action="withdraw")
     db.commit()
     request.session.clear()
@@ -875,7 +883,7 @@ def capstone_page(request: Request, l: Learner = Depends(learner_dep), db: Sessi
     item = {"id": f"capstone.{st['stage']}", "type": "write_code", "module": "CAP", "topic": "capstone", "prompt": "", "starter": code, "tests": capstone.RUNS_TEST}
     page = {"item": item, "stage": st["stage"], "pyodide": settings.pyodide_url, "draft": code, "idle_stop": settings.idle_stop_seconds,
             "assist": st["stage"] in ("build", "rebuild")}
-    return render(request, "capstone.html", st=st, page=page, pet=pet_ctx(l), last=builds[0] if builds else None)
+    return render(request, "learn/capstone.html", st=st, page=page, pet=pet_ctx(l), last=builds[0] if builds else None)
 
 
 def capstone_starter() -> str:
@@ -928,8 +936,8 @@ def api_cap_chat(body: AssessChatIn, l: Learner = Depends(learner_dep), db: Sess
     """Assistance only while building. The defence (explain, repair) refuses at the route."""
     if capstone.state(db, l)["stage"] not in ("build", "rebuild"):
         raise HTTPException(403, "assistance_disabled")
-    from . import llm
-    from .events import log_assistance
+    from app.ai import llm
+    from app.core.events import log_assistance
     item = {"id": "capstone.build", "prompt": "The learner is building their own small capstone project.", "code": "", "solution": ""}
     out = llm.chat(db, l, item, 2, body.message, [{"role": "user", "content": "", "code": body.code}], l.pet_name or "Your companion",
                    "Break it into one small function first, then write an assert that checks one example by hand.")

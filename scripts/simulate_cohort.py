@@ -22,9 +22,9 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 import httpx  # noqa: E402
 from sqlalchemy import select  # noqa: E402
 
-from app.content import get_content  # noqa: E402
-from app.db import SessionLocal, now  # noqa: E402
-from app.models import Enrolment, Learner, RetentionGap  # noqa: E402
+from app.core.content import get_content  # noqa: E402
+from app.core.db import SessionLocal, now  # noqa: E402
+from app.core.models import Enrolment, Learner, RetentionGap  # noqa: E402
 
 H = {"x-quilt": "1"}
 C = get_content()
@@ -153,7 +153,7 @@ def run_learner(base: str, n: int, rng: random.Random) -> dict:
         kind = re.search(r'href="/assess/(post_\w+)"', r.text)
         check(kind, "post-test not offered")
         kind = kind.group(1)
-        for it in __import__("app.instruments", fromlist=["x"]).items_for(kind, form_for(email, kind)):
+        for it in __import__("app.research.instruments", fromlist=["x"]).items_for(kind, form_for(email, kind)):
             ans = right(it) if rng.random() < 0.75 else wrong(it)
             if kind == "post_assisted" and rng.random() < 0.3:
                 c.post("/api/assess/chat", headers=H, json={"item_id": it["id"], "message": "what should I look at?"})
@@ -190,7 +190,7 @@ def run_learner(base: str, n: int, rng: random.Random) -> dict:
 
 
 def form_for(email: str, kind: str) -> str:
-    from app.instruments import form_for as f
+    from app.research.instruments import form_for as f
     with SessionLocal() as db:
         return f(db.scalar(select(Learner).where(Learner.email == email)), kind)
 
@@ -206,7 +206,7 @@ def main() -> int:
     for i in range(n):
         s = run_learner(base, i, rng)
         print(f"learner {i + 1}/{n}: {s}")
-    from app.scheduling import integrity_violations
+    from app.research.scheduling import integrity_violations
     with SessionLocal() as db:
         v = integrity_violations(db)
     check(not v, f"integrity violations: {v[:5]}")
@@ -214,7 +214,7 @@ def main() -> int:
     from scripts.export import export
     counts = export(Path(tempfile.mkdtemp(prefix="quilt-sim-export-")))
     check(counts["attempt"] > 0 and counts["assistance_event"] > 0, f"export empty {counts}")
-    from app.models import LearnSession
+    from app.core.models import LearnSession
     from scripts.replay import reconstruct
     with SessionLocal() as db:
         sid = db.scalars(select(LearnSession).order_by(LearnSession.id.desc())).first().id

@@ -16,8 +16,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 from sqlalchemy import select  # noqa: E402
 
-from app.db import SessionLocal  # noqa: E402
-from app.models import (AssistanceEvent, Attempt, GateAttempt, InstrumentResponse, JudgedResponse, Learner,  # noqa: E402
+from app.core.db import SessionLocal  # noqa: E402
+from app.core.models import (AssistanceEvent, Attempt, GateAttempt, InstrumentResponse, JudgedResponse, Learner,  # noqa: E402
                         PasteEvent, RetentionGap, Skip, SpacingReview, TierTransition)
 
 NEVER = {"email", "password_hash", "ip", "profile_image", "to_addr", "current_item_id", "first_name", "last_name", "avatar"}

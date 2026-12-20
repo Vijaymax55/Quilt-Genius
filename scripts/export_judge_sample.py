@@ -14,8 +14,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 from sqlalchemy import select  # noqa: E402
 
-from app.db import SessionLocal  # noqa: E402
-from app.models import JudgedResponse, Learner  # noqa: E402
+from app.core.db import SessionLocal  # noqa: E402
+from app.core.models import JudgedResponse, Learner  # noqa: E402
 
 
 def main() -> int:

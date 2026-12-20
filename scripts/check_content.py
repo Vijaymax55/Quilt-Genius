@@ -10,8 +10,8 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
-from app.content import CODE_TYPES, Content  # noqa: E402
-from app.grading import grade  # noqa: E402
+from app.core.content import CODE_TYPES, Content  # noqa: E402
+from app.learning.grading import grade  # noqa: E402
 
 
 def check(root: Path) -> list[str]:

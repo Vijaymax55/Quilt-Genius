@@ -2,9 +2,9 @@
 from alembic import context
 from sqlalchemy import engine_from_config, pool
 
-from app import models  # noqa: F401  (registers tables)
-from app.config import settings
-from app.db import Base
+from app.core import models  # noqa: F401  (registers tables
+from app.core.config import settings
+from app.core.db import Base
 
 config = context.config
 url = context.get_x_argument(as_dictionary=True).get("url") or settings.database_url

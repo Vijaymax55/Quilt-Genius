@@ -6,6 +6,9 @@
 <title>{% block title %}Quilt{% endblock %} · Quilt</title>
 <meta name="description" content="Quilt: a modern way to learn Python for all your basic needs, with a companion who helps you think it through.">
 <script>(function(){var d=document.documentElement;d.classList.add("js");var t=localStorage.getItem("quilt-theme");if(t)d.dataset.theme=t;})();</script>
+<link rel="icon" href="/static/img/brand/favicon.ico" sizes="any">
+<link rel="icon" type="image/svg+xml" href="/static/img/brand/quilt-icon.svg">
+<link rel="apple-touch-icon" href="/static/img/brand/favicon-180.png">
 <link rel="stylesheet" href="/static/css/app.css">
 <link rel="stylesheet" href="/static/css/pages.css">
 {% block head %}{% endblock %}
@@ -14,7 +17,7 @@
 <a class="sr-only" href="#main">Skip to content</a>
 {% block nav %}
 <header class="wrap site-nav">
-  <a class="brand" href="/">Quilt</a>
+  <a class="brand" href="/" aria-label="Quilt home">{% include "partials/logo.html" %}<span>Quilt</span></a>
   <nav class="links" aria-label="Main">
     {% if me and me.onboarding_step > 6 %}
       <a href="/learn">Learn</a><a href="/map">Map</a><a href="/pet" class="nav-pet">My pet</a>
@@ -50,7 +53,7 @@
 <main id="main">{% block main %}{% endblock %}</main>
 {% block footer %}
 <footer class="site"><div class="wrap">
-  <span class="brand-sm">Quilt</span><span class="muted">Learn Python with fun.</span>
+  <span class="brand-sm">{% include "partials/logo.html" %}Quilt</span><span class="muted">Learn Python with fun.</span>
   <a href="/about">About</a><a href="/curriculum">Curriculum</a><a href="/privacy">Privacy</a><a href="/terms">Terms</a>
 </div></footer>
 {% endblock %}

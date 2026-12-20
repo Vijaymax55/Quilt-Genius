@@ -7,8 +7,8 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
-from app import scheduling  # noqa: E402
-from app.db import SessionLocal  # noqa: E402
+from app.research import scheduling  # noqa: E402
+from app.core.db import SessionLocal  # noqa: E402
 
 
 def main() -> int:

@@ -112,7 +112,7 @@ function boot() {
     const onMsg = (e) => { if (e.data.type === "ready") { worker.removeEventListener("message", onMsg); resolve(); }
                            if (e.data.type === "fatal") reject(new Error(e.data.message)); };
     worker.addEventListener("message", onMsg);
-    worker.postMessage({ type: "init", indexURL: page.pyodide, harnessURL: "/static/harness.py" });
+    worker.postMessage({ type: "init", indexURL: page.pyodide, harnessURL: "/static/py/harness.py" });
     setTimeout(() => reject(new Error("Python took too long to start")), 25000);   // never leave Run spinning
   });
   ready.catch(() => { if (worker) worker.terminate(); worker = null; ready = null; event("worker_timeout", { stage: "boot" }); });

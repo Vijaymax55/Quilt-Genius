@@ -14,8 +14,8 @@ depends_on = None
 
 
 def _tables():
-    from app import models
-    from app.db import Base
+    from app.core import models
+    from app.core.db import Base
     names = {mp.class_.__tablename__ for mp in Base.registry.mappers}
     return [t for n, t in Base.metadata.tables.items() if n in names], models
 
@@ -23,7 +23,7 @@ def _tables():
 def upgrade():
     tables, models = _tables()
     bind = op.get_bind()
-    from app.db import Base
+    from app.core.db import Base
     Base.metadata.create_all(bind, tables=tables, checkfirst=True)
     if bind.dialect.name == "postgresql":
         op.execute("""
@@ -37,5 +37,5 @@ def upgrade():
 
 def downgrade():
     tables, _ = _tables()
-    from app.db import Base
+    from app.core.db import Base
     Base.metadata.drop_all(op.get_bind(), tables=tables, checkfirst=True)
