@@ -1,0 +1,34 @@
+id: m9.ref.03
+type: review_generated
+module: M9
+topic: m9_refuse
+difficulty: 3
+prompt: You asked for a function that returns True only if a user's role is exactly `admin`. Which version should
+  you refuse, and why?
+variants:
+- |
+  def is_admin(user):
+      return user.get("role") == "admin"
+- |
+  def is_admin(user):
+      return "admin" in user.get("role", "")
+- |
+  def is_admin(user):
+      role = user.get("role", "")
+      return role == "admin"
+defective: 1
+rubric: solo_review
+model_answer: Version 2 checks whether "admin" appears anywhere in the role, so a role like "sysadmin-trainee" or
+  "not-admin" would get admin access; that's a security hole, because the requirement is an exact match.
+hints:
+  conceptual: Security checks must be exact.
+  locational: Which version would say yes to the role 'not-admin'?
+  specific: One version checks for the word inside the role text rather than the whole role.
+questions:
+- ask: Would 'not-admin' pass version 2?
+  accept:
+  - 'yes'
+worked_example:
+  steps:
+  - code: '"admin" in "sysadmin"  # True'
+    explain: Substring checks are too loose for permissions.

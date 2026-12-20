@@ -1,45 +1,21 @@
-{% extends "base.html" %}
-{% from "_macros.html" import icon %}
+{% extends "layout.html" %}
+{% block title %}Sign in{% endblock %}
+{% block bodyclass %}page-auth{% endblock %}
 {% block main %}
-<section class="hero">
-  <div>
-    <p class="eyebrow">Python for your real work</p>
-    <h1>Learn Python one patch at a time.</h1>
-    <p class="lead">Short, practical problems built around survey data, budgets and monthly reports. Work at your own pace;
-      help is there whenever you choose it.</p>
-    <div class="card" style="margin-top:1.4rem">
-      {% if note %}<p class="note" role="status">{{ note }}</p>{% endif %}
-      <form method="post" action="/login">
-        <label class="block" for="code" style="margin-top:0">Your code</label>
-        <input id="code" name="code" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" required autofocus placeholder="e.g. QABC-1234">
-        <div class="row"><button class="btn primary big" type="submit">Continue {{ icon("arrow-right") }}</button></div>
-      </form>
-    </div>
+{% set side_kicker = "Welcome back" %}{% set side_title = "Your companion missed you." %}
+<div class="auth">
+  {% include "partials/auth_side.html" %}
+  <div class="main">
+  <h1>Sign in</h1>
+  {% if note %}<div class="note">{{ note }}</div>{% endif %}
+  {% if error %}<div class="error" role="alert">{{ error }}</div>{% endif %}
+  <form method="post" action="/login" class="card">
+    <div class="field"><label for="email">Email</label><input id="email" name="email" type="email" autocomplete="email" required autofocus></div>
+    <div class="field"><label for="password">Password</label><input id="password" name="password" type="password" autocomplete="current-password" required></div>
+    <div class="field"><label style="font-weight:500"><input type="checkbox" name="stay" checked> Stay signed in</label></div>
+    <button class="btn" type="submit">Sign in</button>
+    <p class="small" style="margin-top:14px"><a href="/forgot">Forgotten your password?</a> · <a href="/signup">Create an account</a></p>
+  </form>
   </div>
-  <svg class="hero-art" viewBox="0 0 320 320" role="img" aria-label="An illustration of a quilt made of code patches">
-    <defs>
-      <pattern id="stitch" width="8" height="8" patternUnits="userSpaceOnUse"><path d="M0 4h4" stroke="#ffffff" stroke-width="1.5" stroke-linecap="round"/></pattern>
-    </defs>
-    <g transform="rotate(-6 160 160)">
-      <rect x="30" y="30" width="260" height="260" rx="22" fill="#e3e9ff"/>
-      <rect x="44" y="44" width="76" height="76" rx="14" fill="#3554d1"/>
-      <rect x="128" y="44" width="76" height="76" rx="14" fill="#a9b8f2"/>
-      <rect x="212" y="44" width="64" height="76" rx="14" fill="#ffffff"/>
-      <rect x="44" y="128" width="76" height="76" rx="14" fill="#ffffff"/>
-      <rect x="128" y="128" width="76" height="76" rx="14" fill="#16794c"/>
-      <rect x="212" y="128" width="64" height="76" rx="14" fill="#3554d1"/>
-      <rect x="44" y="212" width="76" height="64" rx="14" fill="#a9b8f2"/>
-      <rect x="128" y="212" width="76" height="64" rx="14" fill="#ffffff"/>
-      <rect x="212" y="212" width="64" height="64" rx="14" fill="#cfe9db"/>
-      <g fill="none" stroke="#ffffff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round">
-        <path d="m70 72-10 10 10 10M94 72l10 10-10 10"/>
-        <path d="m148 166 10 10 20-22"/>
-      </g>
-      <g fill="none" stroke="#3554d1" stroke-width="5" stroke-linecap="round"><path d="M60 166h44M60 180h28"/><path d="M144 236h44M144 250h28"/></g>
-      <g fill="none" stroke="#3554d1" stroke-width="4.5" stroke-linecap="round"><path d="M230 104V78M244 104V66M258 104V86"/></g>
-      <path d="M230 166a14 14 0 1 1 28 0 14 14 0 1 1-28 0" fill="none" stroke="#ffffff" stroke-width="5"/>
-      <rect x="30" y="30" width="260" height="260" rx="22" fill="none" stroke="#3554d1" stroke-width="2" stroke-dasharray="6 6" opacity=".5"/>
-    </g>
-  </svg>
-</section>
+</div>
 {% endblock %}

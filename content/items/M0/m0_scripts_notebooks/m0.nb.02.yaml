@@ -1,0 +1,31 @@
+id: m0.nb.02
+type: predict_output
+module: M0
+topic: m0_scripts_notebooks
+difficulty: 2
+prompt: Run as a script, top to bottom. What does it print?
+code: |
+  total = 4
+  print(total)
+  total = 9
+answer: '4'
+hints:
+  conceptual: Code runs in order. A line only affects what happens after it.
+  locational: Where is print, relative to the line that changes total to 9?
+  specific: print runs while total is still 4; the change to 9 happens afterwards.
+questions:
+- ask: Which line prints?
+  accept:
+  - '2'
+- ask: What is total when line 2 runs?
+  accept:
+  - '4'
+worked_example:
+  steps:
+  - code: total = 4
+    explain: total now holds 4.
+  - code: print(total)
+    explain: Prints 4.
+  - code: total = 9
+    explain: Changes total, but nothing prints afterwards.
+rubric: null

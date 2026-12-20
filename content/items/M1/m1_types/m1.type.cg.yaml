@@ -1,0 +1,28 @@
+id: m1.type.cg
+type: explain_plain
+module: M1
+topic: m1_types
+difficulty: 2
+comprehension_gate: true
+prompt: input_qty arrives as text like "3". Explain what this code does and why int() is needed.
+code: |
+  qty = input_qty
+  total = int(qty) * 4
+  print(total)
+rubric: solo_explain
+model_answer: It converts the quantity text to a number and multiplies by 4, printing 12 for "3"; without int()
+  the text would be repeated instead of multiplied.
+hints:
+  conceptual: Say what the code is for, not what each line does word by word.
+  locational: 'Start from the last line: what is the result used for?'
+  specific: 'Connect the lines: how does each one contribute to the final result?'
+questions:
+- ask: What is the final thing this code produces?
+  accept:
+  - print
+  - show
+  - output
+worked_example:
+  steps:
+  - code: qty = input_qty
+    explain: Begin with the purpose, then say how the lines combine to achieve it.

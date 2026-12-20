@@ -1,0 +1,34 @@
+id: m0.err.02
+type: predict_output
+module: M0
+topic: m0_error_anatomy
+difficulty: 2
+prompt: Python stops at the first error. What is printed before it stops?
+code: |
+  print("one")
+  print("two")
+  print(1 / 0)
+  print("four")
+answer: |-
+  one
+  two
+hints:
+  conceptual: An unhandled error stops the script at that line; later lines never run.
+  locational: Which line divides by zero?
+  specific: Lines 1 and 2 print; line 3 raises ZeroDivisionError, so line 4 never runs.
+questions:
+- ask: Which line causes the error?
+  accept:
+  - '3'
+- ask: Does line 4 run?
+  accept:
+  - 'no'
+worked_example:
+  steps:
+  - code: print("one")
+    explain: Runs.
+  - code: print("two")
+    explain: Runs.
+  - code: print(1 / 0)
+    explain: 'Error: the script stops here.'
+rubric: null

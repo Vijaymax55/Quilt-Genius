@@ -1,0 +1,32 @@
+module: M8
+items:
+- id: m8.gate.01
+  type: write_code
+  module: M8
+  topic: m8_together
+  difficulty: 3
+  prompt: '`staff.csv` has columns `name,team,hours`. Store a dictionary `team_hours` with the total hours for each
+    team, e.g. `{"Ops": 42.0, "Sales": 25.0}`.'
+  starter: |
+    import csv
+    # staff.csv is in the current folder
+  solution: |
+    import csv
+    team_hours = {}
+    with open("staff.csv") as f:
+        for row in csv.DictReader(f):
+            team_hours[row["team"]] = team_hours.get(row["team"], 0) + float(row["hours"])
+  tests:
+  - name: t1
+    description: Ops 42, Sales 25
+    setup: open("staff.csv", "w").write("name,team,hours\nAsha,Ops,30\nBen,Sales,25\nCara,Ops,12\n")
+    check: team_hours
+    expect:
+      Ops: 42.0
+      Sales: 25.0
+  - name: t2
+    description: one team
+    setup: open("staff.csv", "w").write("name,team,hours\nDev,IT,7.5\n")
+    check: team_hours
+    expect:
+      IT: 7.5

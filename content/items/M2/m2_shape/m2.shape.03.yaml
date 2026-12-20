@@ -1,0 +1,32 @@
+id: m2.shape.03
+type: predict_output
+module: M2
+topic: m2_shape
+difficulty: 2
+prompt: Records are stored as a list of dictionaries. What does this print?
+code: |
+  staff = [
+      {'name': 'Asha', 'team': 'Ops'},
+      {'name': 'Ben', 'team': 'Sales'},
+      {'name': 'Chen', 'team': 'Ops'},
+  ]
+  ops = [s['name'] for s in staff if s['team'] == 'Ops']
+  print(ops)
+answer: '[''Asha'', ''Chen'']'
+hints:
+  conceptual: Each item in the list is one record; s['team'] reads a field from a record.
+  locational: Look at the condition after if on line 6.
+  specific: Only records whose team is 'Ops' are kept, and only their names go into the new list.
+questions:
+- ask: Which records have team 'Ops'?
+  accept:
+  - asha
+  - chen
+- ask: What is collected from each matching record?
+  accept:
+  - name
+worked_example:
+  steps:
+  - code: '[s[''name''] for s in staff if s[''team''] == ''Ops'']'
+    explain: 'Keep names of records in Ops: [''Asha'', ''Chen''].'
+rubric: null

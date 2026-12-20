@@ -1,0 +1,32 @@
+id: m1.str.03
+type: predict_output
+module: M1
+topic: m1_strings
+difficulty: 2
+prompt: What does this print?
+code: |
+  code = "inv-2024-07"
+  print(code.upper())
+  print(code[4:8])
+answer: |-
+  INV-2024-07
+  2024
+hints:
+  conceptual: upper() makes capitals. [a:b] takes characters from position a up to, not including, b; counting starts
+    at 0.
+  locational: 'Count positions in line 3 from 0: i=0, n=1, v=2, -=3 ...'
+  specific: Positions 4 to 7 are 2024.
+questions:
+- ask: What position does counting start from?
+  accept:
+  - '0'
+- ask: Is position 8 included in [4:8]?
+  accept:
+  - 'no'
+worked_example:
+  steps:
+  - code: code.upper()
+    explain: INV-2024-07
+  - code: code[4:8]
+    explain: 'characters 4,5,6,7: 2024'
+rubric: null

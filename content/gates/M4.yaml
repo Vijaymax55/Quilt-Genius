@@ -1,0 +1,17 @@
+module: M4
+items:
+- id: m4.gate.01
+  type: predict_output
+  module: M4
+  topic: m4_params
+  difficulty: 3
+  prompt: Read the signature and predict exactly what the program prints.
+  code: |
+    def split_bill(total, people, tip=0.1):
+        return round(total * (1 + tip) / people, 2)
+
+    print(split_bill(90, 3))
+    print(split_bill(90, 3, 0))
+  answer: |-
+    33.0
+    30.0

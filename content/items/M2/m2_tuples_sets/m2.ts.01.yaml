@@ -1,0 +1,30 @@
+id: m2.ts.01
+type: predict_output
+module: M2
+topic: m2_tuples_sets
+difficulty: 1
+prompt: What does this print?
+code: |
+  emails = ['a@x.com', 'b@x.com', 'a@x.com', 'c@x.com']
+  unique = set(emails)
+  print(len(emails), len(unique))
+answer: 4 3
+hints:
+  conceptual: A set keeps each value only once.
+  locational: Count how many emails appear more than once.
+  specific: The list has four entries but one is repeated, so the set has three.
+questions:
+- ask: How many items are in the list?
+  accept:
+  - '4'
+  - four
+- ask: Does a set keep duplicates?
+  accept:
+  - 'no'
+worked_example:
+  steps:
+  - code: unique = set(emails)
+    explain: 'Duplicates collapse: three distinct emails.'
+  - code: print(len(emails), len(unique))
+    explain: 4 3
+rubric: null

@@ -1,0 +1,18 @@
+{% extends "layout.html" %}
+{% block title %}Choose your companion{% endblock %}
+{% block main %}
+<div class="narrow" style="padding-top:28px">
+  {% include "_stepper.html" %}
+  <h1>Choose your companion</h1>
+  <p class="muted">They all help in exactly the same way. Pick the one you'd like next to you.</p>
+  {% if error %}<div class="error" role="alert">{{ error }}</div>{% endif %}
+  <form method="post" action="/onboarding/5">
+    <div class="choice-grid pets5">
+      {% for s in species %}
+      <label><input type="radio" name="species" value="{{ s.id }}" required><span class="pet" data-state="idle" style="width:96px;height:96px;display:block;margin:0 auto">{{ pet_svg(s.id) }}</span>{{ s.label }}</label>
+      {% endfor %}
+    </div>
+    <p style="margin-top:20px"><button class="btn" type="submit">Choose</button></p>
+  </form>
+</div>
+{% endblock %}

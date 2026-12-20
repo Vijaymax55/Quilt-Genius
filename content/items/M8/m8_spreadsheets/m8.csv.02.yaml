@@ -1,0 +1,46 @@
+id: m8.csv.02
+type: fix_defect
+module: M8
+topic: m8_spreadsheets
+difficulty: 2
+prompt: 'This should add up the hours column of `hours.csv`, but it crashes with `ValueError: could not convert
+  string to float: ''hours''`. Fix it.'
+starter: |
+  import csv
+  total = 0
+  with open("hours.csv") as f:
+      for row in csv.reader(f):
+          total += float(row[1])
+solution: |
+  import csv
+  total = 0
+  with open("hours.csv") as f:
+      reader = csv.reader(f)
+      next(reader)
+      for row in reader:
+          total += float(row[1])
+tests:
+- name: t1
+  description: 7.5 + 8 = 15.5
+  setup: open("hours.csv", "w").write("name,hours\nAsha,7.5\nBen,8\n")
+  check: total
+  expect: 15.5
+hints:
+  conceptual: 'The first row of most spreadsheets is the header: column names, not data.'
+  locational: Which row contains the text 'hours'?
+  specific: Skip the header row before the loop (or use DictReader, which handles it for you).
+questions:
+- ask: Which row is causing the error?
+  accept:
+  - header
+  - first
+- ask: Should the header be added up?
+  accept:
+  - 'no'
+worked_example:
+  steps:
+  - code: |-
+      reader = csv.reader(f)
+      next(reader)
+    explain: next() reads and discards the header row.
+rubric: null

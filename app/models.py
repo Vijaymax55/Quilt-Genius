@@ -1,14 +1,15 @@
-"""SQLAlchemy models. Every column's `comment` is its codebook definition.
+"""Quilt v2 data model. Every column's `comment` is its codebook entry (scripts/export.py builds the
+data dictionary from them).
 
-Names, emails and any other identifiers are NOT here: they live in a separate
-identity database (scripts/identities.py), linked only by participant code.
+Research tables are APPEND-ONLY: the ORM refuses UPDATE and DELETE on them. The one sanctioned exception
+is AssistanceEvent.engaged / engagement_evidence / resolved_at, which are written once when take-up is resolved.
+Operational tables (Learner profile, Draft, LearnSession, Enrolment, AssessmentSession) are mutable.
 """
 from __future__ import annotations
 
 from datetime import datetime
 
-from sqlalchemy import (JSON, Boolean, DateTime, Float, ForeignKey, Integer, String, Text,
-                        UniqueConstraint, event)
+from sqlalchemy import JSON, Boolean, DateTime, Float, ForeignKey, Integer, String, Text, event, inspect
 from sqlalchemy.orm import Mapped, mapped_column
 
 from .db import Base, now
@@ -18,224 +19,390 @@ def col(type_, comment, *args, **kw):
     return mapped_column(type_, *args, comment=comment, **kw)
 
 
-class Participant(Base):
-    __tablename__ = "participants"
-    id: Mapped[int] = col(Integer, "Internal participant id", primary_key=True)
-    code: Mapped[str] = col(String(32), "Login handle; carries no name", unique=True, index=True)
-    arm_code: Mapped[str | None] = col(String(4), "Neutral arm code P1-P4 (null until the sealed allocation is imported)", nullable=True)
-    stratum: Mapped[str | None] = col(String(32), "Randomisation stratum (from the pre-test)", nullable=True)
-    consented_at: Mapped[datetime | None] = col(DateTime, "When consent was recorded (UTC)", nullable=True)
-    withdrawn_at: Mapped[datetime | None] = col(DateTime, "When the participant withdrew (UTC)", nullable=True)
-    post_study_unlocked: Mapped[bool] = col(Boolean, "Post-study access granted after the delayed test", default=False)
-    learner_group: Mapped[str | None] = col(String(12), "Tutor mode: 'school' or 'adult' (self-reported at sign-up)", nullable=True)
-    guardian_consent: Mapped[bool] = col(Boolean, "Tutor mode: a parent or guardian confirmed consent (required for school learners)", default=False)
-    created_at: Mapped[datetime] = col(DateTime, "When the code was enrolled (UTC)", default=now)
+def _id():
+    return col(Integer, "Row id", primary_key=True)
 
 
-class Assignment(Base):
-    __tablename__ = "assignments"
-    id: Mapped[int] = col(Integer, "Row id", primary_key=True)
-    participant_id: Mapped[int] = col(Integer, "Participant", ForeignKey("participants.id"), unique=True)
-    arm_code: Mapped[str] = col(String(4), "Neutral arm code P1-P4 as allocated")
-    block_id: Mapped[str] = col(String(32), "Permuted block the allocation came from")
-    allocated_at: Mapped[datetime] = col(DateTime, "Allocation time written by the external randomiser")
-    source_file_hash: Mapped[str] = col(String(64), "sha256 of the imported allocation file")
-    imported_at: Mapped[datetime] = col(DateTime, "When Quilt imported the row (UTC)", default=now)
+def _learner():
+    return col(Integer, "Learner", ForeignKey("learners.id"), index=True)
 
 
-class Concept(Base):
-    __tablename__ = "concepts"
-    id: Mapped[str] = col(String(40), "Concept id (same as slug)", primary_key=True)
-    order_index: Mapped[int] = col(Integer, "Prerequisite order, 1 = first")
-    slug: Mapped[str] = col(String(40), "Stable slug")
-    display_name: Mapped[str] = col(String(80), "Name shown to learners")
+def _created():
+    return col(DateTime, "Server time (UTC)", default=now)
 
 
-class Problem(Base):
-    __tablename__ = "problems"
-    id: Mapped[str] = col(String(60), "Problem id, e.g. loops.03", primary_key=True)
-    concept_id: Mapped[str] = col(String(40), "Concept", ForeignKey("concepts.id"), index=True)
-    title: Mapped[str] = col(String(120), "Short title")
-    prompt_md: Mapped[str] = col(Text, "Problem statement (Markdown-lite)")
-    starter_code: Mapped[str] = col(Text, "Code the editor opens with")
-    reference_solution: Mapped[str] = col(Text, "Reference solution; never sent to the browser")
-    tests_json: Mapped[list] = col(JSON, "Test suite run by the harness")
-    kc_count: Mapped[int] = col(Integer, "Number of knowledge components exercised (difficulty rubric)")
-    ref_solution_lines: Mapped[int] = col(Integer, "Non-blank lines in the reference solution (difficulty rubric)")
-    has_edge_case: Mapped[bool] = col(Boolean, "Whether the tests include an edge case (difficulty rubric)")
-    pilot_solve_rate: Mapped[float | None] = col(Float, "Observed solve rate in the pilot", nullable=True)
-    content_hash: Mapped[str] = col(String(64), "sha256 of the problem's YAML entry")
+# ----------------------------------------------------------------- operational ---
+
+class Learner(Base):
+    __tablename__ = "learners"
+    id: Mapped[int] = _id()
+    pseudo_id: Mapped[str] = col(String(36), "Pseudonymous id; the only identifier sent to the LLM API or exported", unique=True, index=True)
+    email: Mapped[str] = col(String(254), "Login email (never exported)", unique=True, index=True)
+    first_name: Mapped[str | None] = col(String(60), "First name (never exported)", nullable=True)
+    last_name: Mapped[str | None] = col(String(60), "Last name (never exported)", nullable=True)
+    avatar: Mapped[str] = col(String(10), "Profile picture choice: m | f (built-in) | upload", default="m")
+    research_choice: Mapped[str | None] = col(String(10), "Answer to the optional research invitation: joined | declined | left; null = not asked yet", nullable=True)
+    password_hash: Mapped[str] = col(String(255), "Argon2 hash (never exported)")
+    arm: Mapped[str | None] = col(String(1), "Trial arm A (constant tier 3) | B (adaptive fading) | C (external benchmark)", nullable=True)
+    stratum: Mapped[str | None] = col(String(40), "Randomisation stratum: prior programming exposure x prior AI-tool use", nullable=True)
+    consent_version: Mapped[str | None] = col(String(10), "Consent version agreed", nullable=True)
+    onboarding_step: Mapped[int] = col(Integer, "Next onboarding step 1-6; 7 = done", default=1)
+    profile_json: Mapped[dict] = col(JSON, "Participant profile answers (role, sector, experience, exposure, AI use, hours)", default=dict)
+    pet_species: Mapped[str | None] = col(String(20), "Companion species", nullable=True)
+    pet_name: Mapped[str | None] = col(String(20), "Companion name", nullable=True)
+    pet_renamed: Mapped[bool] = col(Boolean, "The one permitted rename has been used", default=False)
+    profile_image: Mapped[str | None] = col(String(120), "Uploaded profile picture path (never exported)", nullable=True)
+    entry_module: Mapped[str | None] = col(String(8), "Starting module from pre-test routing", nullable=True)
+    current_item_id: Mapped[str | None] = col(String(80), "Item on screen, for exact resume", nullable=True)
+    last_active_at: Mapped[datetime | None] = col(DateTime, "Last activity (UTC)", nullable=True)
+    withdrawn_at: Mapped[datetime | None] = col(DateTime, "Withdrawal (UTC): excluded from analysis, audit trail kept", nullable=True)
+    is_admin: Mapped[bool] = col(Boolean, "Research team account", default=False)
+    created_at: Mapped[datetime] = _created()
 
 
-class StudySession(Base):
-    __tablename__ = "sessions"
-    id: Mapped[int] = col(Integer, "Session id", primary_key=True)
-    participant_id: Mapped[int] = col(Integer, "Participant", ForeignKey("participants.id"), index=True)
-    ordinal: Mapped[int] = col(Integer, "1 = first practice session")
-    started_at: Mapped[datetime] = col(DateTime, "Session start (UTC)", default=now)
-    ended_at: Mapped[datetime | None] = col(DateTime, "Last activity in the session (UTC)", nullable=True)
-    active_seconds: Mapped[float] = col(Float, "Sum of inter-event gaps capped at 120 s", default=0.0)
+class PasswordReset(Base):
+    __tablename__ = "password_resets"
+    id: Mapped[int] = _id()
+    learner_id: Mapped[int] = _learner()
+    token_hash: Mapped[str] = col(String(64), "sha256 of the emailed one-time code (salted with learner id)", index=True)
+    attempts: Mapped[int] = col(Integer, "Wrong codes entered", default=0)
+    expires_at: Mapped[datetime] = col(DateTime, "Expiry (UTC)")
+    used_at: Mapped[datetime | None] = col(DateTime, "When used", nullable=True)
+
+
+class Enrolment(Base):
+    __tablename__ = "enrolments"
+    id: Mapped[int] = _id()
+    learner_id: Mapped[int] = col(Integer, "Learner", ForeignKey("learners.id"), unique=True)
+    started_at: Mapped[datetime] = col(DateTime, "Programme start: first question served (UTC)", default=now)
+    programme_ended_at: Mapped[datetime | None] = col(DateTime, "Post-test completed (UTC)", nullable=True)
+    delayed_due_at: Mapped[datetime | None] = col(DateTime, "Delayed transfer test due (UTC)", nullable=True)
+    delayed_invited_at: Mapped[datetime | None] = col(DateTime, "Delayed-test invitation sent", nullable=True)
+    last_reminder_at: Mapped[datetime | None] = col(DateTime, "Last re-engagement email", nullable=True)
+
+
+class LearnSession(Base):
+    __tablename__ = "learn_sessions"
+    id: Mapped[int] = _id()
+    learner_id: Mapped[int] = _learner()
+    started_at: Mapped[datetime] = _created()
+    last_seen_at: Mapped[datetime] = col(DateTime, "Last activity in the session", default=now)
+    warmup_ids: Mapped[list] = col(JSON, "Spaced warm-up items queued for this session", default=list)
+    chat_turns: Mapped[int] = col(Integer, "Conversational turns used this session", default=0)
+
+
+class Draft(Base):
+    __tablename__ = "drafts"
+    learner_id: Mapped[int] = col(Integer, "Learner", ForeignKey("learners.id"), primary_key=True)
+    item_id: Mapped[str] = col(String(80), "Item", primary_key=True)
+    code: Mapped[str] = col(Text, "Autosaved draft", default="")
+    updated_at: Mapped[datetime] = col(DateTime, "UTC", default=now, onupdate=now)
+
+
+class AssessmentSession(Base):
+    __tablename__ = "assessment_sessions"
+    id: Mapped[int] = _id()
+    learner_id: Mapped[int] = _learner()
+    kind: Mapped[str] = col(String(24), "pretest | post_assisted | post_unassisted | delayed")
+    form: Mapped[str] = col(String(8), "Parallel form served")
+    position: Mapped[int] = col(Integer, "Index of the next item", default=0)
+    started_at: Mapped[datetime] = _created()
+    submitted_at: Mapped[datetime | None] = col(DateTime, "Completed (UTC)", nullable=True)
+    score: Mapped[float | None] = col(Float, "Proportion correct", nullable=True)
+
+
+class EmailOutbox(Base):
+    __tablename__ = "email_outbox"
+    id: Mapped[int] = _id()
+    learner_id: Mapped[int | None] = col(Integer, "Learner", nullable=True)
+    kind: Mapped[str] = col(String(30), "password_reset | reengage | delayed_invite | delayed_reminder")
+    to_addr: Mapped[str] = col(String(254), "Recipient (never exported)")
+    subject: Mapped[str] = col(String(200), "Subject")
+    body: Mapped[str] = col(Text, "Body")
+    created_at: Mapped[datetime] = _created()
+    sent_at: Mapped[datetime | None] = col(DateTime, "Delivered (UTC)", nullable=True)
+
+
+class JudgeCache(Base):
+    __tablename__ = "judge_cache"
+    cache_key: Mapped[str] = col(String(64), "sha256(item_id, rubric_version, prompt_version, normalised text)", primary_key=True)
+    response_json: Mapped[dict] = col(JSON, "Judged result {solo_level, justification, confidence}")
+    model: Mapped[str] = col(String(60), "Resolved model string")
+    created_at: Mapped[datetime] = _created()
+
+
+# ----------------------------------------------------------- research (append-only) ---
+
+class ContentVersion(Base):
+    __tablename__ = "content_versions"
+    hash: Mapped[str] = col(String(64), "sha256 of the content tree", primary_key=True)
+    summary_json: Mapped[dict] = col(JSON, "Module/topic/item counts at this version", default=dict)
+    created_at: Mapped[datetime] = _created()
+
+
+class Consent(Base):
+    __tablename__ = "consents"
+    id: Mapped[int] = _id()
+    learner_id: Mapped[int] = _learner()
+    version: Mapped[str] = col(String(10), "Consent version")
+    action: Mapped[str] = col(String(12), "agree | leave (left the study, account kept) | withdraw (account closed)")
+    ip: Mapped[str] = col(String(64), "Client IP at the time (never exported)")
+    created_at: Mapped[datetime] = _created()
 
 
 class Attempt(Base):
-    __tablename__ = "attempts"
-    __table_args__ = (UniqueConstraint("participant_id", "problem_id"),)
-    id: Mapped[int] = col(Integer, "Attempt id (one per participant per problem)", primary_key=True)
-    participant_id: Mapped[int] = col(Integer, "Participant", ForeignKey("participants.id"), index=True)
-    problem_id: Mapped[str] = col(String(60), "Problem", ForeignKey("problems.id"))
-    concept_id: Mapped[str] = col(String(40), "Concept of the problem")
-    session_id: Mapped[int | None] = col(Integer, "Session in which the problem was first opened", ForeignKey("sessions.id"), nullable=True)
-    opened_at: Mapped[datetime] = col(DateTime, "First open (UTC); start of the assistance window", default=now)
-    submitted_at: Mapped[datetime | None] = col(DateTime, "Latest submission (UTC)", nullable=True)
-    passed: Mapped[bool] = col(Boolean, "A submission passed every server-side check", default=False)
-    assisted: Mapped[bool] = col(Boolean, "Help was taken between first open and the passing submission", default=False)
-    mercy_used: Mapped[bool] = col(Boolean, "The mercy rule reopened a level for this problem", default=False)
-    code_text: Mapped[str] = col(Text, "Code at the latest submission", default="")
-    draft_code: Mapped[str] = col(Text, "Latest autosaved code (not a submission)", default="")
-    run_count: Mapped[int] = col(Integer, "Local runs before the attempt closed", default=0)
-    submit_count: Mapped[int] = col(Integer, "Server-graded submissions", default=0)
-    tests_passed: Mapped[int] = col(Integer, "Checks passing at the latest submission", default=0)
-    tests_total: Mapped[int] = col(Integer, "Checks in the suite", default=0)
-    error_class: Mapped[str | None] = col(String(32), "Taxonomy class of the latest failing submission (app/taxonomy.py)", nullable=True)
-    difficulty: Mapped[int] = col(Integer, "Difficulty of the problem within its topic (1 = easiest)", default=1)
-    coins: Mapped[int] = col(Integer, "Tutor mode: super coins earned by the passing submission", default=0)
+    __tablename__ = "item_attempts"
+    id: Mapped[int] = _id()
+    learner_id: Mapped[int] = _learner()
+    session_id: Mapped[int | None] = col(Integer, "Learning session", nullable=True)
+    assessment_id: Mapped[int | None] = col(Integer, "Assessment session, for assessment items", nullable=True)
+    module: Mapped[str] = col(String(8), "Module id, e.g. M1")
+    topic: Mapped[str] = col(String(40), "Topic id")
+    item_id: Mapped[str] = col(String(80), "Item id", index=True)
+    item_type: Mapped[str] = col(String(20), "predict_output | trace_state | explain_plain | find_defect | fix_defect | write_code | choose_shape | write_spec | review_generated")
+    context: Mapped[str] = col(String(24), "practice | warmup | interleave | gate | comprehension | pretest | post_assisted | post_unassisted | delayed")
+    attempt_no: Mapped[int] = col(Integer, "1-based attempt number for this learner and item")
+    tier: Mapped[int | None] = col(Integer, "Assistance tier in force (null where assistance is disabled)", nullable=True)
+    correct: Mapped[bool] = col(Boolean, "Graded correct")
+    score: Mapped[float] = col(Float, "Score 0-1")
+    hint_taken: Mapped[bool] = col(Boolean, "Any assistance was shown on this item before this attempt", default=False)
+    answer_text: Mapped[str] = col(Text, "Submitted source or answer")
+    verdict_json: Mapped[dict] = col(JSON, "Grader output (per-test results, judge result)", default=dict)
+    stdout: Mapped[str] = col(Text, "Captured stdout", default="")
+    stderr: Mapped[str] = col(Text, "Captured error / traceback", default="")
+    runtime_ms: Mapped[int | None] = col(Integer, "Server grading time", nullable=True)
+    content_version: Mapped[str] = col(String(64), "Content version hash at the time of the attempt")
+    first_keystroke_ms: Mapped[int | None] = col(Integer, "Render to first keystroke (client)", nullable=True)
+    edit_count: Mapped[int | None] = col(Integer, "Edit events before submit", nullable=True)
+    runs_before_submit: Mapped[int | None] = col(Integer, "Local runs before submit", nullable=True)
+    active_ms: Mapped[int | None] = col(Integer, "Honest time on task: visible and not idle > 90 s", nullable=True)
+    idle_ms: Mapped[int | None] = col(Integer, "Time excluded as idle or hidden", nullable=True)
+    paste_count: Mapped[int | None] = col(Integer, "Paste events on this item", nullable=True)
+    created_at: Mapped[datetime] = _created()
 
 
-class ConceptStateRow(Base):
-    """Materialised cache of the event log. scripts/replay.py must rebuild it exactly."""
-    __tablename__ = "concept_state"
-    participant_id: Mapped[int] = col(Integer, "Participant", ForeignKey("participants.id"), primary_key=True)
-    concept_id: Mapped[str] = col(String(40), "Concept", ForeignKey("concepts.id"), primary_key=True)
-    u: Mapped[int] = col(Integer, "Cumulative unassisted correct solves", default=0)
-    s: Mapped[int] = col(Integer, "Current consecutive unassisted-solve streak", default=0)
-    solved: Mapped[int] = col(Integer, "All correct solves, assisted or not", default=0)
-    consecutive_fails: Mapped[int] = col(Integer, "Consecutive failing submissions on the current problem", default=0)
-    current_problem_id: Mapped[str | None] = col(String(60), "Problem currently open in this concept", nullable=True)
-    mercy_open_for: Mapped[str | None] = col(String(60), "Problem for which mercy reopened one level", nullable=True)
-    assisted_json: Mapped[list] = col(JSON, "Problems in this concept on which help was taken", default=list)
-    max_level: Mapped[int] = col(Integer, "Deepest hint level that exists (before mercy)", default=4)
-    gate_opened_at: Mapped[datetime | None] = col(DateTime, "When the advancement gate opened (UTC)", nullable=True)
-    gate_forced: Mapped[bool] = col(Boolean, "Pool exhausted without opening the gate; treat as not mastered", default=False)
-    started_at: Mapped[datetime] = col(DateTime, "concept_start time (UTC)", default=now)
-    level: Mapped[int] = col(Integer, "Tutor mode: current target difficulty in this topic (adapts to accuracy)", default=1)
+class Skip(Base):
+    __tablename__ = "skips"
+    id: Mapped[int] = _id()
+    learner_id: Mapped[int] = _learner()
+    module: Mapped[str] = col(String(8), "Module")
+    topic: Mapped[str] = col(String(40), "Topic")
+    item_id: Mapped[str] = col(String(80), "Item skipped")
+    tier: Mapped[int | None] = col(Integer, "Tier in force", nullable=True)
+    coin_balance_before: Mapped[int] = col(Integer, "Coin balance before the skip")
+    seconds_before_skip: Mapped[float] = col(Float, "Seconds on the item before skipping")
+    created_at: Mapped[datetime] = _created()
 
 
-class Hint(Base):
-    __tablename__ = "hints"
-    id: Mapped[int] = col(Integer, "Hint id", primary_key=True)
-    attempt_id: Mapped[int] = col(Integer, "Attempt", ForeignKey("attempts.id"), index=True)
-    level: Mapped[int] = col(Integer, "Level requested (1-4)")
-    source: Mapped[str] = col(String(12), "reviewed | cached | live | fallback")
-    confirm_shown_at: Mapped[datetime | None] = col(DateTime, "When the confirmation line was shown (client clock, informational)", nullable=True)
-    opened_at: Mapped[datetime] = col(DateTime, "When the server served the hint (UTC)", default=now)
-    dwell_ms: Mapped[int | None] = col(Integer, "Milliseconds between confirmation shown and decision", nullable=True)
-    filter_triggered: Mapped[bool] = col(Boolean, "The guardrail rejected at least one generation", default=False)
-    regenerated: Mapped[bool] = col(Boolean, "A second generation was requested after a rejection", default=False)
-    downgraded_to: Mapped[int | None] = col(Integer, "Level actually served after a downgrade (2), else null", nullable=True)
-    provider_failed: Mapped[bool] = col(Boolean, "The LLM provider failed or timed out", default=False)
-    self_explanation_text: Mapped[str | None] = col(Text, "L4 self-explanation typed before the example opened", nullable=True)
-    body_hash: Mapped[str] = col(String(64), "sha256 of the text served")
+class CoinLedger(Base):
+    __tablename__ = "coin_ledger"
+    id: Mapped[int] = _id()
+    learner_id: Mapped[int] = _learner()
+    delta: Mapped[int] = col(Integer, "Coins added (+) or spent (-)")
+    reason: Mapped[str] = col(String(30), "correct_first | correct_after_hint | warmup | module_complete | skip")
+    item_id: Mapped[str | None] = col(String(80), "Item", nullable=True)
+    created_at: Mapped[datetime] = _created()
 
 
-class L3Cache(Base):
-    __tablename__ = "l3_cache"
-    problem_id: Mapped[str] = col(String(60), "Problem", primary_key=True)
-    code_hash: Mapped[str] = col(String(64), "sha256 of normalised learner code", primary_key=True)
-    body: Mapped[str] = col(Text, "Filtered L3 text served for this code")
-    created_at: Mapped[datetime] = col(DateTime, "Cached at (UTC)", default=now)
+class AssistanceEvent(Base):
+    __tablename__ = "assistance_events"
+    id: Mapped[int] = _id()
+    learner_id: Mapped[int] = _learner()
+    arm: Mapped[str] = col(String(1), "Arm")
+    session_id: Mapped[int | None] = col(Integer, "Learning session", nullable=True)
+    module: Mapped[str] = col(String(8), "Module")
+    topic: Mapped[str] = col(String(40), "Topic")
+    item_id: Mapped[str] = col(String(80), "Item")
+    attempt_no: Mapped[int] = col(Integer, "Attempt number the assistance preceded")
+    tier_before: Mapped[int] = col(Integer, "Tier before")
+    tier_after: Mapped[int] = col(Integer, "Tier after")
+    trigger: Mapped[str] = col(String(20), "failure | request | gate_pass | entry_routing | panel_open")
+    assistance_kind: Mapped[str] = col(String(20), "worked_example | faded_steps | hint_conceptual | hint_locational | hint_specific | question | llm_chat | none")
+    source: Mapped[str] = col(String(10), "authored | llm | fallback")
+    payload_hash: Mapped[str] = col(String(64), "sha256 of what was shown")
+    engaged: Mapped[bool | None] = col(Boolean, "Learner engaged (answered, corrected, passed explanation); null until resolved", nullable=True)
+    engagement_evidence: Mapped[str | None] = col(String(80), "What resolved engaged", nullable=True)
+    resolved_at: Mapped[datetime | None] = col(DateTime, "When engaged was resolved", nullable=True)
+    latency_ms: Mapped[int] = col(Integer, "Time to produce the assistance", default=0)
+    created_at: Mapped[datetime] = _created()
 
 
-class ChatTurn(Base):
-    __tablename__ = "chat_turns"
-    id: Mapped[int] = col(Integer, "Turn id", primary_key=True)
-    attempt_id: Mapped[int] = col(Integer, "Attempt", ForeignKey("attempts.id"), index=True)
-    role: Mapped[str] = col(String(12), "user | assistant")
-    content: Mapped[str] = col(Text, "Full text of the turn")
-    token_count: Mapped[int] = col(Integer, "Tokens reported by the provider (0 for stub)", default=0)
-    created_at: Mapped[datetime] = col(DateTime, "Server time (UTC)", default=now)
+class AssistancePayload(Base):
+    __tablename__ = "assistance_payloads"
+    event_id: Mapped[int] = col(Integer, "Assistance event", ForeignKey("assistance_events.id"), primary_key=True)
+    learner_text: Mapped[str | None] = col(Text, "Learner message that prompted it (chat)", nullable=True)
+    text: Mapped[str] = col(Text, "Full text shown")
 
 
-class Event(Base):
-    """APPEND-ONLY. The source of truth. Never updated or deleted (enforced in ORM and DB triggers)."""
-    __tablename__ = "events"
-    id: Mapped[int] = col(Integer, "Monotone event id; the ordering key", primary_key=True)
-    participant_id: Mapped[int] = col(Integer, "Participant", ForeignKey("participants.id"), index=True)
+class TierTransition(Base):
+    __tablename__ = "tier_transitions"
+    id: Mapped[int] = _id()
+    learner_id: Mapped[int] = _learner()
+    topic: Mapped[str] = col(String(40), "Topic", index=True)
+    tier_before: Mapped[int | None] = col(Integer, "Tier before (null at entry)", nullable=True)
+    tier_after: Mapped[int] = col(Integer, "Tier after")
+    trigger: Mapped[str] = col(String(30), "entry_routing | failed_decision | take_up")
+    evidence: Mapped[str] = col(String(120), "What caused it")
+    created_at: Mapped[datetime] = _created()
+
+
+class GateAttempt(Base):
+    __tablename__ = "gate_attempts"
+    id: Mapped[int] = _id()
+    learner_id: Mapped[int] = _learner()
+    module: Mapped[str] = col(String(8), "Module gated")
+    gate_kind: Mapped[str] = col(String(16), "module | comprehension")
+    topic: Mapped[str | None] = col(String(40), "Topic (comprehension gates)", nullable=True)
+    item_id: Mapped[str] = col(String(80), "Gate item")
+    attempt_id: Mapped[int] = col(Integer, "Attempt row")
+    passed: Mapped[bool] = col(Boolean, "Passed")
+    created_at: Mapped[datetime] = _created()
+
+
+class PasteEvent(Base):
+    __tablename__ = "paste_events"
+    id: Mapped[int] = _id()
+    learner_id: Mapped[int] = _learner()
+    item_id: Mapped[str] = col(String(80), "Item")
+    chars: Mapped[int] = col(Integer, "Characters pasted")
+    source: Mapped[str] = col(String(10), "in_app (copied from this page) | external")
+    passes_tests: Mapped[bool | None] = col(Boolean, "Pasted text alone passes the item's tests (code items)", nullable=True)
+    created_at: Mapped[datetime] = _created()
+
+
+class MasteryEstimate(Base):
+    __tablename__ = "mastery_estimates"
+    id: Mapped[int] = _id()
+    learner_id: Mapped[int] = _learner()
+    topic: Mapped[str] = col(String(40), "Topic", index=True)
+    value: Mapped[float] = col(Float, "EMA mastery estimate 0-1 after this update")
+    attempt_id: Mapped[int | None] = col(Integer, "Attempt that caused it", nullable=True)
+    estimator: Mapped[str] = col(String(20), "Estimator id", default="ema_v1")
+    created_at: Mapped[datetime] = _created()
+
+
+class SpacingReview(Base):
+    __tablename__ = "spacing_reviews"
+    id: Mapped[int] = _id()
+    learner_id: Mapped[int] = _learner()
+    topic: Mapped[str] = col(String(40), "Topic", index=True)
+    interval_index: Mapped[int] = col(Integer, "Index into the interval ladder 3/7/16/35 days")
+    due_at: Mapped[datetime] = col(DateTime, "Next review due (UTC)")
+    result: Mapped[str] = col(String(12), "scheduled | passed | failed")
+    item_id: Mapped[str | None] = col(String(80), "Warm-up item reviewed", nullable=True)
+    created_at: Mapped[datetime] = _created()
+
+
+class Decision(Base):
+    __tablename__ = "adaptive_decisions"
+    id: Mapped[int] = _id()
+    learner_id: Mapped[int] = _learner()
+    kind: Mapped[str] = col(String(30), "entry_routing | next_item | advance_topic | gate_ready | gate_fail_remediate | module_unlock")
+    inputs_json: Mapped[dict] = col(JSON, "Inputs to the decision", default=dict)
+    output_json: Mapped[dict] = col(JSON, "Decision", default=dict)
+    created_at: Mapped[datetime] = _created()
+
+
+class PetEvent(Base):
+    __tablename__ = "pet_events"
+    id: Mapped[int] = _id()
+    learner_id: Mapped[int] = _learner()
+    state: Mapped[str] = col(String(12), "idle | thinking | pleased | concerned | proud | resting")
+    trigger: Mapped[str] = col(String(30), "Pedagogical event that caused it")
+    created_at: Mapped[datetime] = _created()
+
+
+class InstrumentResponse(Base):
+    __tablename__ = "instrument_responses"
+    id: Mapped[int] = _id()
+    learner_id: Mapped[int] = _learner()
+    instrument: Mapped[str] = col(String(40), "Instrument id")
+    wave: Mapped[str] = col(String(16), "baseline | end | task")
+    item_key: Mapped[str] = col(String(60), "Item key")
+    value: Mapped[float] = col(Float, "Response value")
+    created_at: Mapped[datetime] = _created()
+
+
+class JudgedResponse(Base):
+    __tablename__ = "judged_responses"
+    id: Mapped[int] = _id()
+    learner_id: Mapped[int] = _learner()
+    item_id: Mapped[str] = col(String(80), "Item")
+    field: Mapped[str] = col(String(20), "explanation | reason | justification")
+    raw_text: Mapped[str] = col(Text, "Learner text judged")
+    model: Mapped[str] = col(String(60), "Resolved model string")
+    prompt_version: Mapped[str] = col(String(20), "Judge prompt version")
+    rubric_version: Mapped[str] = col(String(20), "Rubric version")
+    solo_level: Mapped[str] = col(String(20), "prestructural | unistructural | multistructural | relational")
+    justification: Mapped[str] = col(Text, "Judge justification")
+    confidence: Mapped[float] = col(Float, "Judge confidence 0-1")
+    raw_response: Mapped[str] = col(Text, "Full raw response")
+    latency_ms: Mapped[int] = col(Integer, "Latency")
+    prompt_tokens: Mapped[int] = col(Integer, "Prompt tokens", default=0)
+    completion_tokens: Mapped[int] = col(Integer, "Completion tokens", default=0)
+    cache_key: Mapped[str] = col(String(64), "Judge cache key")
+    cached: Mapped[bool] = col(Boolean, "Served from cache", default=False)
+    created_at: Mapped[datetime] = _created()
+
+
+class LLMCall(Base):
+    __tablename__ = "llm_calls"
+    id: Mapped[int] = _id()
+    learner_id: Mapped[int | None] = col(Integer, "Learner", nullable=True, index=True)
+    purpose: Mapped[str] = col(String(16), "judge | chat | write_spec")
+    model: Mapped[str] = col(String(60), "Resolved model string")
+    ok: Mapped[bool] = col(Boolean, "Call succeeded")
+    degraded: Mapped[str | None] = col(String(40), "Why we fell back: timeout | error | circuit_open | budget | validator", nullable=True)
+    validator_rejections: Mapped[int] = col(Integer, "Responses rejected by the server-side validator", default=0)
+    prompt_tokens: Mapped[int] = col(Integer, "Prompt tokens", default=0)
+    completion_tokens: Mapped[int] = col(Integer, "Completion tokens", default=0)
+    latency_ms: Mapped[int] = col(Integer, "Latency", default=0)
+    created_at: Mapped[datetime] = _created()
+
+
+class TelemetryEvent(Base):
+    __tablename__ = "telemetry_events"
+    id: Mapped[int] = _id()
+    learner_id: Mapped[int] = _learner()
     session_id: Mapped[int | None] = col(Integer, "Session", nullable=True)
-    problem_id: Mapped[str | None] = col(String(60), "Problem, when the event concerns one", nullable=True)
-    server_ts: Mapped[datetime] = col(DateTime, "Server timestamp (UTC); authoritative", default=now)
-    client_ts: Mapped[float | None] = col(Float, "Client epoch ms; stored, never used for ordering", nullable=True)
-    type: Mapped[str] = col(String(40), "Event type (see README telemetry list)", index=True)
-    payload_json: Mapped[dict] = col(JSON, "Event payload", default=dict)
+    item_id: Mapped[str | None] = col(String(80), "Item", nullable=True)
+    type: Mapped[str] = col(String(40), "Event type", index=True)
+    payload_json: Mapped[dict] = col(JSON, "Payload", default=dict)
+    client_ts: Mapped[float | None] = col(Float, "Client epoch ms (informational)", nullable=True)
+    created_at: Mapped[datetime] = _created()
 
 
-@event.listens_for(Event, "before_update")
-def _no_update(*_):
-    raise RuntimeError("events is append-only")
+class RetentionGap(Base):
+    __tablename__ = "retention_gap"
+    id: Mapped[int] = _id()
+    learner_id: Mapped[int] = _learner()
+    p_assisted: Mapped[float] = col(Float, "Proportion correct, assisted post-test")
+    p_unassisted_post: Mapped[float | None] = col(Float, "Proportion correct, unassisted post-test", nullable=True)
+    p_unassisted_delayed: Mapped[float] = col(Float, "Proportion correct, delayed transfer test")
+    rgi: Mapped[float] = col(Float, "RGI = p_assisted - p_unassisted_delayed")
+    created_at: Mapped[datetime] = _created()
 
 
-@event.listens_for(Event, "before_delete")
-def _no_delete(*_):
-    raise RuntimeError("events is append-only")
+APPEND_ONLY = [ContentVersion, Consent, Attempt, Skip, CoinLedger, AssistanceEvent, AssistancePayload,
+               TierTransition, GateAttempt, PasteEvent, MasteryEstimate, SpacingReview, Decision, PetEvent,
+               InstrumentResponse, JudgedResponse, LLMCall, TelemetryEvent, RetentionGap]
+_ENGAGEMENT_COLS = {"engaged", "engagement_evidence", "resolved_at"}
 
 
-class Assessment(Base):
-    __tablename__ = "assessments"
-    id: Mapped[int] = col(Integer, "Assessment id", primary_key=True)
-    participant_id: Mapped[int] = col(Integer, "Participant", ForeignKey("participants.id"), index=True)
-    kind: Mapped[str] = col(String(12), "pre | immediate | delayed")
-    form_id: Mapped[str] = col(String(8), "Parallel form served (counterbalanced)")
-    started_at: Mapped[datetime] = col(DateTime, "Start (UTC)", default=now)
-    deadline_at: Mapped[datetime] = col(DateTime, "Server-side end of the time allowance (UTC)")
-    submitted_at: Mapped[datetime | None] = col(DateTime, "Submission (UTC)", nullable=True)
-    max_score: Mapped[int] = col(Integer, "Maximum points (3 per item)")
-    auto_score: Mapped[float | None] = col(Float, "Automated score: 3 x share of checks passed, summed", nullable=True)
-    rater_score: Mapped[float | None] = col(Float, "Blinded human rubric score (first rating per item)", nullable=True)
-    final_score: Mapped[float | None] = col(Float, "Rater score when every item is rated, else auto score", nullable=True)
-    predicted_score: Mapped[int | None] = col(Integer, "Self-prediction before the test", nullable=True)
-    postdicted_score: Mapped[int | None] = col(Integer, "Self-estimate immediately after the test", nullable=True)
-    blur_seconds: Mapped[float] = col(Float, "Seconds the test window was out of focus", default=0.0)
-    paste_count: Mapped[int] = col(Integer, "Paste events during the test", default=0)
-    flagged: Mapped[bool] = col(Boolean, "Blur over threshold: for analyst attention, never auto-excluded", default=False)
+def _guard(cls):
+    @event.listens_for(cls, "before_update")
+    def _no_update(mapper, conn, target):
+        if cls is AssistanceEvent:
+            state = inspect(target)
+            changed = {a.key for a in state.attrs if a.history.has_changes()}
+            if changed <= _ENGAGEMENT_COLS and state.committed_state.get("engaged", None) is None:
+                return
+        raise RuntimeError(f"{cls.__tablename__} is append-only")
+
+    @event.listens_for(cls, "before_delete")
+    def _no_delete(*_):
+        raise RuntimeError(f"{cls.__tablename__} is append-only")
 
 
-class AssessmentItem(Base):
-    __tablename__ = "assessment_items"
-    id: Mapped[int] = col(Integer, "Row id", primary_key=True)
-    assessment_id: Mapped[int] = col(Integer, "Assessment", ForeignKey("assessments.id"), index=True)
-    item_id: Mapped[str] = col(String(60), "Item id from the form")
-    position: Mapped[int] = col(Integer, "1-based position in the form")
-    code_text: Mapped[str] = col(Text, "Final code", default="")
-    auto_pass: Mapped[bool] = col(Boolean, "All automated checks passed", default=False)
-    tests_passed: Mapped[int] = col(Integer, "Checks passed", default=0)
-    tests_total: Mapped[int] = col(Integer, "Checks in the item", default=0)
-    rubric_points: Mapped[float | None] = col(Float, "Rubric points from the first blinded rating (0-3)", nullable=True)
-    seconds_spent: Mapped[float] = col(Float, "Seconds the item was on screen", default=0.0)
-
-
-class Rating(Base):
-    __tablename__ = "ratings"
-    id: Mapped[int] = col(Integer, "Rating id", primary_key=True)
-    assessment_item_id: Mapped[int] = col(Integer, "Item rated", ForeignKey("assessment_items.id"), index=True)
-    rater: Mapped[str] = col(String(40), "Rater handle")
-    points: Mapped[float] = col(Float, "Rubric points 0-3")
-    rated_at: Mapped[datetime] = col(DateTime, "UTC", default=now)
-
-
-class SelfReport(Base):
-    __tablename__ = "self_report"
-    id: Mapped[int] = col(Integer, "Row id", primary_key=True)
-    participant_id: Mapped[int] = col(Integer, "Participant", ForeignKey("participants.id"), index=True)
-    instrument: Mapped[str] = col(String(40), "Instrument id (content/surveys.yaml)")
-    wave: Mapped[str] = col(String(12), "pre | immediate | delayed")
-    item_key: Mapped[str] = col(String(40), "Item key")
-    value: Mapped[int] = col(Integer, "Response value")
-    created_at: Mapped[datetime] = col(DateTime, "UTC", default=now)
-
-
-class ExternalUse(Base):
-    __tablename__ = "external_use"
-    id: Mapped[int] = col(Integer, "Row id", primary_key=True)
-    participant_id: Mapped[int] = col(Integer, "Participant", ForeignKey("participants.id"), index=True)
-    session_id: Mapped[int] = col(Integer, "Session", ForeignKey("sessions.id"))
-    self_reported_use: Mapped[str] = col(String(12), "Self-reported use of outside tools: none | some | a_lot")
-    large_paste_count: Mapped[int] = col(Integer, "Pastes over 200 characters in the session")
+for _cls in APPEND_ONLY:
+    _guard(_cls)

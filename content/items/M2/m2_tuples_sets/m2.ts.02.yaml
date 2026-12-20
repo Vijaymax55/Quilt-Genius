@@ -1,0 +1,40 @@
+id: m2.ts.02
+type: trace_state
+module: M2
+topic: m2_tuples_sets
+difficulty: 2
+prompt: Fill in each variable's value after line 4.
+code: |
+  point = (51.5, -0.12)
+  lat, lon = point
+  team_a = {'Asha', 'Ben'}
+  shared = len(team_a & {'Ben', 'Chen'})
+trace:
+  after_line: 4
+  vars:
+    lat: '51.5'
+    lon: '-0.12'
+    shared: '1'
+hints:
+  conceptual: A tuple can be unpacked into several names at once. & on two sets keeps what they have in common.
+  locational: Line 2 splits the pair; line 4 compares two teams.
+  specific: lat gets the first value and lon the second. Only Ben is in both teams.
+questions:
+- ask: What does & keep from two sets?
+  accept:
+  - common
+  - both
+  - shared
+  - overlap
+- ask: What is lat?
+  accept:
+  - '51.5'
+worked_example:
+  steps:
+  - code: lat, lon = point
+    explain: lat 51.5, lon -0.12.
+  - code: team_a & {'Ben', 'Chen'}
+    explain: '{''Ben''}'
+  - code: shared = len(...)
+    explain: '1'
+rubric: null

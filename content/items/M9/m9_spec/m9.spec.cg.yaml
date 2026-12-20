@@ -1,0 +1,28 @@
+id: m9.spec.cg
+type: explain_plain
+module: M9
+topic: m9_spec
+difficulty: 2
+comprehension_gate: true
+prompt: Explain what this specification asks for and why the examples are there.
+code: |
+  Function late_fee(days_late).
+  Return 0 if days_late is 0 or less.
+  Otherwise return 5 plus 2 for each day late, capped at 50.
+  Examples: late_fee(0) -> 0, late_fee(3) -> 11, late_fee(40) -> 50.
+rubric: solo_explain
+model_answer: 'It asks for a late-fee calculation: nothing if the payment isn''t late, otherwise a base of 5 plus
+  2 per day, never more than 50, and the examples pin down the edge cases so the generated code can be checked against
+  them.'
+hints:
+  conceptual: Summarise the rule, then what the examples add.
+  locational: Which example tests the cap?
+  specific: Connect the examples to checking the AI's code.
+questions:
+- ask: What is the most the fee can be?
+  accept:
+  - '50'
+worked_example:
+  steps:
+  - code: late_fee(40) -> 50
+    explain: Explain the rule as a whole, then the role of the examples.

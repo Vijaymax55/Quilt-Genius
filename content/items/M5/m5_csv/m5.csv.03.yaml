@@ -1,0 +1,38 @@
+id: m5.csv.03
+type: find_defect
+module: M5
+topic: m5_csv
+difficulty: 3
+prompt: This script stops with an error. Which line fails, and why?
+code: |
+  import csv
+  with open('pay.csv') as f:
+      rows = list(csv.DictReader(f))
+  total = sum(r['salary'] for r in rows)
+  print(total)
+traceback: |-
+  Traceback (most recent call last):
+    File "pay.py", line 4, in <module>
+      total = sum(r['salary'] for r in rows)
+  TypeError: unsupported operand type(s) for +: 'int' and 'str'
+defect_line: 4
+rubric: solo_reason
+model_answer: Line 4 adds up salary values that the CSV reader gives as text, so sum cannot add strings to a number;
+  each salary must be converted with float or int first.
+hints:
+  conceptual: Everything read from a CSV file is text until you convert it.
+  locational: The traceback points to line 4. What type is r['salary']?
+  specific: sum starts at 0 and tries to add a string to it.
+questions:
+- ask: What type does the CSV reader give each value?
+  accept:
+  - str
+  - text
+  - string
+- ask: Which line fails?
+  accept:
+  - '4'
+worked_example:
+  steps:
+  - code: sum(float(r['salary']) for r in rows)
+    explain: Convert each value to a number before adding.

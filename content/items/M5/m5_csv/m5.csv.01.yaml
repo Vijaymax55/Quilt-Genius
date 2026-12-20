@@ -1,0 +1,51 @@
+id: m5.csv.01
+type: write_code
+module: M5
+topic: m5_csv
+difficulty: 2
+prompt: '`sales.csv` has a header row `region,amount`. Store the total of the amount column in `total` (as a number).'
+starter: |
+  import csv
+solution: |
+  import csv
+
+  total = 0
+  with open('sales.csv') as f:
+      for row in csv.DictReader(f):
+          total = total + float(row['amount'])
+tests:
+- name: t1
+  description: three rows
+  setup: |-
+    with open('sales.csv', 'w') as f:
+        f.write('region,amount\nN,10\nS,20.5\nN,4\n')
+  check: total
+  expect: 34.5
+- name: t2
+  description: header only
+  setup: |-
+    with open('sales.csv', 'w') as f:
+        f.write('region,amount\n')
+  check: total
+  expect: 0
+hints:
+  conceptual: csv.DictReader turns each row into a dictionary keyed by the header. Values arrive as text.
+  locational: Read row['amount'] for each row and convert it before adding.
+  specific: Loop over csv.DictReader of the open file, convert each amount with float, and add it to a total that
+    starts at zero.
+questions:
+- ask: What type is row['amount'] when it is read?
+  accept:
+  - str
+  - text
+  - string
+- ask: Which function converts '20.5' to a number?
+  accept:
+  - float
+worked_example:
+  steps:
+  - code: 'for row in csv.DictReader(f):'
+    explain: 'Each row is a dict like {''region'': ''N'', ''amount'': ''10''}.'
+  - code: total = total + float(row['amount'])
+    explain: Convert, then add.
+rubric: null

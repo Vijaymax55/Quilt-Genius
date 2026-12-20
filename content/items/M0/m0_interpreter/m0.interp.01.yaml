@@ -1,0 +1,30 @@
+id: m0.interp.01
+type: predict_output
+module: M0
+topic: m0_interpreter
+difficulty: 1
+prompt: Python runs this file from top to bottom. What does it print?
+code: |
+  print("Report ready")
+  print(3 + 4)
+answer: |-
+  Report ready
+  7
+hints:
+  conceptual: Python works through the lines in order, and print shows the value of what is inside the brackets.
+  locational: 'Look at line 2: what is inside the brackets is a sum, not text in quotes.'
+  specific: Line 1 shows the text exactly. Line 2 shows the result of the sum, on its own line.
+questions:
+- ask: Is `3 + 4` on line 2 inside quotes?
+  accept:
+  - 'no'
+- ask: What is 3 + 4?
+  accept:
+  - '7'
+worked_example:
+  steps:
+  - code: print("Report ready")
+    explain: Text inside quotes is printed exactly as written.
+  - code: print(3 + 4)
+    explain: Without quotes, Python works out the sum first, then prints 7.
+rubric: null

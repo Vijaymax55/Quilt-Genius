@@ -1,0 +1,44 @@
+id: m4.ret.02
+type: fix_defect
+module: M4
+topic: m4_return_print
+difficulty: 2
+prompt: '`net(gross)` should give back gross minus 25% tax so other code can use it. Right now `pay` ends up as
+  None. Fix the function.'
+starter: |
+  def net(gross):
+      print(gross * 0.75)
+
+  pay = net(gross)
+solution: |
+  def net(gross):
+      return gross * 0.75
+
+  pay = net(gross)
+tests:
+- name: t1
+  description: 1000 gives 750
+  setup: gross = 1000
+  check: pay
+  expect: 750
+- name: t2
+  description: 0 gives 0
+  setup: gross = 0
+  check: pay
+  expect: 0
+hints:
+  conceptual: If other code needs the value, the function must return it, not print it.
+  locational: Look at line 2.
+  specific: Swap the print for a statement that sends the value back to the caller.
+questions:
+- ask: What does pay become when the function only prints?
+  accept:
+  - none
+- ask: Which keyword hands a value back?
+  accept:
+  - return
+worked_example:
+  steps:
+  - code: '    return gross * 0.75'
+    explain: Return the value so the caller can store it.
+rubric: null

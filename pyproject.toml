@@ -24,8 +24,8 @@ dependencies = [
 dev = ["pytest>=8", "httpx>=0.27"]
 
 [tool.pytest.ini_options]
-testpaths = ["tests"]
-addopts = "-q"
+testpaths = ["tests/v2"]
+addopts = "-q --confcutdir=tests/v2 -p no:cacheprovider"
 
 [tool.uv]
 package = false

@@ -1,0 +1,47 @@
+id: m4.def.02
+type: write_code
+module: M4
+topic: m4_define_call
+difficulty: 2
+prompt: Write a function `vat(amount)` that returns the amount with 20% VAT added.
+starter: |
+  def vat(amount):
+      # your code here
+      pass
+solution: |
+  def vat(amount):
+      return amount * 1.2
+tests:
+- name: t1
+  description: 100 becomes 120
+  setup: ''
+  check: vat(100)
+  expect: 120
+- name: t2
+  description: 0 stays 0
+  setup: ''
+  check: vat(0)
+  expect: 0
+- name: t3
+  description: 12.5 becomes 15
+  setup: ''
+  check: vat(12.5)
+  expect: 15
+hints:
+  conceptual: A function hands its result back with return.
+  locational: Replace pass with a line that returns a calculation.
+  specific: Adding 20% is the same as multiplying by 1.2; return that.
+questions:
+- ask: Which keyword sends a value back from a function?
+  accept:
+  - return
+- ask: What do you multiply by to add 20%?
+  accept:
+  - '1.2'
+worked_example:
+  steps:
+  - code: 'def vat(amount):'
+    explain: The function receives the amount.
+  - code: '    return amount * 1.2'
+    explain: Hand back the amount plus 20%.
+rubric: null

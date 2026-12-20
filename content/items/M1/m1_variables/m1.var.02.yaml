@@ -1,0 +1,38 @@
+id: m1.var.02
+type: trace_state
+module: M1
+topic: m1_variables
+difficulty: 2
+prompt: Fill in the value of each variable after line 4 has run.
+code: |
+  stock = 10
+  sold = 3
+  stock = stock - sold
+  sold = sold + 1
+trace:
+  after_line: 4
+  vars:
+    stock: '7'
+    sold: '4'
+hints:
+  conceptual: Work line by line; the right-hand side uses the values as they are at that moment.
+  locational: Line 3 uses stock and sold; line 4 changes sold afterwards.
+  specific: Line 3 makes stock 10 - 3 = 7. Line 4 makes sold 3 + 1 = 4.
+questions:
+- ask: What is stock after line 3?
+  accept:
+  - '7'
+- ask: What is sold after line 4?
+  accept:
+  - '4'
+worked_example:
+  steps:
+  - code: stock = 10
+    explain: stock 10.
+  - code: sold = 3
+    explain: sold 3.
+  - code: stock = stock - sold
+    explain: stock becomes 7.
+  - code: sold = sold + 1
+    explain: sold becomes 4.
+rubric: null

@@ -1,0 +1,86 @@
+{% extends "layout.html" %}
+{% from "partials/icons.html" import icon %}
+{% block title %}Learn Python with fun{% endblock %}
+{% block bodyclass %}page-landing{% endblock %}
+{% block head %}<link rel="stylesheet" href="/static/css/hero.css">{% endblock %}
+{% block main %}
+<section class="l-hero">
+  <div>
+    <span class="kicker">{{ icon("spark") }} Learn Python with fun</span>
+    <h1>A <em>modern</em> way to learn Python for all your basic needs</h1>
+    <p class="lede">Bite-sized challenges, a companion who nudges instead of telling, and help that adapts to you.</p>
+    <div class="actions"><a class="btn" href="/signup">Start learning free</a><a class="btn secondary" href="#how">See how it works</a></div>
+  </div>
+  {% include "partials/hero_animation.html" %}
+</section>
+
+<section class="band" id="how">
+  <h2 class="reveal">How it works</h2>
+  <p class="sub reveal">Four steps, on repeat. Every one makes you a little stronger.</p>
+  <ol class="how">
+    <li class="how-step reveal">
+      <div class="how-art"><span class="pet" data-state="pleased">{{ pet_svg("cat") }}</span><span class="how-heart">{{ icon("heart") }}</span></div>
+      <span class="how-n">1</span><h3>Pick a buddy</h3><p>Choose and name your companion.</p>
+    </li>
+    <li class="how-step reveal">
+      <div class="how-art"><svg viewBox="0 0 140 100" aria-hidden="true"><rect x="10" y="10" width="120" height="80" rx="12" class="hw-card"/><circle cx="24" cy="23" r="3" class="hw-dot"/><circle cx="34" cy="23" r="3" class="hw-dot"/><circle cx="44" cy="23" r="3" class="hw-dot"/>
+        <rect x="22" y="38" width="54" height="7" rx="3.5" class="hw-kw"/><rect x="32" y="52" width="70" height="7" rx="3.5" class="hw-fn"/><rect x="32" y="66" width="40" height="7" rx="3.5" class="hw-num"/>
+        <circle cx="110" cy="72" r="13" class="hw-ok"/><path d="m104 72 4 4 8-8" class="hw-tick"/></svg></div>
+      <span class="how-n">2</span><h3>Solve bite-sized challenges</h3><p>One small question at a time.</p>
+    </li>
+    <li class="how-step reveal">
+      <div class="how-art"><svg viewBox="0 0 140 100" aria-hidden="true"><path d="M20 14h100a12 12 0 0 1 12 12v34a12 12 0 0 1-12 12H62l-18 16v-16H20A12 12 0 0 1 8 60V26a12 12 0 0 1 12-12z" class="hw-bubble"/>
+        <path d="M70 26a12 12 0 0 0-7 22v5h14v-5a12 12 0 0 0-7-22z" class="hw-bulb"/><path d="M64 57h12" class="hw-tick"/><path d="M48 30l-6-4M92 30l6-4M46 44h-7M94 44h7" class="hw-rays"/></svg></div>
+      <span class="how-n">3</span><h3>Get nudges, not answers</h3><p>Hints that get you close. The last step is always yours.</p>
+    </li>
+    <li class="how-step reveal">
+      <div class="how-art how-brain">{% include "partials/brain_growth.html" %}</div>
+      <span class="how-n">4</span><h3>Watch your brain grow</h3><p>Help fades as you get stronger. Coins and streaks along the way.</p>
+    </li>
+  </ol>
+</section>
+
+<section class="band">
+  <h2 class="reveal">Help that adapts to you</h2>
+  <p class="sub reveal">Lots of support at first. Less as you show you've got it.</p>
+  <div class="stairs">
+    <div class="stair reveal"><span class="ico">{{ icon("book") }}</span><div class="meter"><i></i></div><strong>Worked example</strong><span>See the steps</span></div>
+    <div class="stair reveal"><span class="ico">{{ icon("steps") }}</span><div class="meter"><i></i></div><strong>Fill the gaps</strong><span>Finish the steps</span></div>
+    <div class="stair reveal"><span class="ico">{{ icon("bulb") }}</span><div class="meter"><i></i></div><strong>Hints</strong><span>Never the answer</span></div>
+    <div class="stair reveal"><span class="ico">{{ icon("question") }}</span><div class="meter"><i></i></div><strong>Questions</strong><span>You work it out</span></div>
+    <div class="stair reveal"><span class="ico">{{ icon("solo") }}</span><div class="meter"><i></i></div><strong>On your own</strong><span>You've got this</span></div>
+  </div>
+</section>
+
+<section class="band">
+  <h2 class="reveal">Meet your companion</h2>
+  <p class="sub reveal">Five friends. Drag them, toss them, tap to say hi.</p>
+  <div class="playground reveal" data-playground aria-label="Companion playground. Drag a companion, or focus one and press Enter to make it react.">
+    <p class="hint">Drag them · toss them · tap to say hi</p>
+    {% for s in species %}
+    <button type="button" class="roamer" aria-label="{{ s.label }}"><span class="flip"><span class="squash"><span class="pet" data-state="idle">{{ pet_svg(s.id) }}</span></span></span></button>
+    {% endfor %}
+  </div>
+</section>
+
+<section class="band">
+  <h2 class="reveal">What you'll learn</h2>
+  <div class="skill-grid">
+    {% for ic, title, sub in [("code", "Python basics", "Values, text, numbers"), ("layers", "Lists & dictionaries", "Organise your data"), ("refresh", "Loops & decisions", "Make code think"), ("spark", "Functions", "Reuse your work"),
+                               ("book", "Files, CSV & JSON", "Data in, data out"), ("bug", "Debugging & tests", "Fix it with confidence"), ("rocket", "Automate tasks", "Save hours every week"), ("eye", "Read AI code", "Check what AI writes")] %}
+    <div class="skill reveal"><span class="ico">{{ icon(ic) }}</span><div><strong>{{ title }}</strong><span>{{ sub }}</span></div></div>
+    {% endfor %}
+  </div>
+</section>
+
+<section class="cta reveal">
+  <div class="pets-row">{% for s in species %}<span class="pet" data-state="pleased">{{ pet_svg(s.id) }}</span>{% endfor %}</div>
+  <h2>Your first challenge takes two minutes</h2>
+  <p class="muted">Free to start. Learn at your own pace.</p>
+  <a class="btn" href="/signup">Start learning free</a>
+</section>
+{% endblock %}
+{% block scripts %}
+<script src="/static/js/petplay.js" defer></script>
+<script src="/static/js/reveal.js" defer></script>
+{% endblock %}

@@ -1,0 +1,42 @@
+id: m6.dbg.02
+type: fix_defect
+module: M6
+topic: m6_debugging
+difficulty: 2
+prompt: '`overdue(invoices, today)` should list the ids of invoices whose due day is **before** today (due today
+  isn''t overdue yet). It returns the wrong ones. Fix it.'
+starter: |
+  def overdue(invoices, today):
+      return [i["id"] for i in invoices if i["due"] > today]
+solution: |
+  def overdue(invoices, today):
+      return [i["id"] for i in invoices if i["due"] < today]
+tests:
+- name: t1
+  description: only invoice A is overdue on day 10
+  setup: 'inv = [{''id'': ''A'', ''due'': 5}, {''id'': ''B'', ''due'': 10}, {''id'': ''C'', ''due'': 15}]'
+  check: overdue(inv, 10)
+  expect:
+  - A
+- name: t2
+  description: nothing is overdue on day 1
+  setup: 'inv = [{''id'': ''A'', ''due'': 5}]'
+  check: overdue(inv, 1)
+  expect: []
+hints:
+  conceptual: 'Comparison operators are easy to flip. Say the rule out loud: due earlier than today.'
+  locational: Look at the comparison at the end of line 2.
+  specific: The code keeps invoices due after today. Overdue means the due day is smaller than today, and equal
+    doesn't count.
+questions:
+- ask: Is an invoice due on day 5 overdue on day 10?
+  accept:
+  - 'yes'
+- ask: Is an invoice due today overdue?
+  accept:
+  - 'no'
+worked_example:
+  steps:
+  - code: i["due"] < today
+    explain: 'Strictly less than: due before today, and due today is excluded.'
+rubric: null

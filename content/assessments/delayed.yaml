@@ -1,0 +1,249 @@
+kind: delayed
+forms:
+  D:
+  - id: del.01
+    type: fix_defect
+    module: M6
+    topic: m6_debugging
+    difficulty: 3
+    prompt: This should count how many orders are over 100 and store it in `big`. It gives the wrong number. Find
+      and fix the defect.
+    starter: |
+      orders = [120, 80, 150, 100, 101]
+      big = 0
+      for o in orders:
+          if o > 100:
+              big = 1
+    solution: |
+      orders = [120, 80, 150, 100, 101]
+      big = 0
+      for o in orders:
+          if o > 100:
+              big = big + 1
+    tests:
+    - name: t1
+      description: three orders over 100
+      setup: ''
+      check: big
+      expect: 3
+  - id: del.02
+    type: find_defect
+    module: M6
+    topic: m6_tracebacks
+    difficulty: 3
+    prompt: This script stops with an error. Which line fails, and why?
+    code: |
+      prices = {"tea": 2.5, "coffee": 3.0}
+      order = ["tea", "cake"]
+      total = 0
+      for item in order:
+          total += prices[item]
+      print(total)
+    traceback: |-
+      Traceback (most recent call last):
+        File "till.py", line 5, in <module>
+          total += prices[item]
+      KeyError: 'cake'
+    defect_line: 5
+    rubric: solo_reason
+    model_answer: Line 5 looks up each ordered item in prices, but cake is not a key in the dictionary, so the lookup
+      fails with KeyError.
+  - id: del.03
+    type: predict_output
+    module: M1
+    topic: m1_variables
+    difficulty: 2
+    prompt: What does this print?
+    code: |
+      a = "1"
+      b = a + "0"
+      c = int(b) + 1
+      print(c)
+    answer: '11'
+  - id: del.04
+    type: explain_plain
+    module: M1
+    topic: m1_strings
+    difficulty: 2
+    prompt: Explain in a sentence or two what this code is for and how it gets there.
+    code: |
+      parts = name.split(" ")
+      initials = parts[0][0] + parts[-1][0]
+    rubric: solo_explain
+    model_answer: It builds a person's initials by splitting the full name into words and joining the first letter
+      of the first and last words.
+  - id: del.05
+    type: trace_state
+    module: M3
+    topic: m3_loops
+    difficulty: 3
+    prompt: Fill in each variable's value after the last line has run. Write text values with quotes, e.g. 'ab'.
+    code: |
+      count = 0
+      last = None
+      for word in ["apple", "kiwi", "banana", "fig"]:
+          if len(word) > 3:
+              count += 1
+              last = word
+    trace:
+      after_line: 6
+      vars:
+        count: '3'
+        last: '''banana'''
+  - id: del.06
+    type: write_code
+    module: M2
+    topic: m2_lists
+    difficulty: 2
+    prompt: '`names` is a list of text. Store a new list `short` containing only the names with 4 letters or fewer,
+      in the same order.'
+    starter: |
+      # names is already defined
+    solution: |
+      short = []
+      for n in names:
+          if len(n) <= 4:
+              short.append(n)
+    tests:
+    - name: t1
+      description: keeps Ana and Bo
+      setup: names = ['Ana', 'Marcus', 'Bo']
+      check: short
+      expect:
+      - Ana
+      - Bo
+    - name: t2
+      description: empty stays empty
+      setup: names = []
+      check: short
+      expect: []
+  - id: del.07
+    type: predict_output
+    module: M4
+    topic: m4_scope
+    difficulty: 3
+    prompt: What does this print?
+    code: |
+      rate = 2
+
+      def apply(x):
+          rate = 3
+          return x * rate
+
+      result = apply(5)
+      print(result, rate)
+    answer: 15 2
+  - id: del.08
+    type: write_code
+    module: M5
+    topic: m5_json
+    difficulty: 3
+    prompt: '`raw` is a JSON string of a list of objects with `team` and `points`. Store a dict `by_team` mapping
+      each team to its total points.'
+    starter: |
+      import json
+      # raw is already defined
+    solution: |
+      import json
+      by_team = {}
+      for rec in json.loads(raw):
+          by_team[rec['team']] = by_team.get(rec['team'], 0) + rec['points']
+    tests:
+    - name: t1
+      description: red 5, blue 4
+      setup: 'raw = ''[{"team": "red", "points": 2}, {"team": "blue", "points": 4}, {"team": "red", "points": 3}]'''
+      check: by_team
+      expect:
+        red: 5
+        blue: 4
+    - name: t2
+      description: empty list gives empty dict
+      setup: raw = '[]'
+      check: by_team
+      expect: {}
+  - id: del.09
+    type: predict_output
+    module: M6
+    topic: m6_try_except
+    difficulty: 3
+    prompt: What does this print?
+    code: |
+      values = ["4", "x", "6"]
+      total = 0
+      bad = 0
+      for v in values:
+          try:
+              total += int(v)
+          except ValueError:
+              bad += 1
+      print(total, bad)
+    answer: 10 1
+  - id: del.10
+    type: predict_output
+    module: M7
+    topic: m7_docs
+    difficulty: 2
+    prompt: Using what you know about sorted() with key= and str.join(), what does this print?
+    code: |
+      words = ["pear", "Apple", "fig"]
+      print(sorted(words, key=len))
+      print("-".join(words))
+    answer: |-
+      ['fig', 'pear', 'Apple']
+      pear-Apple-fig
+  - id: del.11
+    type: review_generated
+    module: M9
+    topic: m9_review
+    difficulty: 3
+    prompt: An AI wrote three versions of `count_words(text)`, which must return how many words are in a sentence
+      (words are separated by one or more spaces). Which one is wrong, and why?
+    variants:
+    - |
+      def count_words(text):
+          return len(text.split())
+    - |
+      def count_words(text):
+          return text.count(" ") + 1
+    - |
+      def count_words(text):
+          n = 0
+          for w in text.split():
+              n += 1
+          return n
+    defective: 1
+    rubric: solo_review
+    model_answer: Version 2 counts spaces plus one, so double spaces, leading or trailing spaces, or an empty string
+      give the wrong count, while split() handles them.
+  - id: del.12
+    type: fix_defect
+    module: M8
+    topic: m8_files_scripts
+    difficulty: 3
+    prompt: 'This should build `report`: one line per file name ending in .csv, like `sales.csv: 3 rows`. It includes
+      the wrong files. Fix it.'
+    starter: |
+      files = {"sales.csv": 3, "csv_notes.txt": 9, "costs.csv": 5}
+      report = []
+      for name, rows in files.items():
+          if "csv" in name:
+              report.append(f"{name}: {rows} rows")
+    solution: |
+      files = {"sales.csv": 3, "csv_notes.txt": 9, "costs.csv": 5}
+      report = []
+      for name, rows in files.items():
+          if name.endswith(".csv"):
+              report.append(f"{name}: {rows} rows")
+    tests:
+    - name: t1
+      description: only the two csv files
+      setup: ''
+      check: report
+      expect:
+      - 'sales.csv: 3 rows'
+      - 'costs.csv: 5 rows'
+    - name: t2
+      description: notes.txt is not included
+      setup: ''
+      check: any('notes' in r for r in report)
+      expect: false

@@ -1,0 +1,26 @@
+id: m9.ref.02
+type: choose_shape
+module: M9
+topic: m9_refuse
+difficulty: 2
+prompt: An AI's answer uses a function `csv.read_spreadsheet()` that you can't find anywhere in the Python documentation.
+  What should you do?
+choices:
+- 'Treat it as possibly made up: check the docs, and refuse it until verified'
+- 'Trust it: the AI knows the library better than the docs'
+answer: 0
+rubric: solo_justification
+model_answer: Treat it as possibly invented and refuse it until I can verify it in the official documentation, because
+  AI tools sometimes produce functions that don't exist, and the documentation is the source of truth.
+hints:
+  conceptual: AI tools can confidently invent functions that sound right.
+  locational: Where do you check whether a function really exists?
+  specific: The official documentation decides; if it isn't there, don't build on it.
+questions:
+- ask: What is the source of truth for whether a function exists?
+  accept:
+  - doc
+worked_example:
+  steps:
+  - code: 'help(csv)  # or the online docs'
+    explain: Verify a function exists before relying on it.

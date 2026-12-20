@@ -1,0 +1,51 @@
+id: m6.dbg.01
+type: fix_defect
+module: M6
+topic: m6_debugging
+difficulty: 2
+prompt: '`first_weeks_total(weekly, n)` should add up the first `n` weeks of sales. For `[10, 20, 30, 40]` and `n
+  = 2` it returns 20 instead of 30. Fix it.'
+starter: |
+  def first_weeks_total(weekly, n):
+      total = 0
+      for i in range(1, n):
+          total += weekly[i]
+      return total
+solution: |
+  def first_weeks_total(weekly, n):
+      total = 0
+      for i in range(n):
+          total += weekly[i]
+      return total
+tests:
+- name: t1
+  description: first 2 weeks of [10, 20, 30, 40] is 30
+  setup: ''
+  check: first_weeks_total([10, 20, 30, 40], 2)
+  expect: 30
+- name: t2
+  description: all 4 weeks is 100
+  setup: ''
+  check: first_weeks_total([10, 20, 30, 40], 4)
+  expect: 100
+- name: t3
+  description: first 1 week is 10
+  setup: ''
+  check: first_weeks_total([10, 20, 30, 40], 1)
+  expect: 10
+hints:
+  conceptual: List positions start at 0. An off-by-one error starts or stops a loop one step too early or late.
+  locational: Which positions does the range on line 3 produce when n is 2?
+  specific: range(1, n) starts at position 1 and skips the first week. The loop should start at 0.
+questions:
+- ask: What position is the first item in a list?
+  accept:
+  - '0'
+- ask: Which positions does range(1, 2) give?
+  accept:
+  - '1'
+worked_example:
+  steps:
+  - code: 'for i in range(n):'
+    explain: 'range(n) gives 0, 1, ..., n-1: exactly the first n positions.'
+rubric: null

@@ -1,0 +1,77 @@
+id: m6.test.01
+type: write_code
+module: M6
+topic: m6_tests
+difficulty: 2
+prompt: Write a function `check_discount(d)` that uses `assert` to stop the program if the discount `d` is not between
+  0 and 1 (0 and 1 are allowed). For valid discounts it does nothing.
+starter: |
+  def check_discount(d):
+      # your assert goes here
+      pass
+solution: |
+  def check_discount(d):
+      assert 0 <= d <= 1, "discount must be between 0 and 1"
+tests:
+- name: t1
+  description: 0.2 is accepted
+  setup: |-
+    def _raises(f, *a):
+        try:
+            f(*a)
+            return False
+        except AssertionError:
+            return True
+  check: _raises(check_discount, 0.2)
+  expect: false
+- name: t2
+  description: 1 is accepted
+  setup: |-
+    def _raises(f, *a):
+        try:
+            f(*a)
+            return False
+        except AssertionError:
+            return True
+  check: _raises(check_discount, 1)
+  expect: false
+- name: t3
+  description: 1.5 is rejected
+  setup: |-
+    def _raises(f, *a):
+        try:
+            f(*a)
+            return False
+        except AssertionError:
+            return True
+  check: _raises(check_discount, 1.5)
+  expect: true
+- name: t4
+  description: -0.1 is rejected
+  setup: |-
+    def _raises(f, *a):
+        try:
+            f(*a)
+            return False
+        except AssertionError:
+            return True
+  check: _raises(check_discount, -0.1)
+  expect: true
+hints:
+  conceptual: assert condition stops the program with AssertionError when the condition is False.
+  locational: The condition must be true for every allowed discount and false for everything else.
+  specific: 'Python lets you chain comparisons: lowest <= value <= highest.'
+questions:
+- ask: What does assert do when its condition is False?
+  accept:
+  - stop
+  - error
+  - assertionerror
+- ask: Is a discount of 1 allowed?
+  accept:
+  - 'yes'
+worked_example:
+  steps:
+  - code: assert 0 <= hours <= 24
+    explain: 'Same idea for hours in a day: the assert passes silently for valid values.'
+rubric: null

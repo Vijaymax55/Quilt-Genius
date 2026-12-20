@@ -1,0 +1,56 @@
+id: m4.scope.03
+type: write_code
+module: M4
+topic: m4_scope
+difficulty: 3
+prompt: Break the job into two functions. Write `clean(name)` that strips spaces and makes the name title case,
+  and `clean_all(names)` that returns a list with `clean` applied to every name.
+starter: |
+  def clean(name):
+      pass
+
+  def clean_all(names):
+      pass
+solution: |
+  def clean(name):
+      return name.strip().title()
+
+  def clean_all(names):
+      return [clean(n) for n in names]
+tests:
+- name: t1
+  description: cleans one name
+  setup: ''
+  check: clean('  asha patel ')
+  expect: Asha Patel
+- name: t2
+  description: cleans a list
+  setup: ''
+  check: clean_all([' ben', 'CHEN '])
+  expect:
+  - Ben
+  - Chen
+- name: t3
+  description: empty list
+  setup: ''
+  check: clean_all([])
+  expect: []
+hints:
+  conceptual: 'Decomposition: one small function does one job; the second reuses it.'
+  locational: clean works on one name; clean_all loops and calls clean.
+  specific: In clean, chain strip and title and return the result. In clean_all, build a new list by calling clean
+    on each name.
+questions:
+- ask: Which function should clean_all call for each name?
+  accept:
+  - clean
+- ask: Which method removes surrounding spaces?
+  accept:
+  - strip
+worked_example:
+  steps:
+  - code: return name.strip().title()
+    explain: 'One name: trim, then title case.'
+  - code: return [clean(n) for n in names]
+    explain: Reuse clean for each name.
+rubric: null

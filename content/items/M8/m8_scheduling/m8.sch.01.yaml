@@ -1,0 +1,35 @@
+id: m8.sch.01
+type: predict_output
+module: M8
+topic: m8_scheduling
+difficulty: 2
+prompt: What does this print?
+code: |
+  from datetime import date, timedelta
+  start = date(2025, 1, 30)
+  print(start + timedelta(days=3))
+  print((start + timedelta(weeks=1)).strftime("%A"))
+hints:
+  conceptual: Adding a timedelta to a date moves it forward, rolling into the next month when needed. %A is the
+    weekday name.
+  locational: 30 January plus 3 days crosses into February.
+  specific: Count on three days from 30 January; a week later is the same weekday as 30 January 2025.
+questions:
+- ask: Does January have 31 days?
+  accept:
+  - 'yes'
+- ask: What does %A print?
+  accept:
+  - weekday
+  - day name
+  - name
+worked_example:
+  steps:
+  - code: date(2025, 1, 30) + timedelta(days=3)
+    explain: Rolls over the month end.
+  - code: strftime("%A")
+    explain: Prints the weekday's name.
+answer: |-
+  2025-02-02
+  Thursday
+rubric: null

@@ -1,0 +1,68 @@
+{% extends "layout.html" %}
+{% block title %}Capstone{% endblock %}
+{% block nav %}{% endblock %}
+{% block footer %}{% endblock %}
+{% block main %}
+<div class="loop-top"><div class="wrap"><a href="/map" class="crumb" style="color:inherit;text-decoration:none">Capstone · Build and defend</a>
+  <span>{% if st.stage in ("build", "rebuild") %}part 1 of 3: build{% elif st.stage == "explain" %}part 2 of 3: explain{% else %}part 3 of 3: repair{% endif %}</span></div></div>
+<div class="loop-main">
+  {% if st.stage in ("build", "rebuild") %}
+    <h1>Build something small from your own work</h1>
+    <p>Write a short program that would actually help you at work: tidy a list, total a column, check some data. You can ask {{ pet.name }} as much as you like. You type the code.</p>
+    <ul><li>At least one function, defined with <code>def</code>.</li><li>At least two <code>assert</code> lines that check your function gives the right answer.</li><li>Every assert must pass.</li></ul>
+    {% if st.reason %}<div class="error">{{ st.reason }}</div>{% endif %}
+    <div class="field"><label for="title">What does it do? (one line)</label><input id="title" type="text" maxlength="120" value="{{ last.verdict_json.title if last else '' }}"></div>
+  {% elif st.stage == "explain" %}
+    <h1>Defend it: explain your function</h1>
+    <p>On your own now: {{ pet.name }} sits this out. Explain <code>{{ st.function }}</code>: what it's for, what it needs and gives back, and how it gets there.</p>
+    <pre>{{ st.function_code }}</pre>
+    <label for="answer">Your explanation</label><textarea id="answer"></textarea>
+  {% else %}
+    <h1>Defend it: repair your code</h1>
+    <p>We've changed one small thing in your code, and now one of your own asserts fails. Find it and fix it. No help on this part.</p>
+  {% endif %}
+  {% if st.stage != "explain" %}<div class="editor" id="editor"></div>{% endif %}
+  <div class="actions">
+    {% if st.stage != "explain" %}<button class="btn secondary" id="run" type="button">Run</button>{% endif %}
+    <button class="btn" id="submit" type="button">{% if st.stage in ("build", "rebuild") %}Submit my project{% elif st.stage == "explain" %}Submit explanation{% else %}Submit repair{% endif %}</button>
+  </div>
+  <div id="result" aria-live="polite"></div>
+  <div class="output" id="output" hidden><pre id="output-pre"></pre></div>
+  {% if page.assist %}
+  <div class="card" style="margin-top:24px"><h3>Ask {{ pet.name }}</h3><p class="small muted">{{ t("panel.typing_note", pet.name) }}</p>
+    <div id="a-stream" class="small" style="user-select:none"></div>
+    <div class="actions"><input id="a-input" type="text" maxlength="500" aria-label="Ask {{ pet.name }}" style="flex:1"><button class="btn secondary" id="a-send" type="button">Ask</button></div></div>
+  {% endif %}
+</div>
+<script id="page-data" type="application/json">{{ page|tojson }}</script>
+{% endblock %}
+{% block scripts %}
+<script type="module">
+import { $, api, editor, page, runLocal, testsList } from "/static/js/item.js";
+const stage = page.stage, result = $("#result");
+function show(ok, text) { result.innerHTML = ""; const d = document.createElement("div"); d.className = "feedback " + (ok ? "ok" : "no"); d.textContent = text; result.appendChild(d); }
+const run = $("#run");
+if (run) run.addEventListener("click", async () => { const res = await runLocal(); const out = res.map(r => r.stdout || "").filter(Boolean).join("\n");
+  $("#output").hidden = !out; $("#output-pre").textContent = out; result.innerHTML = ""; result.appendChild(testsList(res)); });
+$("#submit").addEventListener("click", async () => {
+  $("#submit").disabled = true;
+  try {
+    if (stage === "build" || stage === "rebuild") {
+      const r = await api("/api/capstone/build", { title: $("#title").value, code: editor.getValue() });
+      if (r.ok) location.reload(); else show(false, r.problems.join(" "));
+    } else if (stage === "explain") {
+      const r = await api("/api/capstone/explain", { text: $("#answer").value });
+      if (r.ok) location.reload(); else show(false, "Not yet. Say what the function is for as a whole, what it takes and returns, and how its steps get there.");
+    } else {
+      const r = await api("/api/capstone/repair", { code: editor.getValue() });
+      if (r.ok) location.reload(); else show(false, "Your asserts still don't all pass" + (r.error && r.error.line ? ` (look near line ${r.error.line})` : "") + ".");
+    }
+  } catch (e) { if (e.status === 409) location.reload(); else show(false, "That didn't send. Try again."); }
+  $("#submit").disabled = false;
+});
+const send = $("#a-send");
+if (send) send.addEventListener("click", async () => { const m = $("#a-input").value.trim(); if (!m) return; $("#a-input").value = "";
+  const r = await api("/api/capstone/chat", { item_id: "capstone.build", message: m, code: editor.getValue() });
+  const p = document.createElement("p"); p.textContent = r.text; $("#a-stream").appendChild(p); });
+</script>
+{% endblock %}

@@ -1,0 +1,39 @@
+id: m4.scope.02
+type: find_defect
+module: M4
+topic: m4_scope
+difficulty: 3
+prompt: This script stops with an error. Which line fails, and why?
+code: |
+  def summary(values):
+      count = len(values)
+      return sum(values)
+
+  s = summary([3, 4])
+  print(s / count)
+traceback: |-
+  Traceback (most recent call last):
+    File "avg.py", line 6, in <module>
+      print(s / count)
+  NameError: name 'count' is not defined
+defect_line: 6
+rubric: solo_reason
+model_answer: Line 6 uses count, but count only exists inside the summary function because it is local, so outside
+  it Python raises a NameError.
+hints:
+  conceptual: Names created inside a function disappear when the function finishes.
+  locational: The traceback points to line 6. Where was count created?
+  specific: count was made on line 2, inside summary. Line 6 is outside the function.
+questions:
+- ask: Where is count created?
+  accept:
+  - inside
+  - function
+  - summary
+- ask: Can code outside a function see its local names?
+  accept:
+  - 'no'
+worked_example:
+  steps:
+  - code: count = len(values)
+    explain: Local to summary; to use it outside, return it.

@@ -1,0 +1,20 @@
+{# A brain that grows stronger and brighter: three stages left to right. Theme colours only. #}
+{% macro brain(x, y, s, stage) %}
+<g transform="translate({{ x }} {{ y }}) scale({{ s }})" class="bg-brain bg-s{{ stage }}">
+  {% if stage == 3 %}<circle cx="50" cy="44" r="56" class="bg-halo"/>{% endif %}
+  <path class="bg-lobe" d="M50 8c-6-6-18-6-22 2-10-2-18 6-16 15-9 3-12 15-5 22-4 9 3 19 13 18 3 8 14 11 21 5 3 3 6 4 9 4z"/>
+  <path class="bg-lobe" transform="matrix(-1 0 0 1 100 0)" d="M50 8c-6-6-18-6-22 2-10-2-18 6-16 15-9 3-12 15-5 22-4 9 3 19 13 18 3 8 14 11 21 5 3 3 6 4 9 4z"/>
+  <path class="bg-fold" d="M50 10v68M28 22c6 2 8 8 6 13M17 41c7-1 12 3 13 9M30 60c2-5 8-7 13-5M42 28c-5 3-5 10 0 13M72 22c-6 2-8 8-6 13M83 41c-7-1-12 3-13 9M70 60c-2-5-8-7-13-5M58 28c5 3 5 10 0 13"/>
+  {% if stage >= 2 %}<g class="bg-net"><path d="M24 34 38 46 30 60M62 46 76 34M62 46 72 60M38 46h24"/>
+    {% for cx, cy in [(24,34),(38,46),(30,60),(62,46),(76,34),(72,60)] %}<circle cx="{{ cx }}" cy="{{ cy }}" r="{{ 3.4 if stage == 3 else 2.6 }}"/>{% endfor %}</g>{% endif %}
+</g>
+{% endmacro %}
+<svg class="brain-growth" viewBox="0 0 330 200" role="img" aria-label="A brain growing stronger and brighter as you practise">
+  <path class="bg-ground" d="M14 176H316"/>
+  <path class="bg-arrow" d="M40 160C110 150 170 120 290 46"/><path class="bg-arrow-head" d="M290 46l-14 2 8 10z"/>
+  {{ brain(18, 112, 0.5, 1) }}
+  {{ brain(104, 78, 0.78, 2) }}
+  {{ brain(198, 30, 1.1, 3) }}
+  <g class="bg-spark"><path d="M310 22l3 7 7 3-7 3-3 7-3-7-7-3 7-3z"/><path d="M196 24l2 4 4 2-4 2-2 4-2-4-4-2 4-2z"/><path d="M318 128l2 4 4 2-4 2-2 4-2-4-4-2 4-2z"/></g>
+  <text x="44" y="196" class="bg-lbl">day 1</text><text x="132" y="196" class="bg-lbl">week 3</text><text x="238" y="196" class="bg-lbl bg-lbl-strong">you, later</text>
+</svg>

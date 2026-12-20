@@ -1,0 +1,27 @@
+id: m9.ref.01
+type: choose_shape
+module: M9
+topic: m9_refuse
+difficulty: 2
+prompt: An AI's clean-up script runs `shutil.rmtree(folder)`, where `folder` is built from text the user types.
+  You can't explain how the path is checked. What do you do?
+choices:
+- Refuse it until you can explain and test what it will delete
+- Run it once to see what happens
+- Accept it because it worked on the AI's example
+answer: 0
+rubric: solo_justification
+model_answer: Refuse it until I can explain and test it, because rmtree permanently deletes a whole folder and a
+  bad path from user input could wipe the wrong data; code I can't explain shouldn't do something irreversible.
+hints:
+  conceptual: Some actions can't be undone.
+  locational: What does rmtree do, and can you get the files back?
+  specific: If you can't explain the safety check, you don't own the code, and here a mistake is permanent.
+questions:
+- ask: Can rmtree be undone?
+  accept:
+  - 'no'
+worked_example:
+  steps:
+  - code: shutil.rmtree(path)
+    explain: Deletes a folder and everything in it, permanently.

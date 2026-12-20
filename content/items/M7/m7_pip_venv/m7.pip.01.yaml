@@ -1,0 +1,26 @@
+id: m7.pip.01
+type: choose_shape
+module: M7
+topic: m7_pip_venv
+difficulty: 1
+prompt: Two of your projects need different versions of the same library. What should you use?
+choices:
+- A separate virtual environment for each project
+- Install both versions globally and hope Python picks the right one
+answer: 0
+rubric: solo_justification
+model_answer: A separate virtual environment per project, because each one has its own installed libraries, so each
+  project can keep the version it needs without breaking the other.
+hints:
+  conceptual: A virtual environment is a private set of installed libraries for one project.
+  locational: Can one Python installation hold two versions of one library at the same time?
+  specific: Give each project its own environment so their libraries never clash.
+questions:
+- ask: What does a virtual environment keep separate?
+  accept:
+  - librar
+  - package
+worked_example:
+  steps:
+  - code: python -m venv .venv
+    explain: Each project gets its own .venv folder with its own libraries.

@@ -1,0 +1,33 @@
+id: m4.ret.01
+type: predict_output
+module: M4
+topic: m4_return_print
+difficulty: 2
+prompt: What does this print?
+code: |
+  def total(a, b):
+      print(a + b)
+
+  result = total(2, 3)
+  print(result)
+answer: |-
+  5
+  None
+hints:
+  conceptual: print shows a value; return hands one back. A function with no return gives back None.
+  locational: 'Look inside total: does it return anything?'
+  specific: The call prints 5 itself, then result is None, so None is printed next.
+questions:
+- ask: Does total have a return line?
+  accept:
+  - 'no'
+- ask: What does a function give back without return?
+  accept:
+  - none
+worked_example:
+  steps:
+  - code: total(2, 3)
+    explain: Prints 5 inside the function.
+  - code: print(result)
+    explain: result is None.
+rubric: null

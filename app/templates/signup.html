@@ -1,0 +1,24 @@
+{% extends "layout.html" %}
+{% block title %}Create account{% endblock %}
+{% block bodyclass %}page-auth{% endblock %}
+{% block main %}
+{% set side_kicker = "Free to start" %}{% set side_title = "Learn Python with a friend by your side." %}
+<div class="auth">
+  {% include "partials/auth_side.html" %}
+  <div class="main">
+  <h1>Create your account</h1>
+  {% if error %}<div class="error" role="alert">{{ error }}</div>{% endif %}
+  <form method="post" action="/signup" class="card">
+    <div class="field-row">
+      <div class="field"><label for="first_name">First name</label><input id="first_name" name="first_name" type="text" value="{{ first_name }}" autocomplete="given-name" maxlength="60" required autofocus></div>
+      <div class="field"><label for="last_name">Last name</label><input id="last_name" name="last_name" type="text" value="{{ last_name }}" autocomplete="family-name" maxlength="60" required></div>
+    </div>
+    <div class="field"><label for="email">Email</label><input id="email" name="email" type="email" value="{{ email }}" autocomplete="email" required></div>
+    <div class="field"><label for="password">Password</label><input id="password" name="password" type="password" minlength="10" autocomplete="new-password" required aria-describedby="pw-hint">
+      <div class="hint" id="pw-hint">At least 10 characters. A short phrase works well.</div></div>
+    <button class="btn" type="submit">Create account</button>
+    <p class="small" style="margin-top:14px">Already have one? <a href="/login">Sign in</a></p>
+  </form>
+  </div>
+</div>
+{% endblock %}

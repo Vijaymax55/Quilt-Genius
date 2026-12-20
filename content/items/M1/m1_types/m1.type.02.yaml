@@ -1,0 +1,32 @@
+id: m1.type.02
+type: predict_output
+module: M1
+topic: m1_types
+difficulty: 2
+prompt: What does this print?
+code: |
+  x = "5"
+  y = 3
+  print(int(x) + y)
+  print(x * y)
+answer: |-
+  8
+  555
+hints:
+  conceptual: int() turns text into a whole number. Text times a number repeats the text.
+  locational: Line 3 converts first; line 4 does not.
+  specific: 'Line 3: 5 + 3 = 8. Line 4: "5" repeated 3 times is 555.'
+questions:
+- ask: What is int("5") + 3?
+  accept:
+  - '8'
+- ask: What does text * 3 do?
+  accept:
+  - repeat
+worked_example:
+  steps:
+  - code: print(int(x) + y)
+    explain: int("5") is 5; 5 + 3 = 8.
+  - code: print(x * y)
+    explain: '"5" * 3 repeats the text: 555.'
+rubric: null

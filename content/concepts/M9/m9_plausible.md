@@ -1,0 +1,1 @@
+Generated code often looks right and runs without errors but computes the wrong thing: an off-by-one, the wrong denominator, floor division, or a surprising built-in behaviour. Check it on a case where you know the answer.

@@ -1,0 +1,36 @@
+id: m9.rev.cg
+type: explain_plain
+module: M9
+topic: m9_review
+difficulty: 3
+comprehension_gate: true
+prompt: An AI wrote this. Before you use it, explain what it does in plain words.
+code: |
+  from datetime import timedelta
+
+  def business_days(start, end):
+      days = 0
+      d = start
+      while d < end:
+          if d.weekday() < 5:
+              days += 1
+          d += timedelta(days=1)
+      return days
+rubric: solo_explain
+model_answer: It counts working days between two dates by stepping one day at a time from start up to, but not including,
+  end, and only counting Monday to Friday, so it builds a business-day count that excludes weekends.
+hints:
+  conceptual: What number comes back, and what does it mean?
+  locational: Which days are counted?
+  specific: 'Mention the end date: is it included?'
+questions:
+- ask: Which weekday numbers are counted?
+  accept:
+  - '0'
+  - monday
+  - friday
+  - < 5
+worked_example:
+  steps:
+  - code: 'if d.weekday() < 5:'
+    explain: Explain the overall count, then the rule that excludes weekends.

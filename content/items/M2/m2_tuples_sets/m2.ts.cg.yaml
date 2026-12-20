@@ -1,0 +1,35 @@
+id: m2.ts.cg
+type: explain_plain
+module: M2
+topic: m2_tuples_sets
+difficulty: 2
+comprehension_gate: true
+prompt: Explain what this code is for and how the two sets work together.
+code: |
+  seen = set()
+  repeats = set()
+  for email in signups:
+      if email in seen:
+          repeats.add(email)
+      seen.add(email)
+rubric: solo_explain
+model_answer: It finds the emails that signed up more than once, because seen remembers every email so far and repeats
+  collects any email already in seen.
+hints:
+  conceptual: Say what the code is for, not what each line does word by word.
+  locational: 'Start from the result: what does the last line produce?'
+  specific: 'Connect the lines: how does each one contribute to that result?'
+questions:
+- ask: What is the final thing this code produces?
+  accept:
+  - list
+  - total
+  - dict
+  - count
+  - value
+  - fee
+  - result
+worked_example:
+  steps:
+  - code: seen = set()
+    explain: Begin with the purpose, then say how the lines combine to achieve it.

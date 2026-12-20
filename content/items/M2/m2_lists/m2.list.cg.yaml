@@ -1,0 +1,33 @@
+id: m2.list.cg
+type: explain_plain
+module: M2
+topic: m2_lists
+difficulty: 2
+comprehension_gate: true
+prompt: 'In a sentence or two: what is this code for, and how does it get there?'
+code: |
+  late = []
+  for inv in invoices:
+      if inv['days_overdue'] > 30:
+          late.append(inv['id'])
+rubric: solo_explain
+model_answer: It builds a list of the ids of invoices more than 30 days overdue, because it checks each invoice
+  and appends only the overdue ones to late.
+hints:
+  conceptual: Say what the code is for, not what each line does word by word.
+  locational: 'Start from the result: what does the last line produce?'
+  specific: 'Connect the lines: how does each one contribute to that result?'
+questions:
+- ask: What is the final thing this code produces?
+  accept:
+  - list
+  - total
+  - dict
+  - count
+  - value
+  - fee
+  - result
+worked_example:
+  steps:
+  - code: late = []
+    explain: Begin with the purpose, then say how the lines combine to achieve it.

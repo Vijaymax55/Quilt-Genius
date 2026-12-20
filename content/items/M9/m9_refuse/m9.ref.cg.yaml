@@ -1,0 +1,30 @@
+id: m9.ref.cg
+type: explain_plain
+module: M9
+topic: m9_refuse
+difficulty: 3
+comprehension_gate: true
+prompt: An AI wrote this for converting money in your monthly report. Explain what it does and why you might refuse
+  to use it as it is.
+code: |
+  def get_rate(currency):
+      rates = {"USD": 1.27, "EUR": 1.17}
+      return rates.get(currency, 1.0)
+rubric: solo_explain
+model_answer: It looks up a fixed exchange rate for a currency and silently returns 1.0 for any currency it doesn't
+  know, so an unknown currency would be converted at the wrong rate without any warning; because the rates are hard-coded
+  and the fallback hides errors, I'd refuse it until it raises an error for unknown currencies and uses current
+  rates.
+hints:
+  conceptual: Describe what it returns, including for a currency not in the list.
+  locational: What happens for 'JPY'?
+  specific: Connect the silent fallback and the fixed rates to the risk in a real report.
+questions:
+- ask: What does it return for a currency it doesn't know?
+  accept:
+  - '1.0'
+  - '1'
+worked_example:
+  steps:
+  - code: rates.get(currency, 1.0)
+    explain: Explain the behaviour, then why it is risky.

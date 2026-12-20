@@ -1,0 +1,31 @@
+id: m6.test.cg
+type: explain_plain
+module: M6
+topic: m6_tests
+difficulty: 2
+comprehension_gate: true
+prompt: Explain what this code is for and why there are three asserts rather than one.
+code: |
+  def vat(amount, rate=0.2):
+      return round(amount * rate, 2)
+
+  assert vat(100) == 20.0
+  assert vat(0) == 0
+  assert vat(19.99) == 4.0
+rubric: solo_explain
+model_answer: It defines a VAT calculation and then checks it with three asserts, so if a future change breaks it
+  the script stops immediately; the cases cover a normal amount, zero and a value that needs rounding, because each
+  catches a different kind of mistake.
+hints:
+  conceptual: Say what the function computes, then what the asserts are for.
+  locational: What is different about 100, 0 and 19.99?
+  specific: Connect each assert to the kind of mistake it would catch.
+questions:
+- ask: What happens when an assert fails?
+  accept:
+  - stop
+  - error
+worked_example:
+  steps:
+  - code: assert vat(100) == 20.0
+    explain: Explain the purpose of the tests as a group, not one by one.

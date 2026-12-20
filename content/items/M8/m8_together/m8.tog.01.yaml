@@ -1,0 +1,54 @@
+id: m8.tog.01
+type: write_code
+module: M8
+topic: m8_together
+difficulty: 3
+prompt: '`tickets.csv` has columns `id,status,hours`. Store a summary of open tickets in `summary`, like `2 open
+  tickets, 3.5 hours`.'
+starter: |
+  import csv
+  # tickets.csv is in the current folder
+solution: |
+  import csv
+  count = 0
+  hours = 0
+  with open("tickets.csv") as f:
+      for row in csv.DictReader(f):
+          if row["status"] == "open":
+              count += 1
+              hours += float(row["hours"])
+  summary = f"{count} open tickets, {hours} hours"
+tests:
+- name: t1
+  description: 2 open, 3.5 hours
+  setup: open("tickets.csv", "w").write("id,status,hours\n1,open,2\n2,closed,5\n3,open,1.5\n")
+  check: summary
+  expect: 2 open tickets, 3.5 hours
+- name: t2
+  description: none open
+  setup: open("tickets.csv", "w").write("id,status,hours\n1,closed,2\n")
+  check: summary
+  expect: 0 open tickets, 0 hours
+hints:
+  conceptual: Read the rows, keep two running values, then build the text at the end.
+  locational: Which rows count, and which column do you add up?
+  specific: Count open rows and add their hours as numbers; then use an f-string with both values.
+questions:
+- ask: Which status counts?
+  accept:
+  - open
+- ask: What type must hours be before adding?
+  accept:
+  - float
+  - number
+worked_example:
+  steps:
+  - code: 'if row["status"] == "open":'
+    explain: Filter.
+  - code: |-
+      count += 1
+      hours += float(row["hours"])
+    explain: Accumulate two values.
+  - code: summary = f"{count} ..."
+    explain: Report.
+rubric: null

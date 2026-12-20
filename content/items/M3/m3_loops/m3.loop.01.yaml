@@ -1,0 +1,36 @@
+id: m3.loop.01
+type: predict_output
+module: M3
+topic: m3_loops
+difficulty: 1
+prompt: What does this print?
+code: |
+  for month in ['Jan', 'Feb', 'Mar']:
+      print(month[0])
+  print('done')
+answer: |-
+  J
+  F
+  M
+  done
+hints:
+  conceptual: The indented line runs once for each item; the unindented line runs once afterwards.
+  locational: month[0] is the first letter of each month.
+  specific: J, F and M on separate lines, then done.
+questions:
+- ask: How many times does line 2 run?
+  accept:
+  - '3'
+  - three
+- ask: Does line 3 run inside the loop?
+  accept:
+  - 'no'
+worked_example:
+  steps:
+  - code: for month in [...]
+    explain: Runs the body three times.
+  - code: print(month[0])
+    explain: Prints J, F, M.
+  - code: print('done')
+    explain: After the loop.
+rubric: null

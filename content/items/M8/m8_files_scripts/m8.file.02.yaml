@@ -1,0 +1,55 @@
+id: m8.file.02
+type: fix_defect
+module: M8
+topic: m8_files_scripts
+difficulty: 2
+prompt: This should write every message to `log.txt`, one per line. Only the last message ends up in the file. Fix
+  it.
+starter: |
+  for msg in messages:
+      with open("log.txt", "w") as f:
+          f.write(msg + "\n")
+solution: |
+  with open("log.txt", "w") as f:
+      for msg in messages:
+          f.write(msg + "\n")
+tests:
+- name: t1
+  description: both messages are kept
+  setup: messages = ["started", "finished"]
+  check: open("log.txt").read()
+  expect: |
+    started
+    finished
+- name: t2
+  description: three messages, in order
+  setup: messages = ["a", "b", "c"]
+  check: open("log.txt").read()
+  expect: |
+    a
+    b
+    c
+hints:
+  conceptual: Opening a file with "w" empties it first.
+  locational: How many times is the file opened?
+  specific: The file is reopened, and so emptied, for every message. Open it once, outside the loop, then write
+    each message.
+questions:
+- ask: What does mode "w" do to an existing file?
+  accept:
+  - empt
+  - clear
+  - overwrite
+  - wipe
+- ask: How many times should the file be opened?
+  accept:
+  - once
+  - '1'
+worked_example:
+  steps:
+  - code: |-
+      with open("out.txt", "w") as f:
+          for row in rows:
+              f.write(row)
+    explain: Open once, then write many times.
+rubric: null

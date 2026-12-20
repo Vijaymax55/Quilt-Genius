@@ -1,0 +1,23 @@
+{# Optional research invitation: a small card in the corner after sign-in. Never blocks anything. #}
+<aside class="study-invite" id="study-invite" aria-label="Optional research study" hidden>
+  <button class="si-x" type="button" aria-label="Remind me later" data-si-later>×</button>
+  <div class="si-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M9 3h6M10 3v6L4.5 18.5A2 2 0 0 0 6.2 21.5h11.6a2 2 0 0 0 1.7-3L14 9V3"/><path d="M7.5 15h9"/></svg></div>
+  <div>
+    <strong>Help us make Quilt better?</strong>
+    <p>Would you like to take part in a short research study on how much Quilt helps people learn? It's optional and changes nothing about your learning.</p>
+    <div class="si-actions">
+      <a class="btn" href="/study">Tell me more</a>
+      <button class="btn quiet" type="button" data-si-no>No thanks</button>
+    </div>
+  </div>
+</aside>
+<script>
+(function(){
+  var el=document.getElementById("study-invite"); if(!el) return;
+  if(sessionStorage.getItem("quilt-si-later")) return;
+  setTimeout(function(){ el.hidden=false; requestAnimationFrame(function(){ el.classList.add("in"); }); }, 1500);
+  el.querySelector("[data-si-later]").addEventListener("click",function(){ sessionStorage.setItem("quilt-si-later","1"); el.remove(); });
+  el.querySelector("[data-si-no]").addEventListener("click",function(){
+    fetch("/study/decline",{method:"POST",headers:{"x-quilt":"1"},credentials:"same-origin"}).catch(function(){}); el.remove(); });
+})();
+</script>

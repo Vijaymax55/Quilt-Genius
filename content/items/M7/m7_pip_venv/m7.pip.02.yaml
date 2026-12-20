@@ -1,0 +1,27 @@
+id: m7.pip.02
+type: choose_shape
+module: M7
+topic: m7_pip_venv
+difficulty: 2
+prompt: 'You run your script and get `ModuleNotFoundError: No module named ''openpyxl''`. What''s the most likely
+  fix?'
+choices:
+- Install it into the active environment with pip install openpyxl
+- Rename your script to openpyxl.py
+- Wrap the import in try/except and carry on
+answer: 0
+rubric: solo_justification
+model_answer: Install it with pip into the environment the script runs in, because the error means Python searched
+  that environment and the library isn't installed there.
+hints:
+  conceptual: ModuleNotFoundError means Python looked for the library and didn't find it.
+  locational: Where does Python look for installed libraries?
+  specific: Install the library into the environment you are running from (activate it first).
+questions:
+- ask: Which tool installs libraries?
+  accept:
+  - pip
+worked_example:
+  steps:
+  - code: pip install openpyxl
+    explain: Installs into whichever environment is active.

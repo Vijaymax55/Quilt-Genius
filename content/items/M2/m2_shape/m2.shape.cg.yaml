@@ -1,0 +1,32 @@
+id: m2.shape.cg
+type: explain_plain
+module: M2
+topic: m2_shape
+difficulty: 2
+comprehension_gate: true
+prompt: Explain what this code computes and why each piece of data has the shape it has.
+code: |
+  prices = {'A4 paper': 4.5, 'Toner': 62.0}
+  order = [('A4 paper', 10), ('Toner', 1)]
+  cost = sum(prices[item] * qty for item, qty in order)
+rubric: solo_explain
+model_answer: It computes the cost of an order, so the prices are a dictionary for looking up each item's price
+  by name, and the order is a list of item and quantity pairs that are multiplied and summed.
+hints:
+  conceptual: Say what the code is for, not what each line does word by word.
+  locational: 'Start from the result: what does the last line produce?'
+  specific: 'Connect the lines: how does each one contribute to that result?'
+questions:
+- ask: What is the final thing this code produces?
+  accept:
+  - list
+  - total
+  - dict
+  - count
+  - value
+  - fee
+  - result
+worked_example:
+  steps:
+  - code: 'prices = {''A4 paper'': 4.5, ''Toner'': 62.0}'
+    explain: Begin with the purpose, then say how the lines combine to achieve it.

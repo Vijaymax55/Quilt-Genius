@@ -1,0 +1,30 @@
+id: m6.tb.cg
+type: explain_plain
+module: M6
+topic: m6_tracebacks
+difficulty: 2
+comprehension_gate: true
+prompt: 'Explain what this traceback tells you: what went wrong, where, and what you would check first.'
+code: |-
+  Traceback (most recent call last):
+    File "invoices.py", line 14, in <module>
+      total = add_vat(row["net"])
+    File "invoices.py", line 3, in add_vat
+      return net * 1.2
+  TypeError: can't multiply sequence by non-int of type 'float'
+rubric: solo_explain
+model_answer: The script failed inside add_vat on line 3 because net was text, not a number, so it can't be multiplied
+  by 1.2; the value came from row["net"] on line 14, so I would check that the value is converted with float before
+  it is passed in.
+hints:
+  conceptual: Read the last line first, then the frames above it.
+  locational: Which function was running when it failed, and who called it?
+  specific: Connect where it failed (line 3) with where the bad value came from (line 14).
+questions:
+- ask: Which function was running when it failed?
+  accept:
+  - add_vat
+worked_example:
+  steps:
+  - code: line 14 -> line 3
+    explain: 'Explain the chain: the call on line 14 passed a value that broke line 3.'

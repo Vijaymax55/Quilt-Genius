@@ -1,0 +1,46 @@
+id: m6.tb.03
+type: fix_defect
+module: M6
+topic: m6_tracebacks
+difficulty: 2
+prompt: 'This crashes with `TypeError: can only concatenate str (not "int") to str` on line 2. Fix it so `summary`
+  is `Payroll: 4 open tickets`.'
+starter: |
+  def label(name, count):
+      return name + ": " + count + " open tickets"
+
+  summary = label("Payroll", 4)
+solution: |
+  def label(name, count):
+      return name + ": " + str(count) + " open tickets"
+
+  summary = label("Payroll", 4)
+tests:
+- name: t1
+  description: 'summary reads Payroll: 4 open tickets'
+  setup: ''
+  check: summary
+  expect: 'Payroll: 4 open tickets'
+- name: t2
+  description: label works for other numbers
+  setup: ''
+  check: label("IT", 12)
+  expect: 'IT: 12 open tickets'
+hints:
+  conceptual: The error says + was asked to join text and a whole number, which it can't do.
+  locational: On line 2, which of the values joined by + is not text?
+  specific: count arrives as a number; convert it to text before joining it.
+questions:
+- ask: What type is count?
+  accept:
+  - int
+  - number
+  - integer
+- ask: Which function turns a number into text?
+  accept:
+  - str
+worked_example:
+  steps:
+  - code: str(count)
+    explain: Convert the number to text first, then + can join all the pieces.
+rubric: null

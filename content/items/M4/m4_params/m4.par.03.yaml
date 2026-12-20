@@ -1,0 +1,30 @@
+id: m4.par.03
+type: choose_shape
+module: M4
+topic: m4_params
+difficulty: 2
+prompt: A report function is usually run for the current year but occasionally for another year. How should `year`
+  be offered?
+choices:
+- As a parameter with a default of the current year
+- As a variable inside the function that never changes
+- As a required parameter every caller must fill in
+answer: 0
+rubric: solo_justification
+model_answer: A parameter with a default, because most callers can leave it out while the occasional caller can
+  still pass a different year.
+hints:
+  conceptual: Think about the common case and the rare case.
+  locational: Most calls want the same year; a few want a different one.
+  specific: A default covers the common case without blocking the rare one.
+questions:
+- ask: Do most callers want the same year?
+  accept:
+  - 'yes'
+- ask: What lets a caller leave an argument out?
+  accept:
+  - default
+worked_example:
+  steps:
+  - code: 'def report(year=2026):'
+    explain: Common case needs no argument; report(2024) still works.

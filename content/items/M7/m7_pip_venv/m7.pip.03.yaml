@@ -1,0 +1,31 @@
+id: m7.pip.03
+type: find_defect
+module: M7
+topic: m7_pip_venv
+difficulty: 2
+prompt: A colleague's script works on their laptop but fails on yours. Which line fails, and why?
+code: |
+  import csv
+  import quilt_reporting_toolkit
+  rows = []
+defect_line: 2
+rubric: solo_reason
+model_answer: Line 2 imports a library that isn't installed in your environment, so Python raises ModuleNotFoundError;
+  install it with pip into the project's virtual environment, ideally from the project's requirements file.
+hints:
+  conceptual: Works on one machine but not another usually means different installed libraries.
+  locational: Which import names something that isn't part of standard Python?
+  specific: 'The error is ModuleNotFoundError on the import line: that library isn''t installed where you''re running.'
+questions:
+- ask: Which error is raised?
+  accept:
+  - modulenotfounderror
+- ask: Which tool would install it?
+  accept:
+  - pip
+worked_example:
+  steps:
+  - code: 'ModuleNotFoundError: No module named ...'
+    explain: Install the library into the active environment, then rerun.
+traceback: "Traceback (most recent call last):\n  File \"report.py\", line 2, in <module>\n    \nModuleNotFoundError:\
+  \ No module named 'quilt_reporting_toolkit'"

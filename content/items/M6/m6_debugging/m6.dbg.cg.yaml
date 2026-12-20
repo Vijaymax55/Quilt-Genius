@@ -1,0 +1,28 @@
+id: m6.dbg.cg
+type: explain_plain
+module: M6
+topic: m6_debugging
+difficulty: 2
+comprehension_gate: true
+prompt: Explain what this loop is for and what the DEBUG lines help you find out.
+code: |
+  for row in rows:
+      print("DEBUG row =", row)
+      amount = float(row["amount"])
+      print("DEBUG amount =", amount)
+      total += amount
+rubric: solo_explain
+model_answer: It adds up the amount of each row into total, and the DEBUG prints show each row and its converted
+  amount before it is added, so you can see which row causes a wrong total or an error.
+hints:
+  conceptual: First say what the loop computes, then what the extra prints are for.
+  locational: What would you see just before a crash?
+  specific: Link the prints to finding the exact row that goes wrong.
+questions:
+- ask: What does the loop add up?
+  accept:
+  - amount
+worked_example:
+  steps:
+  - code: total += amount
+    explain: Purpose first, then how the prints expose each step.

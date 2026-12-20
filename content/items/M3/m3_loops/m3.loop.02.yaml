@@ -1,0 +1,38 @@
+id: m3.loop.02
+type: trace_state
+module: M3
+topic: m3_loops
+difficulty: 2
+prompt: Fill in each variable's value after the loop finishes (line 5).
+code: |
+  total = 0
+  count = 0
+  for x in [5, 10, 15]:
+      total = total + x
+      count = count + 1
+trace:
+  after_line: 5
+  vars:
+    total: '30'
+    count: '3'
+    x: '15'
+hints:
+  conceptual: After a for loop ends, the loop variable keeps the last value it had.
+  locational: Track total and count row by row for each of the three items.
+  specific: total adds 5, 10 and 15. count goes up three times. x ends on 15.
+questions:
+- ask: What is total after the loop?
+  accept:
+  - '30'
+- ask: What value does x keep after the loop?
+  accept:
+  - '15'
+worked_example:
+  steps:
+  - code: x = 5
+    explain: total 5, count 1
+  - code: x = 10
+    explain: total 15, count 2
+  - code: x = 15
+    explain: total 30, count 3
+rubric: null

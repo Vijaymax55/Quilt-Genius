@@ -1,0 +1,29 @@
+id: m7.imp.cg
+type: explain_plain
+module: M7
+topic: m7_imports
+difficulty: 2
+comprehension_gate: true
+prompt: Explain what this script does and what each import is for.
+code: |
+  import csv
+  import json
+  with open("staff.csv") as f:
+      rows = list(csv.DictReader(f))
+  print(json.dumps(rows, indent=2))
+rubric: solo_explain
+model_answer: It reads the staff spreadsheet into a list of dictionaries using the csv module, then prints the same
+  data as neatly formatted JSON using the json module, so the two imports supply the tools for converting between
+  the two file formats.
+hints:
+  conceptual: Describe the whole job, then how each module helps.
+  locational: What goes in, and what comes out?
+  specific: Link csv to reading and json to writing.
+questions:
+- ask: Which module reads the spreadsheet?
+  accept:
+  - csv
+worked_example:
+  steps:
+  - code: csv.DictReader(f)
+    explain: Start with the overall conversion, then each module's role.

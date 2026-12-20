@@ -1,0 +1,53 @@
+id: m6.try.03
+type: write_code
+module: M6
+topic: m6_try_except
+difficulty: 2
+prompt: '`raw_rate` is text from a form, e.g. "0.15". Store it as a number in `rate`. If it isn''t a number (e.g.
+  "n/a"), store `0.0` instead of crashing.'
+starter: |
+  # raw_rate is already defined
+solution: |
+  try:
+      rate = float(raw_rate)
+  except ValueError:
+      rate = 0.0
+tests:
+- name: t1
+  description: '"0.15" becomes 0.15'
+  setup: raw_rate = "0.15"
+  check: rate
+  expect: 0.15
+- name: t2
+  description: '"n/a" becomes 0.0'
+  setup: raw_rate = "n/a"
+  check: rate
+  expect: 0.0
+- name: t3
+  description: '"2" becomes 2.0'
+  setup: raw_rate = "2"
+  check: rate
+  expect: 2.0
+hints:
+  conceptual: Put the risky conversion inside try, and the fallback inside except.
+  locational: Which error does float() raise for text that isn't a number?
+  specific: Use try with the float conversion, and an except for ValueError that sets the fallback value.
+questions:
+- ask: Which error does float('n/a') raise?
+  accept:
+  - valueerror
+- ask: What should rate be when conversion fails?
+  accept:
+  - '0.0'
+  - '0'
+worked_example:
+  steps:
+  - code: |-
+      try:
+          amount = float(raw_amount)
+    explain: Attempt the conversion.
+  - code: |-
+      except ValueError:
+          amount = 0.0
+    explain: If it fails, fall back to a safe value.
+rubric: null

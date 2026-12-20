@@ -1,0 +1,36 @@
+id: m5.pd.03
+type: trace_state
+module: M5
+topic: m5_pandas
+difficulty: 3
+prompt: A table `df` has 4 rows. Its amount column is 10, None, 30, 40 (one value is missing). Fill in the values
+  after line 3.
+code: |
+  clean = df.dropna(subset=['amount'])
+  n = len(clean)
+  total = clean['amount'].sum()
+trace:
+  after_line: 3
+  vars:
+    n: '3'
+    total: '80.0'
+hints:
+  conceptual: dropna removes rows that have a missing value in the columns you name.
+  locational: Count the rows left once the empty amount is removed.
+  specific: Three rows remain, and 10 + 30 + 40 is 80. A column with a missing value is stored as decimals, so the
+    total is 80.0.
+questions:
+- ask: How many rows does dropna remove?
+  accept:
+  - '1'
+  - one
+- ask: What is 10 + 30 + 40?
+  accept:
+  - '80'
+worked_example:
+  steps:
+  - code: df.dropna(subset=['amount'])
+    explain: 'Removes the row with the missing amount: 3 rows left.'
+  - code: clean['amount'].sum()
+    explain: '80.0'
+rubric: null

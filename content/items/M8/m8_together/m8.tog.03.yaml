@@ -1,0 +1,35 @@
+id: m8.tog.03
+type: trace_state
+module: M8
+topic: m8_together
+difficulty: 2
+prompt: Fill in the values after the last line has run.
+code: |
+  rows = [("Asha", 3), ("Ben", 5), ("Asha", 2)]
+  totals = {}
+  for name, n in rows:
+      totals[name] = totals.get(name, 0) + n
+  asha = totals["Asha"]
+  people = len(totals)
+hints:
+  conceptual: get(name, 0) returns the current total, or 0 if the name isn't there yet.
+  locational: Work through the three rows one at a time.
+  specific: Asha appears twice and Ben once, so there are two keys.
+questions:
+- ask: How many different names are there?
+  accept:
+  - '2'
+  - two
+- ask: What is Asha's total?
+  accept:
+  - '5'
+worked_example:
+  steps:
+  - code: totals.get(name, 0) + n
+    explain: Add to the existing total, starting from 0.
+trace:
+  after_line: 6
+  vars:
+    asha: '5'
+    people: '2'
+rubric: null

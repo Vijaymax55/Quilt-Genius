@@ -1,0 +1,33 @@
+id: m5.json.01
+type: predict_output
+module: M5
+topic: m5_json
+difficulty: 1
+prompt: What does this print?
+code: |
+  import json
+  text = '{"client": "Acme", "invoices": [120, 80]}'
+  data = json.loads(text)
+  print(data['client'])
+  print(sum(data['invoices']))
+answer: |-
+  Acme
+  200
+hints:
+  conceptual: json.loads turns JSON text into Python dictionaries and lists.
+  locational: data is a dictionary; invoices is a list inside it.
+  specific: The client is Acme; the invoices add up to 200.
+questions:
+- ask: What type is data after json.loads?
+  accept:
+  - dict
+- ask: What is 120 + 80?
+  accept:
+  - '200'
+worked_example:
+  steps:
+  - code: json.loads(text)
+    explain: '{''client'': ''Acme'', ''invoices'': [120, 80]}'
+  - code: sum(data['invoices'])
+    explain: '200'
+rubric: null

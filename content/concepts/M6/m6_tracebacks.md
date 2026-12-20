@@ -1,0 +1,1 @@
+A traceback lists the chain of calls that led to an error, oldest first. Read the last line for what went wrong, then the `File ..., line N` just above it for where. The cause is often a value that came from an earlier line.

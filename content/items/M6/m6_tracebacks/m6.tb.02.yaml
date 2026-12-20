@@ -1,0 +1,27 @@
+id: m6.tb.02
+type: choose_shape
+module: M6
+topic: m6_tracebacks
+difficulty: 1
+prompt: You're handed a long traceback you've never seen before. Where should you start reading?
+choices:
+- 'The last line: the error type and message'
+- 'The first line: Traceback (most recent call last)'
+- Whichever line has the most code on it
+answer: 0
+rubric: solo_justification
+model_answer: Start at the last line because it names the kind of error and the message, then read the File line
+  just above it to see where it happened.
+hints:
+  conceptual: A traceback is printed so that the most useful information is at the end.
+  locational: Which line says what went wrong?
+  specific: The final line gives the error type and message; the line above it says where.
+questions:
+- ask: Which line names the type of error?
+  accept:
+  - last
+  - bottom
+worked_example:
+  steps:
+  - code: 'ValueError: could not convert string to float: ''n/a'''
+    explain: The last line tells you what happened; the frames above tell you where.

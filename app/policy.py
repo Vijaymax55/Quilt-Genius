@@ -1,62 +1,75 @@
-"""THE MANIPULATION. The four assistance policies, as one declarative config.
+"""Assistance policy: tiers, arms, fading rules. The ONLY between-arm difference in the platform.
 
-Every arm runs the same code path; this table is the only place arms differ.
-Arm letters (A-D) never reach the database, the UI or the export: participants
-carry a neutral code (P1-P4), mapped to a letter by a sealed file outside the app.
+Arm A: tier pinned at 3, always.
+Arm B: per topic, tier falls one step on a failed decision point and rises one step only on evidenced take-up;
+       never above 3 in a topic until that topic's comprehension gate is passed at SOLO relational.
+Arm C: no learning account (assessment only).
+Every transition is written to tier_transitions with its trigger.
 """
-import json
-import os
-from dataclasses import dataclass
+from __future__ import annotations
 
-POLICIES = {
-    "A": {"channel": "chat",   "levels": None,         "fading": False, "gate": "any_correct", "n": 3},
-    "B": {"channel": "ladder", "levels": [1, 2, 3, 4], "fading": False, "gate": "GATE_RULE",   "n": 3},
-    "C": {"channel": "ladder", "levels": [1, 2, 3, 4], "fading": True,  "gate": "GATE_RULE",   "n": 3},
-    "D": {"channel": "docs",   "levels": None,         "fading": False, "gate": "any_correct", "n": 3},
-}
+from sqlalchemy import select
+from sqlalchemy.orm import Session
 
-# Open decisions (spec §14), built as switches. Defaults are the specified ones.
-SWITCHES = {
-    "gate_rule":             os.getenv("QUILT_GATE_RULE", "yoked"),  # "yoked" | "as_protocol"
-    "problems_per_concept":  int(os.getenv("QUILT_PROBLEMS_PER_CONCEPT", "8")),
-    "l1_floor":              os.getenv("QUILT_L1_FLOOR", "true").lower() == "true",
-    "idle_salience_seconds": int(os.getenv("QUILT_IDLE_SALIENCE_SECONDS", "20")),
-}
+from .models import GateAttempt, Learner, TierTransition
 
-# GATE_RULE resolution: "yoked" -> B and C both need s >= n; "as_protocol" -> B needs n correct.
-_GATE_RULE = {"yoked": {"B": "unassisted_streak", "C": "unassisted_streak"},
-              "as_protocol": {"B": "any_correct", "C": "unassisted_streak"}}
+CONSTANT_TIER = 3
+MIN_TIER, MAX_TIER = 1, 5
+TAKE_UP_EVIDENCE = {"diagnostic_answer", "corrected_trace", "passing_explanation"}
 
 
-@dataclass(frozen=True)
-class Rules:
-    """What the fading engine needs to know about one arm. Pure data."""
-    channel: str
-    levels: tuple[int, ...]
-    fading: bool
-    gate: str          # "any_correct" | "unassisted_streak" | "mastery" (tutor mode)
-    n: int
-    l1_floor: bool
-    adaptive: bool = False   # tutor mode only: difficulty follows accuracy
+def current_tier(db: Session, learner: Learner, topic: str) -> int | None:
+    row = db.scalars(select(TierTransition).where(TierTransition.learner_id == learner.id, TierTransition.topic == topic)
+                     .order_by(TierTransition.id.desc()).limit(1)).first()
+    return row.tier_after if row else None
 
 
-# Tutor mode (not part of the trial): everyone gets the fading ladder, difficulty adapts to
-# accuracy, and a topic is mastered by solving a top-difficulty problem without help.
-def tutor_rules(switches: dict | None = None) -> Rules:
-    sw = {**SWITCHES, **(switches or {})}
-    return Rules("ladder", (1, 2, 3, 4), True, "mastery", 1, sw["l1_floor"], adaptive=True)
+def ensure_tier(db: Session, learner: Learner, topic: str, *, module_entry_tier: int, competent: bool) -> int:
+    t = current_tier(db, learner, topic)
+    if t is not None:
+        return t
+    if learner.arm == "B":
+        t = max(module_entry_tier, 4) if competent else module_entry_tier
+        evidence = "pretest_competent" if competent else f"module_entry_tier_{module_entry_tier}"
+    else:
+        t, evidence = CONSTANT_TIER, "arm_constant"
+    db.add(TierTransition(learner_id=learner.id, topic=topic, tier_before=None, tier_after=t,
+                          trigger="entry_routing", evidence=evidence))
+    db.flush()
+    return t
 
 
-def rules_for(letter: str, switches: dict | None = None) -> Rules:
-    sw = {**SWITCHES, **(switches or {})}
-    p = POLICIES[letter]
-    gate = _GATE_RULE[sw["gate_rule"]][letter] if p["gate"] == "GATE_RULE" else p["gate"]
-    return Rules(p["channel"], tuple(p["levels"] or ()), p["fading"], gate, p["n"], sw["l1_floor"])
+def comprehension_passed(db: Session, learner: Learner, topic: str) -> bool:
+    return db.scalar(select(GateAttempt.id).where(GateAttempt.learner_id == learner.id, GateAttempt.topic == topic,
+                                                  GateAttempt.gate_kind == "comprehension", GateAttempt.passed.is_(True))
+                     .limit(1)) is not None
 
 
-def load_arm_map(path) -> dict[str, str]:
-    """{"P1": "C", ...} from the sealed file written by scripts/randomise.py."""
-    with open(path) as f:
-        m = json.load(f)
-    assert set(m.values()) <= set(POLICIES), "arm map names an unknown policy"
-    return m
+def _move(db: Session, learner: Learner, topic: str, new: int, trigger: str, evidence: str) -> int:
+    old = current_tier(db, learner, topic)
+    if old is None or new == old:
+        return old if old is not None else new
+    db.add(TierTransition(learner_id=learner.id, topic=topic, tier_before=old, tier_after=new,
+                          trigger=trigger, evidence=evidence[:120]))
+    db.flush()
+    return new
+
+
+def on_failed_decision(db: Session, learner: Learner, topic: str, evidence: str) -> int:
+    """Escalate assistance one step (tier down). Arm A never moves."""
+    t = current_tier(db, learner, topic)
+    if learner.arm != "B" or t is None:
+        return t
+    return _move(db, learner, topic, max(MIN_TIER, t - 1), "failed_decision", evidence)
+
+
+def on_take_up(db: Session, learner: Learner, topic: str, evidence: str) -> int:
+    """Fade one step (tier up) on evidenced engagement only. Silence, closing the panel or clicking through never call this."""
+    t = current_tier(db, learner, topic)
+    if learner.arm != "B" or t is None:
+        return t
+    if evidence.split(":")[0] not in TAKE_UP_EVIDENCE:
+        raise ValueError(f"not evidence of take-up: {evidence}")
+    ceiling = MAX_TIER if comprehension_passed(db, learner, topic) else CONSTANT_TIER
+    new = t + 1 if t + 1 <= ceiling else t  # never fades past the comprehension gate; never forced down either
+    return _move(db, learner, topic, new, "take_up", evidence)

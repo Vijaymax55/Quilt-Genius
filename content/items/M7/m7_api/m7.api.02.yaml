@@ -1,0 +1,47 @@
+id: m7.api.02
+type: write_code
+module: M7
+topic: m7_api
+difficulty: 2
+prompt: '`body` is JSON text returned by an API, e.g. `''{"orders": [{"id": 1, "total": 20.5}, {"id": 2, "total":
+  9.5}]}''`. Store the sum of all order totals in `revenue`.'
+starter: |
+  # body is already defined (it's text, not a dictionary)
+solution: |
+  import json
+  data = json.loads(body)
+  revenue = 0
+  for order in data["orders"]:
+      revenue += order["total"]
+tests:
+- name: t1
+  description: 20.5 + 9.5 = 30
+  setup: 'body = ''{"orders": [{"id": 1, "total": 20.5}, {"id": 2, "total": 9.5}]}'''
+  check: revenue
+  expect: 30
+- name: t2
+  description: no orders gives 0
+  setup: 'body = ''{"orders": []}'''
+  check: revenue
+  expect: 0
+hints:
+  conceptual: JSON arrives as text. json.loads turns it into dictionaries and lists you can work with.
+  locational: After loading, where is the list of orders?
+  specific: Load the text, loop over the orders list, and add each order's total.
+questions:
+- ask: Which function turns JSON text into Python data?
+  accept:
+  - loads
+  - json.loads
+- ask: Which key holds the list?
+  accept:
+  - orders
+worked_example:
+  steps:
+  - code: data = json.loads(text)
+    explain: Convert first.
+  - code: |-
+      for item in data["items"]:
+          count += item["qty"]
+    explain: Then loop and accumulate.
+rubric: null

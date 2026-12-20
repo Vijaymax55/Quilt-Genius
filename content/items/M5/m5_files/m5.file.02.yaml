@@ -1,0 +1,36 @@
+id: m5.file.02
+type: predict_output
+module: M5
+topic: m5_files
+difficulty: 2
+prompt: What does this print?
+code: |
+  with open('log.txt', 'w') as f:
+      f.write('start\n')
+  with open('log.txt', 'a') as f:
+      f.write('end\n')
+  with open('log.txt') as f:
+      print(f.read().split())
+answer: '[''start'', ''end'']'
+hints:
+  conceptual: '''w'' replaces a file''s contents; ''a'' adds to the end.'
+  locational: Line 3 opens the same file in a different mode.
+  specific: The file ends up with start then end; split breaks the text into words.
+questions:
+- ask: Does mode 'a' replace or add?
+  accept:
+  - add
+  - append
+- ask: How many words are in the file at the end?
+  accept:
+  - '2'
+  - two
+worked_example:
+  steps:
+  - code: open('log.txt', 'w')
+    explain: Writes start.
+  - code: open('log.txt', 'a')
+    explain: Appends end.
+  - code: f.read().split()
+    explain: '[''start'', ''end'']'
+rubric: null

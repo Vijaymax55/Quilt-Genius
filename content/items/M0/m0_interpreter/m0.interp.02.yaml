@@ -1,0 +1,30 @@
+id: m0.interp.02
+type: predict_output
+module: M0
+topic: m0_interpreter
+difficulty: 1
+prompt: What does this print?
+code: |
+  print("3 + 4")
+  print("Done")
+answer: |-
+  3 + 4
+  Done
+hints:
+  conceptual: Quotes make a piece of text. Python does not calculate inside text.
+  locational: Line 1 has quotes around the sum.
+  specific: Line 1 prints the characters 3 + 4 as they are; line 2 prints Done.
+questions:
+- ask: Is the sum on line 1 inside quotes?
+  accept:
+  - 'yes'
+- ask: Does Python calculate text inside quotes?
+  accept:
+  - 'no'
+worked_example:
+  steps:
+  - code: print("3 + 4")
+    explain: The quotes turn 3 + 4 into text, so it is printed as typed.
+  - code: print("Done")
+    explain: Then the next line runs and prints Done.
+rubric: null

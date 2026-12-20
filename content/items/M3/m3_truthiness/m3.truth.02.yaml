@@ -1,0 +1,35 @@
+id: m3.truth.02
+type: trace_state
+module: M3
+topic: m3_truthiness
+difficulty: 2
+prompt: Fill in each variable's value after line 4. Write True or False for booleans.
+code: |
+  age = 34
+  member = False
+  can_join = age >= 18 and not member
+  discount = member or age > 60
+trace:
+  after_line: 4
+  vars:
+    can_join: 'True'
+    discount: 'False'
+hints:
+  conceptual: and needs both sides true; or needs at least one; not flips true and false.
+  locational: Work out each side of line 3 separately first.
+  specific: 34 >= 18 is True and not False is True, so can_join is True. member is False and 34 > 60 is False.
+questions:
+- ask: What is not member?
+  accept:
+  - 'true'
+- ask: Is 34 > 60?
+  accept:
+  - 'no'
+  - 'false'
+worked_example:
+  steps:
+  - code: age >= 18 and not member
+    explain: True and True gives True.
+  - code: member or age > 60
+    explain: False or False gives False.
+rubric: null

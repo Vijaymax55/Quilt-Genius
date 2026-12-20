@@ -1,0 +1,51 @@
+{# Landing hero: assistance fading away. Landing page only; nothing inside the app includes this partial.
+   Pure SVG + CSS (app/static/css/hero.css). All colours come from the theme's custom properties.
+   Layers per card: static position (SVG attribute) > .hk = 12s fade/drift > .hf = independent float. #}
+<div class="hero-anim">
+<svg viewBox="0 0 520 420" aria-hidden="true" focusable="false">
+  <defs>
+    <radialGradient id="hero-glow"><stop offset="0" class="hero-glow-stop" stop-opacity=".34"/><stop offset=".55" class="hero-glow-stop" stop-opacity=".12"/><stop offset="1" class="hero-glow-stop" stop-opacity="0"/></radialGradient>
+  </defs>
+  <circle cx="260" cy="220" r="190" fill="url(#hero-glow)"/>
+
+  <!-- tier 1: worked example -->
+  <g transform="translate(36 70)"><g class="hk hk1" style="--dx:-30px;--dy:-20px"><g class="hf" style="--amp:-7px;animation-duration:5.4s;animation-delay:-1.1s">
+    <rect class="hc-shadow" x="2" y="5" width="160" height="44" rx="12"/><rect class="hc" width="160" height="44" rx="12"/>
+    <path class="hi" d="M16 15h9q4 0 4 4v12q0-3-4-3h-9zM42 15h-9q-4 0-4 4v12q0-3 4-3h9z"/>
+    <text class="ht" x="52" y="27">worked example</text></g></g></g>
+
+  <!-- tier 2: faded steps -->
+  <g transform="translate(330 52)"><g class="hk hk2" style="--dx:30px;--dy:-22px"><g class="hf" style="--amp:-10px;animation-duration:7.4s;animation-delay:-3.7s">
+    <rect class="hc-shadow" x="2" y="5" width="138" height="44" rx="12"/><rect class="hc" width="138" height="44" rx="12"/>
+    <rect class="hi" x="14" y="28" width="7" height="6" rx="1.5"/><rect class="hi" x="23" y="21" width="7" height="13" rx="1.5" opacity=".6"/><rect class="hi" x="32" y="14" width="7" height="20" rx="1.5" opacity=".3"/>
+    <text class="ht" x="48" y="27">faded steps</text></g></g></g>
+
+  <!-- tier 3: hint -->
+  <g transform="translate(404 238)"><g class="hk hk3" style="--dx:32px;--dy:8px"><g class="hf" style="--amp:-8px;animation-duration:6.1s;animation-delay:-2.2s">
+    <rect class="hc-shadow" x="2" y="5" width="86" height="44" rx="12"/><rect class="hc" width="86" height="44" rx="12"/>
+    <circle class="hi" cx="24" cy="19" r="7"/><rect class="hi" x="21" y="27" width="6" height="5" rx="1.5"/>
+    <text class="ht" x="38" y="27">hint</text></g></g></g>
+
+  <!-- tier 4: question -->
+  <g transform="translate(30 282)"><g class="hk hk4" style="--dx:-32px;--dy:16px"><g class="hf" style="--amp:-12px;animation-duration:8s;animation-delay:-5.3s">
+    <rect class="hc-shadow" x="2" y="5" width="118" height="44" rx="12"/><rect class="hc" width="118" height="44" rx="12"/>
+    <circle class="hi" cx="24" cy="22" r="10"/><text class="hq" x="24" y="27">?</text>
+    <text class="ht" x="42" y="27">question</text></g></g></g>
+
+  <!-- the learner's own code: never leaves -->
+  <g transform="translate(312 314)"><g class="hf" style="--amp:-6px;animation-duration:5.7s;animation-delay:-.6s">
+    <rect class="hc-shadow" x="2" y="5" width="184" height="84" rx="12"/><rect class="hc hc-code" width="184" height="84" rx="12"/>
+    <text class="hcode" x="14" y="26">total = <tspan class="hn">0</tspan></text>
+    <text class="hcode" x="14" y="46"><tspan class="hkw">for</tspan> a <tspan class="hkw">in</tspan> amounts:</text>
+    <text class="hcode" x="14" y="66">    total += a</text></g></g>
+
+  <!-- coin -->
+  <g transform="translate(456 160)"><g class="hcoin-pulse"><g class="hcoin-spin">
+    <circle class="hcoin" r="15"/><circle class="hcoin-rim" r="10.5"/><path class="hcoin-mark" d="M0-5.5L5.5 0 0 5.5-5.5 0z"/></g></g></g>
+
+  <!-- companion slot: the real pet sprite (hero_pet, default cat), placed at 200 units -->
+  <ellipse class="hpet-shadow" cx="260" cy="302" rx="62" ry="9"/>
+  <g class="hpet" data-slot="companion"><g transform="translate(160 112) scale(1.25)">{{ pet_layers(hero_pet|default("cat")) }}</g></g>
+</svg>
+<p class="hero-anim__alt">A small companion surrounded by help cards: a worked example, faded steps, a hint and a question. One by one the help cards drift away, until only the learner's own code is left and the companion looks proud.</p>
+</div>

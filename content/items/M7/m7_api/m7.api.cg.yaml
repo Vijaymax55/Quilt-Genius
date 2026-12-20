@@ -1,0 +1,29 @@
+id: m7.api.cg
+type: explain_plain
+module: M7
+topic: m7_api
+difficulty: 3
+comprehension_gate: true
+prompt: Explain what this code does with an API's reply.
+code: |
+  data = json.loads(body)
+  if data.get("status") != "ok":
+      raise RuntimeError(data.get("message", "unknown error"))
+  rates = {}
+  for r in data["rates"]:
+      rates[r["code"]] = r["rate"]
+rubric: solo_explain
+model_answer: It parses the API's JSON reply, stops with a clear error if the API says it failed, and otherwise
+  builds a lookup from currency code to exchange rate, so later code can find a rate by its code.
+hints:
+  conceptual: Describe the success path and the failure path.
+  locational: What is built in the loop at the end?
+  specific: Link the check, the error and the final dictionary to one purpose.
+questions:
+- ask: What is the key of the rates dictionary?
+  accept:
+  - code
+worked_example:
+  steps:
+  - code: json.loads(body)
+    explain: 'Explain the job as a whole: parse, check, then build a lookup.'

@@ -1,0 +1,39 @@
+id: m8.sch.03
+type: fix_defect
+module: M8
+topic: m8_scheduling
+difficulty: 2
+prompt: The weekly report runs on Fridays. `is_report_day(d)` says False on Fridays and True on Saturdays. Fix it.
+starter: |
+  def is_report_day(d):
+      return d.weekday() == 5
+solution: |
+  def is_report_day(d):
+      return d.weekday() == 4
+tests:
+- name: t1
+  description: Friday 6 Jun 2025 is a report day
+  setup: from datetime import date
+  check: is_report_day(date(2025, 6, 6))
+  expect: true
+- name: t2
+  description: Saturday 7 Jun is not
+  setup: from datetime import date
+  check: is_report_day(date(2025, 6, 7))
+  expect: false
+hints:
+  conceptual: weekday() counts from Monday as 0.
+  locational: Count from Monday = 0 up to Friday.
+  specific: Friday is the fifth day, but counting from zero its number is one less.
+questions:
+- ask: What number is Monday?
+  accept:
+  - '0'
+- ask: What number is Friday?
+  accept:
+  - '4'
+worked_example:
+  steps:
+  - code: d.weekday() == 0
+    explain: That would be Monday. Count on from there.
+rubric: null

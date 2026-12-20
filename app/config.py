@@ -1,13 +1,11 @@
 """Runtime configuration, read once from the environment (and `.env` if present).
 
-Nothing here decides an arm. The four-arm manipulation lives in `policy.py`;
-the map from neutral arm codes (P1-P4) to policies lives in a file *outside*
-the application (QUILT_ARM_MAP), written by the external randomiser.
+Secrets (OPENAI_API_KEY) are read from the environment only, never logged, never sent to the browser.
 """
 from __future__ import annotations
 
 import os
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from pathlib import Path
 
 from dotenv import load_dotenv
@@ -17,7 +15,6 @@ load_dotenv(ROOT / ".env")
 
 
 def _sqlite_abs(url: str) -> str:
-    """Relative SQLite paths in .env resolve against the project root, not the current directory."""
     if url.startswith("sqlite:///") and not url.startswith("sqlite:////"):
         return "sqlite:///" + str(ROOT / url[len("sqlite:///"):])
     return url
@@ -34,47 +31,74 @@ def _bool(name: str, default: bool) -> bool:
 
 @dataclass(frozen=True)
 class Settings:
-    env: str = os.getenv("QUILT_ENV", "dev")
-    # "tutor": adaptive tutoring product (full curriculum, adaptive difficulty, coins, lessons).
-    # "trial": the pre-registered RCT instrument exactly as specified (4 arms, 10 topics, none of the above).
-    mode: str = os.getenv("QUILT_MODE", "tutor")
+    env: str = os.getenv("QUILT_ENV", "dev")  # dev | test | pilot | trial
     secret_key: str = os.getenv("QUILT_SECRET_KEY", "dev-only-insecure-secret-change-me")
     database_url: str = _sqlite_abs(os.getenv("QUILT_DATABASE_URL", "sqlite:///var/quilt.db"))
-    arm_map_path: Path = _path(os.getenv("QUILT_ARM_MAP", "secrets/arm_map.json"))
     content_dir: Path = _path(os.getenv("QUILT_CONTENT_DIR", "content"))
+    host: str = os.getenv("QUILT_HOST", "127.0.0.1")
+    port: int = int(os.getenv("QUILT_PORT", "8765"))
+    base_url: str = os.getenv("QUILT_BASE_URL", "")
 
-    # LLM
-    llm_provider: str = os.getenv("QUILT_LLM_PROVIDER", "stub")  # "stub" | "anthropic"
-    l3_model: str = os.getenv("QUILT_L3_MODEL", "claude-opus-5-5")
-    chat_model: str = os.getenv("QUILT_CHAT_MODEL", "claude-opus-5-5")
-    llm_timeout: float = float(os.getenv("QUILT_LLM_TIMEOUT", "12"))
+    # LLM (OpenAI). provider "stub" is offline and deterministic (tests, or no key in dev).
+    llm_provider: str = os.getenv("QUILT_LLM_PROVIDER", "openai")
+    openai_api_key: str = field(default=os.getenv("OPENAI_API_KEY", ""), repr=False)
+    judge_model: str = os.getenv("OPENAI_JUDGE_MODEL") or "gpt-5.5-2026-04-23"
+    chat_model: str = os.getenv("OPENAI_CHAT_MODEL") or "gpt-5.5-2026-04-23"
+    llm_timeout: float = float(os.getenv("QUILT_LLM_TIMEOUT", "12"))        # conversational help
+    judge_timeout: float = float(os.getenv("QUILT_JUDGE_TIMEOUT", "30"))    # marking: accuracy over speed
+    judge_reasoning: str = os.getenv("QUILT_JUDGE_REASONING", "medium")
+    chat_reasoning: str = os.getenv("QUILT_CHAT_REASONING", "low")
+    chat_turns_per_item: int = int(os.getenv("QUILT_CHAT_TURNS_PER_ITEM", "6"))
+    chat_turns_per_session: int = int(os.getenv("QUILT_CHAT_TURNS_PER_SESSION", "40"))
+    weekly_token_budget: int = int(os.getenv("QUILT_WEEKLY_TOKEN_BUDGET", "200000"))
 
     # Execution
     grade_timeout_per_test: float = float(os.getenv("QUILT_GRADE_TIMEOUT_PER_TEST", "2"))
     grade_memory_mb: int = int(os.getenv("QUILT_GRADE_MEMORY_MB", "256"))
     pyodide_url: str = os.getenv("QUILT_PYODIDE_URL", "https://cdn.jsdelivr.net/pyodide/v0.27.7/full/")
 
-    # Session shape
-    session_minutes: int = int(os.getenv("QUILT_SESSION_MINUTES", "50"))
-    session_gap_minutes: int = int(os.getenv("QUILT_SESSION_GAP_MINUTES", "30"))
+    # Study protocol
+    module_item_floor: int = int(os.getenv("QUILT_MODULE_ITEM_FLOOR", "10"))
+    advance_streak: int = 3
+    skip_cost: int = 30
+    delayed_test_days: int = int(os.getenv("QUILT_DELAYED_TEST_DAYS", "21"))
+    inactive_reminder_days: int = 7
+    idle_stop_seconds: int = 90
 
-    # Study schedule: immediate post-test after N practice sessions; delayed test D days later
-    practice_sessions: int = int(os.getenv("QUILT_PRACTICE_SESSIONS", "6"))
-    delay_days: float = float(os.getenv("QUILT_DELAY_DAYS", "14"))
+    # Email: "console" prints to the server log (local); "smtp" uses the SMTP_* variables.
+    email_backend: str = os.getenv("QUILT_EMAIL_BACKEND", "console")
+    smtp_host: str = os.getenv("SMTP_HOST", "")
+    smtp_port: int = int(os.getenv("SMTP_PORT", "587"))
+    smtp_user: str = os.getenv("SMTP_USER", "")
+    smtp_password: str = field(default=os.getenv("SMTP_PASSWORD", ""), repr=False)
+    email_from: str = os.getenv("QUILT_EMAIL_FROM") or "quilt@localhost"
+    # Email is used only for sign-in codes. Study reminder emails stay off unless explicitly enabled.
+    study_emails: bool = _bool("QUILT_STUDY_EMAILS", False)
+    contact_email: str = os.getenv("QUILT_CONTACT_EMAIL") or os.getenv("QUILT_EMAIL_FROM") or "research@quilt.local"
+    otp_minutes: int = 10
+    otp_max_attempts: int = 5
 
-    # Blinded rater view
-    rater_token: str = os.getenv("QUILT_RATER_TOKEN", "")
-
-    # Proctoring: flag (never exclude) assessments with more blur than this
-    blur_flag_seconds: int = int(os.getenv("QUILT_BLUR_FLAG_SECONDS", "60"))
-
-    @property
-    def tutor(self) -> bool:
-        return self.mode == "tutor"
+    consent_version: str = "2.0"
 
     @property
     def is_dev(self) -> bool:
-        return self.env == "dev"
+        return self.env in {"dev", "test"}
+
+    @property
+    def is_test(self) -> bool:
+        return self.env == "test"
+
+    @property
+    def use_stub_llm(self) -> bool:
+        return self.is_test or self.llm_provider == "stub"
 
 
 settings = Settings()
+
+
+def check_startup() -> None:
+    """Fail fast on missing configuration (except in test mode, which uses the stub client)."""
+    if not settings.use_stub_llm and not settings.openai_api_key:
+        raise RuntimeError("OPENAI_API_KEY is not set. Put it in .env (gitignored) or set QUILT_LLM_PROVIDER=stub.")
+    if not settings.is_dev and settings.secret_key.startswith("dev-only"):
+        raise RuntimeError("QUILT_SECRET_KEY must be set outside dev.")

@@ -1,0 +1,40 @@
+{# One question. Renders by item type. Shared by /learn and /assess. Never includes answers or solutions. #}
+{% set it = page.item %}
+<h1 class="sr-only">Question</h1>
+<div class="prompt">{{ it.prompt|md }}</div>
+{% if it.code and it.type not in ("write_code", "fix_defect") %}
+<div class="code-view"><pre aria-label="Code to read" id="code-view">{% for ln in it.code.rstrip("\n").split("\n") %}<span class="ln">{{ ln }}</span>{% endfor %}</pre></div>
+{% endif %}
+{% if it.traceback %}<p class="small muted">What Python printed:</p><pre aria-label="Error message">{{ it.traceback }}</pre>{% endif %}
+
+{% if it.type in ("write_code", "fix_defect") %}
+  <label for="editor" class="sr-only">Your code</label>
+  <div class="editor" id="editor"></div>
+  <p class="small muted" style="margin-top:6px">Run checks your code here. {{ "Check" if not kind else "Submit" }} sends it to be marked.</p>
+{% elif it.type == "predict_output" %}
+  <label for="answer">What does it print? Type it exactly.</label>
+  <textarea id="answer" class="answer-box" spellcheck="false" autocomplete="off"></textarea>
+{% elif it.type == "trace_state" %}
+  <p>Values after line {{ it.trace.after_line }} has run. Write text values in quotes, e.g. <code>'ab'</code>.</p>
+  <table class="trace-table"><tbody>
+  {% for v in it.trace.vars %}<tr><th scope="row"><code>{{ v }}</code></th><td><input type="text" data-var="{{ v }}" aria-label="Value of {{ v }}" spellcheck="false" autocomplete="off"></td></tr>{% endfor %}
+  </tbody></table>
+{% elif it.type == "explain_plain" %}
+  <label for="answer">Your explanation</label>
+  <textarea id="answer" placeholder="What is this code for, and how do the parts get it there?"></textarea>
+{% elif it.type == "find_defect" %}
+  <div class="field"><label for="line">Which line fails?</label><input id="line" type="number" min="1" style="max-width:120px"></div>
+  <label for="answer">Why does it fail?</label>
+  <textarea id="answer" placeholder="Say what's wrong on that line and why it breaks."></textarea>
+{% elif it.type in ("choose_shape", "review_generated") %}
+  <fieldset><legend>{{ "Your choice" if it.type == "choose_shape" else "Which version is wrong?" }}</legend>
+  {% for c in (it.choices or it.variants) %}
+    <label style="font-weight:500;display:block;margin:6px 0"><input type="radio" name="choice" value="{{ loop.index0 }}">
+      {% if it.type == "review_generated" %} Version {{ loop.index }}<pre>{{ c }}</pre>{% else %} {{ c }}{% endif %}</label>
+  {% endfor %}</fieldset>
+  <label for="answer">{{ "In one line: why?" if it.type == "choose_shape" else "What's wrong with it?" }}</label>
+  <textarea id="answer"></textarea>
+{% elif it.type == "write_spec" %}
+  <label for="answer">Your specification</label>
+  <textarea id="answer" placeholder="Describe precisely what the code must do."></textarea>
+{% endif %}

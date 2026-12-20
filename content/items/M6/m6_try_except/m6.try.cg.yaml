@@ -1,0 +1,29 @@
+id: m6.try.cg
+type: explain_plain
+module: M6
+topic: m6_try_except
+difficulty: 2
+comprehension_gate: true
+prompt: Explain what this code is for and how it behaves on the first day, before the file exists.
+code: |
+  try:
+      with open("notes.txt") as f:
+          text = f.read()
+  except FileNotFoundError:
+      text = ""
+      print("No notes yet, starting empty")
+rubric: solo_explain
+model_answer: It loads saved notes from notes.txt, and because the file won't exist the first time, it catches FileNotFoundError
+  and starts with empty text instead of crashing, so the script works on day one and afterwards.
+hints:
+  conceptual: Describe the normal path and the fallback path.
+  locational: Which error does opening a missing file raise?
+  specific: Explain why handling that one error makes the script usable on its first run.
+questions:
+- ask: Which error is raised when a file doesn't exist?
+  accept:
+  - filenotfounderror
+worked_example:
+  steps:
+  - code: open("notes.txt")
+    explain: Say what the code is for, then what happens when the file is missing.

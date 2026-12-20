@@ -1,0 +1,48 @@
+id: m5.json.02
+type: write_code
+module: M5
+topic: m5_json
+difficulty: 2
+prompt: '`config.json` contains settings like {"threshold": 50, "owner": "Ops"}. Load it and store the threshold
+  in `threshold`.'
+starter: |
+  import json
+solution: |
+  import json
+
+  with open('config.json') as f:
+      threshold = json.load(f)['threshold']
+tests:
+- name: t1
+  description: threshold 50
+  setup: |-
+    with open('config.json', 'w') as f:
+        f.write('{"threshold": 50, "owner": "Ops"}')
+  check: threshold
+  expect: 50
+- name: t2
+  description: threshold 7
+  setup: |-
+    with open('config.json', 'w') as f:
+        f.write('{"threshold": 7}')
+  check: threshold
+  expect: 7
+hints:
+  conceptual: json.load reads a JSON file into Python structures.
+  locational: Open the file, load it, then read one key.
+  specific: Inside a with open block, call json.load on the file object and take the 'threshold' key.
+questions:
+- ask: Which function reads JSON from an open file?
+  accept:
+  - json.load
+  - load
+- ask: Which key holds the value you need?
+  accept:
+  - threshold
+worked_example:
+  steps:
+  - code: 'with open(''config.json'') as f:'
+    explain: Open the file.
+  - code: '    threshold = json.load(f)[''threshold'']'
+    explain: Load, then pick the key.
+rubric: null

@@ -1,0 +1,49 @@
+id: m8.file.01
+type: write_code
+module: M8
+topic: m8_files_scripts
+difficulty: 2
+prompt: '`notes.txt` exists in the current folder. Store the number of non-empty lines in it in `count`.'
+starter: |
+  # notes.txt is in the current folder
+solution: |
+  count = 0
+  with open("notes.txt") as f:
+      for line in f:
+          if line.strip():
+              count += 1
+tests:
+- name: t1
+  description: 3 tasks with a blank line between
+  setup: open("notes.txt", "w").write("call supplier\n\nsend invoice\nbook room\n")
+  check: count
+  expect: 3
+- name: t2
+  description: an empty file has 0
+  setup: open("notes.txt", "w").write("")
+  check: count
+  expect: 0
+hints:
+  conceptual: Looping over an open file gives you one line at a time, including its newline.
+  locational: How can you tell a blank line apart? What does strip() leave of it?
+  specific: Open the file, loop over its lines, and count only those whose stripped text isn't empty.
+questions:
+- ask: What does strip() leave of a blank line?
+  accept:
+  - nothing
+  - empty
+  - ''''''
+- ask: Which function opens a file?
+  accept:
+  - open
+worked_example:
+  steps:
+  - code: |-
+      with open("list.txt") as f:
+          for line in f:
+    explain: Open and loop line by line.
+  - code: |-
+      if line.strip():
+          n += 1
+    explain: Only count lines with something in them.
+rubric: null

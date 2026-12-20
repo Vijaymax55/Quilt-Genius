@@ -1,0 +1,49 @@
+id: m3.loop.04
+type: fix_defect
+module: M3
+topic: m3_loops
+difficulty: 3
+prompt: This should find the largest sale in `sales` (all sales are positive) and store it in `largest`. It gives
+  the wrong answer. Fix it.
+starter: |
+  largest = 0
+  for s in sales:
+      if s > largest:
+          largest = s
+      largest = s
+solution: |
+  largest = 0
+  for s in sales:
+      if s > largest:
+          largest = s
+tests:
+- name: t1
+  description: largest in the middle
+  setup: sales = [40, 90, 30]
+  check: largest
+  expect: 90
+- name: t2
+  description: largest last
+  setup: sales = [5, 8]
+  check: largest
+  expect: 8
+hints:
+  conceptual: Indentation decides which lines belong to the if and which run every time.
+  locational: 'Look at the last line: how far is it indented?'
+  specific: The last line overwrites largest on every pass, whatever the if decided. It should not be there.
+questions:
+- ask: Does the last line run every time round the loop?
+  accept:
+  - 'yes'
+- ask: What does that line do to the answer?
+  accept:
+  - overwrite
+  - replace
+  - last
+worked_example:
+  steps:
+  - code: |-
+      if s > largest:
+              largest = s
+    explain: Only replace when bigger; nothing else should change largest.
+rubric: null

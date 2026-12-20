@@ -1,0 +1,36 @@
+id: m0.interp.04
+type: predict_output
+module: M0
+topic: m0_interpreter
+difficulty: 2
+prompt: Lines run in order. What does this print?
+code: |
+  print("start")
+  print(10 / 4)
+  print(10 // 4)
+answer: |-
+  start
+  2.5
+  2
+hints:
+  conceptual: '`/` is ordinary division. `//` divides and drops the remainder.'
+  locational: 'Compare lines 2 and 3: the only difference is one extra slash.'
+  specific: 10 / 4 is 2.5. 10 // 4 keeps only the whole part, 2.
+questions:
+- ask: What is 10 divided by 4 as a decimal?
+  accept:
+  - '2.5'
+- ask: What does `//` throw away?
+  accept:
+  - remainder
+  - decimal
+  - fraction
+worked_example:
+  steps:
+  - code: print("start")
+    explain: Text first.
+  - code: print(10 / 4)
+    explain: Normal division gives 2.5.
+  - code: print(10 // 4)
+    explain: 'Floor division keeps the whole number: 2.'
+rubric: null

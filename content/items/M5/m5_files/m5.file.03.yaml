@@ -1,0 +1,40 @@
+id: m5.file.03
+type: fix_defect
+module: M5
+topic: m5_files
+difficulty: 2
+prompt: This should save each name in `names` on its own line in `team.txt`, but everything ends up on one line.
+  Fix it.
+starter: |
+  with open('team.txt', 'w') as f:
+      for n in names:
+          f.write(n)
+solution: |
+  with open('team.txt', 'w') as f:
+      for n in names:
+          f.write(n + '\n')
+tests:
+- name: t1
+  description: two names on two lines
+  setup: names = ['Asha', 'Ben']
+  check: open('team.txt').read()
+  expect: |
+    Asha
+    Ben
+hints:
+  conceptual: write puts exactly the text you give it; it does not add a line break.
+  locational: Look at what is written on line 3.
+  specific: Add a newline character after each name.
+questions:
+- ask: Does write add a new line by itself?
+  accept:
+  - 'no'
+- ask: What character starts a new line?
+  accept:
+  - \n
+  - newline
+worked_example:
+  steps:
+  - code: f.write(n + '\n')
+    explain: Name, then a line break.
+rubric: null

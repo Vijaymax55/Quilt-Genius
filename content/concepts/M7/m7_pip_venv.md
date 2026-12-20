@@ -1,0 +1,1 @@
+`pip` installs libraries that aren't built in. A virtual environment (`python -m venv .venv`) gives each project its own set of libraries, so projects can't break each other. `requirements.txt` lists what a project needs.

@@ -1,0 +1,50 @@
+id: m3.truth.03
+type: fix_defect
+module: M3
+topic: m3_truthiness
+difficulty: 3
+prompt: An expense needs approval if it is over 500 OR has no receipt. `approve_needed` is wrong for a 50 expense
+  without a receipt. Fix it.
+starter: |
+  approve_needed = amount > 500 and not has_receipt
+solution: |
+  approve_needed = amount > 500 or not has_receipt
+tests:
+- name: t1
+  description: 50 without receipt needs approval
+  setup: |-
+    amount = 50
+    has_receipt = False
+  check: approve_needed
+  expect: true
+- name: t2
+  description: 600 with receipt needs approval
+  setup: |-
+    amount = 600
+    has_receipt = True
+  check: approve_needed
+  expect: true
+- name: t3
+  description: 50 with receipt is fine
+  setup: |-
+    amount = 50
+    has_receipt = True
+  check: approve_needed
+  expect: false
+hints:
+  conceptual: '''Either of two things'' is or; ''both things'' is and.'
+  locational: The rule says OR, but read the operator in the code.
+  specific: Replace the operator joining the two conditions so that either one alone is enough.
+questions:
+- ask: Does the rule need both conditions, or either one?
+  accept:
+  - either
+  - one
+- ask: Which keyword means either?
+  accept:
+  - or
+worked_example:
+  steps:
+  - code: amount > 500 or not has_receipt
+    explain: Either condition alone triggers approval.
+rubric: null

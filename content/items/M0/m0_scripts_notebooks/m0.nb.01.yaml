@@ -1,0 +1,29 @@
+id: m0.nb.01
+type: predict_output
+module: M0
+topic: m0_scripts_notebooks
+difficulty: 1
+prompt: In a script, only print shows anything. This file is run as a script. What does it print?
+code: |
+  5 * 2
+  print("after")
+answer: after
+hints:
+  conceptual: 'A notebook shows the value of a cell''s last line automatically. A script does not: only print shows
+    output.'
+  locational: Line 1 calculates something but nothing asks for it to be shown.
+  specific: Line 1's result is thrown away in a script. Only line 2 produces output.
+questions:
+- ask: Does line 1 use print?
+  accept:
+  - 'no'
+- ask: In a script, what is the only way something appears on screen here?
+  accept:
+  - print
+worked_example:
+  steps:
+  - code: 5 * 2
+    explain: In a script this is calculated and discarded; nothing is shown.
+  - code: print("after")
+    explain: Only this line produces output.
+rubric: null

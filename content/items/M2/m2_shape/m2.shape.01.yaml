@@ -1,0 +1,30 @@
+id: m2.shape.01
+type: choose_shape
+module: M2
+topic: m2_shape
+difficulty: 1
+prompt: You need to look up a member of staff's phone extension by their name, many times a day. Which shape fits
+  best?
+choices:
+- A list of names
+- A dictionary from name to extension
+- A set of extensions
+answer: 1
+rubric: solo_justification
+model_answer: A dictionary, because you look up a value (the extension) by a key (the name) directly instead of
+  searching a list.
+hints:
+  conceptual: Ask what you start with and what you want back.
+  locational: You start with a name and want one extension back.
+  specific: A shape that maps one thing to another, keyed by name, fits a lookup.
+questions:
+- ask: What do you start with when you look something up here?
+  accept:
+  - name
+- ask: Which shape maps a key to a value?
+  accept:
+  - dict
+worked_example:
+  steps:
+  - code: 'extensions = {''Asha'': 2201}'
+    explain: 'Name to extension: look up with extensions[''Asha''].'

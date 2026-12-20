@@ -1,0 +1,60 @@
+id: m6.try.01
+type: fix_defect
+module: M6
+topic: m6_try_except
+difficulty: 3
+prompt: This should turn a column of text into numbers, skipping entries that aren't numbers. It always returns
+  an empty list, and the bare `except:` hides why. Fix it.
+starter: |
+  def to_numbers(rows):
+      out = []
+      for r in rows:
+          try:
+              out.append(flaot(r))
+          except:
+              pass
+      return out
+solution: |
+  def to_numbers(rows):
+      out = []
+      for r in rows:
+          try:
+              out.append(float(r))
+          except ValueError:
+              pass
+      return out
+tests:
+- name: t1
+  description: keeps the numbers, skips the text
+  setup: ''
+  check: to_numbers(["1.5", "n/a", "2"])
+  expect:
+  - 1.5
+  - 2.0
+- name: t2
+  description: an all-number column comes back whole
+  setup: ''
+  check: to_numbers(["10", "20"])
+  expect:
+  - 10.0
+  - 20.0
+hints:
+  conceptual: A bare except catches every error, including mistakes in your own code, and pass throws the evidence
+    away.
+  locational: Look at the line inside try. Would it work even for a valid number like '10'?
+  specific: The conversion function's name is misspelt, so every row raises NameError, which the bare except silently
+    swallows. Fix the name and catch only ValueError.
+questions:
+- ask: Which error does a misspelt name raise?
+  accept:
+  - nameerror
+- ask: Which error should this except actually catch?
+  accept:
+  - valueerror
+worked_example:
+  steps:
+  - code: out.append(float(r))
+    explain: Spell the conversion correctly.
+  - code: 'except ValueError:'
+    explain: Catch only the error you expect, so real mistakes still show up.
+rubric: null

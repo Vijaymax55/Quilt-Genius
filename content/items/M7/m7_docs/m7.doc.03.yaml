@@ -1,0 +1,28 @@
+id: m7.doc.03
+type: predict_output
+module: M7
+topic: m7_docs
+difficulty: 2
+prompt: |-
+  From the documentation:
+
+  > **str.split(sep=None, maxsplit=-1)**: Return a list of the words in the string, using sep as the delimiter. If maxsplit is given, at most maxsplit splits are done.
+
+  What does this print?
+code: |
+  print("a,b,c,d".split(",", 2))
+hints:
+  conceptual: maxsplit limits how many times the text is cut; the rest stays together.
+  locational: With maxsplit 2, how many cuts are made?
+  specific: Two cuts give three pieces; the last piece keeps the remaining commas.
+questions:
+- ask: How many pieces do two cuts make?
+  accept:
+  - '3'
+  - three
+worked_example:
+  steps:
+  - code: '"x-y-z".split("-", 1)'
+    explain: 'One cut: [''x'', ''y-z''].'
+answer: '[''a'', ''b'', ''c,d'']'
+rubric: null

@@ -1,0 +1,51 @@
+id: m7.api.03
+type: fix_defect
+module: M7
+topic: m7_api
+difficulty: 3
+prompt: 'When the API can''t find the user it replies `''{"error": "not found"}''`, and this code crashes. Make
+  it store `None` in `name` for an error reply, and the user''s name otherwise.'
+starter: |
+  import json
+  result = json.loads(body)
+  name = result["user"]["name"]
+solution: |
+  import json
+  result = json.loads(body)
+  if "error" in result:
+      name = None
+  else:
+      name = result["user"]["name"]
+tests:
+- name: t1
+  description: a normal reply gives the name
+  setup: 'body = ''{"user": {"name": "Asha"}}'''
+  check: name
+  expect: Asha
+- name: t2
+  description: an error reply gives None
+  setup: 'body = ''{"error": "not found"}'''
+  check: name
+  expect: null
+hints:
+  conceptual: Real APIs fail. Check what kind of reply you got before reaching into it.
+  locational: Which key is present in the error reply but not in a normal one?
+  specific: Check whether the error key is in the result; if so, set name to None, otherwise read it as before.
+questions:
+- ask: Which key signals a failure?
+  accept:
+  - error
+- ask: What should name be on failure?
+  accept:
+  - none
+worked_example:
+  steps:
+  - code: |-
+      if "error" in reply:
+          city = None
+    explain: Test for the failure shape first.
+  - code: |-
+      else:
+          city = reply["place"]["city"]
+    explain: Only dig in when the reply is a success.
+rubric: null

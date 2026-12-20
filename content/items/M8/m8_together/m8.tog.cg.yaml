@@ -1,0 +1,32 @@
+id: m8.tog.cg
+type: explain_plain
+module: M8
+topic: m8_together
+difficulty: 3
+comprehension_gate: true
+prompt: Explain what this script is for and how its parts work together.
+code: |
+  import csv
+  late = []
+  with open("deliveries.csv") as f:
+      for row in csv.DictReader(f):
+          if int(row["days"]) > 3:
+              late.append(row["order"])
+  with open("late.txt", "w") as out:
+      out.write("\n".join(late))
+rubric: solo_explain
+model_answer: It reads the deliveries spreadsheet, collects the order numbers that took more than three days, and
+  writes them to late.txt one per line, so it produces a ready-made list of late orders from the raw data.
+hints:
+  conceptual: What file goes in, and what file comes out?
+  locational: Which rows are kept?
+  specific: Connect reading, filtering and writing into one job.
+questions:
+- ask: What makes an order late?
+  accept:
+  - '3'
+  - three
+worked_example:
+  steps:
+  - code: 'if int(row["days"]) > 3:'
+    explain: Describe input, rule and output as one job.

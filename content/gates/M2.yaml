@@ -1,0 +1,17 @@
+module: M2
+items:
+- id: m2.gate.01
+  type: choose_shape
+  module: M2
+  topic: m2_shape
+  difficulty: 2
+  prompt: You track which staff have completed mandatory training. Each person appears once, order doesn't matter,
+    and you mainly need to check whether a given person has completed it. Which shape fits best?
+  choices:
+  - A list of names in completion order
+  - A set of names who have completed
+  - A dictionary from name to a list of courses
+  answer: 1
+  rubric: solo_justification
+  model_answer: A set, because each person appears once, order does not matter, and the main operation is checking
+    membership, which a set does directly.

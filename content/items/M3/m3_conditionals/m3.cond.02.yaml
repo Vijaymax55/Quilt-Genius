@@ -1,0 +1,56 @@
+id: m3.cond.02
+type: write_code
+module: M3
+topic: m3_conditionals
+difficulty: 2
+prompt: Set `band` to 'high' if `score` is 80 or more, 'medium' if it is 50 or more, otherwise 'low'.
+starter: |
+  # score is already defined
+solution: |
+  if score >= 80:
+      band = 'high'
+  elif score >= 50:
+      band = 'medium'
+  else:
+      band = 'low'
+tests:
+- name: t1
+  description: 80 is high
+  setup: score = 80
+  check: band
+  expect: high
+- name: t2
+  description: 50 is medium
+  setup: score = 50
+  check: band
+  expect: medium
+- name: t3
+  description: 49 is low
+  setup: score = 49
+  check: band
+  expect: low
+- name: t4
+  description: 95 is high
+  setup: score = 95
+  check: band
+  expect: high
+hints:
+  conceptual: Use if / elif / else; check the highest band first.
+  locational: '''80 or more'' needs >=, not >.'
+  specific: Test score >= 80 first, then score >= 50, and put 'low' in the else branch.
+questions:
+- ask: Which comparison means 'or more'?
+  accept:
+  - '>='
+- ask: Which band should be checked first?
+  accept:
+  - high
+worked_example:
+  steps:
+  - code: 'if score >= 80:'
+    explain: Highest band first.
+  - code: 'elif score >= 50:'
+    explain: Only reached when below 80.
+  - code: 'else:'
+    explain: Everything else is low.
+rubric: null

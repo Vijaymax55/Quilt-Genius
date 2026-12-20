@@ -1,0 +1,41 @@
+id: m9.rev.01
+type: review_generated
+module: M9
+topic: m9_review
+difficulty: 2
+prompt: You asked an AI for a function that returns the average of a list of numbers, or 0 for an empty list. It
+  gave three versions. Which one is wrong, and why?
+variants:
+- |
+  def average(xs):
+      return sum(xs) / len(xs) if xs else 0
+- |
+  def average(xs):
+      if not xs:
+          return 0
+      total = 0
+      for x in xs:
+          total += x
+      return total / len(xs)
+- |
+  def average(xs):
+      return sum(xs) // len(xs) if xs else 0
+defective: 2
+rubric: solo_review
+model_answer: Version 3 uses // which throws away the fractional part, so average([1, 2]) gives 1 instead of 1.5;
+  the other two divide properly and handle an empty list.
+hints:
+  conceptual: Plausible code often differs from correct code by one character.
+  locational: Compare the division operators in the three versions.
+  specific: One version uses floor division, which drops anything after the decimal point.
+questions:
+- ask: What does 3 // 2 give?
+  accept:
+  - '1'
+- ask: What should the average of 1 and 2 be?
+  accept:
+  - '1.5'
+worked_example:
+  steps:
+  - code: 7 // 2 == 3  but  7 / 2 == 3.5
+    explain: Floor division silently loses the fraction.

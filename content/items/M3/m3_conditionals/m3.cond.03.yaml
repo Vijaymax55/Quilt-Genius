@@ -1,0 +1,50 @@
+id: m3.cond.03
+type: fix_defect
+module: M3
+topic: m3_conditionals
+difficulty: 2
+prompt: Orders of 100 or more get free delivery; others pay 4.99. An order of exactly 100 is being charged. Fix
+  it.
+starter: |
+  if total > 100:
+      delivery = 0
+  else:
+      delivery = 4.99
+solution: |
+  if total >= 100:
+      delivery = 0
+  else:
+      delivery = 4.99
+tests:
+- name: t1
+  description: 100 is free
+  setup: total = 100
+  check: delivery
+  expect: 0
+- name: t2
+  description: 99.99 pays
+  setup: total = 99.99
+  check: delivery
+  expect: 4.99
+- name: t3
+  description: 150 is free
+  setup: total = 150
+  check: delivery
+  expect: 0
+hints:
+  conceptual: 'Boundary values matter: ''or more'' includes the boundary itself.'
+  locational: Look at the comparison on line 1.
+  specific: '> excludes 100 itself; the rule needs the comparison that includes it.'
+questions:
+- ask: Is 100 > 100 true?
+  accept:
+  - 'no'
+  - 'false'
+- ask: Which operator includes the boundary?
+  accept:
+  - '>='
+worked_example:
+  steps:
+  - code: 'if total >= 100:'
+    explain: '>= includes exactly 100.'
+rubric: null

@@ -1,0 +1,35 @@
+id: m4.ret.cg
+type: explain_plain
+module: M4
+topic: m4_return_print
+difficulty: 2
+comprehension_gate: true
+prompt: Explain what this code shows and how return and print each play a part.
+code: |
+  def status(balance):
+      if balance < 0:
+          return 'overdrawn'
+      return 'ok'
+
+  print(status(-20))
+rubric: solo_explain
+model_answer: It shows overdrawn, because status returns a label for the balance and the print outside the function
+  displays the returned value.
+hints:
+  conceptual: Say what the code is for, not what each line does word by word.
+  locational: 'Start from the result: what does the last line produce?'
+  specific: 'Connect the lines: how does each one contribute to that result?'
+questions:
+- ask: What is the final thing this code produces?
+  accept:
+  - list
+  - total
+  - dict
+  - count
+  - value
+  - fee
+  - result
+worked_example:
+  steps:
+  - code: 'def status(balance):'
+    explain: Begin with the purpose, then say how the lines combine to achieve it.

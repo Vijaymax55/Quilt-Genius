@@ -1,0 +1,28 @@
+id: m7.api.01
+type: predict_output
+module: M7
+topic: m7_api
+difficulty: 1
+prompt: An API's reply has already been turned into a dictionary. What does this print?
+code: |
+  response = {"status": 200, "data": {"city": "Leeds", "temp_c": 14.5}, "errors": []}
+  if response["status"] == 200:
+      print(response["data"]["city"], response["data"]["temp_c"])
+  else:
+      print("failed")
+hints:
+  conceptual: API replies are often dictionaries inside dictionaries; you dig in one key at a time.
+  locational: What is the status, and which branch runs?
+  specific: Status is 200, so the first print runs and reaches inside data for city and temp_c.
+questions:
+- ask: Which branch runs?
+  accept:
+  - first
+  - if
+  - '200'
+worked_example:
+  steps:
+  - code: response["data"]["city"]
+    explain: First get data, then city inside it.
+answer: Leeds 14.5
+rubric: null

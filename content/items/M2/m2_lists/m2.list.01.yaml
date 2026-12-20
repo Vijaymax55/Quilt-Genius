@@ -1,0 +1,35 @@
+id: m2.list.01
+type: predict_output
+module: M2
+topic: m2_lists
+difficulty: 1
+prompt: What does this print?
+code: |
+  orders = [120, 85, 240]
+  orders.append(60)
+  print(len(orders))
+  print(orders[0], orders[-1])
+answer: |-
+  4
+  120 60
+hints:
+  conceptual: A list keeps items in order. append adds one item to the end; len counts items.
+  locational: Count the items after line 2, then find the first and the last one.
+  specific: There are four items after the append. Index 0 is the first item and -1 is the last.
+questions:
+- ask: How many items are in the list after append?
+  accept:
+  - '4'
+  - four
+- ask: Which index means 'the last item'?
+  accept:
+  - '-1'
+worked_example:
+  steps:
+  - code: orders.append(60)
+    explain: 'Adds 60 to the end: four items now.'
+  - code: print(len(orders))
+    explain: Prints 4.
+  - code: print(orders[0], orders[-1])
+    explain: First item 120, last item 60.
+rubric: null

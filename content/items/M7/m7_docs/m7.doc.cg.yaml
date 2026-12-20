@@ -1,0 +1,26 @@
+id: m7.doc.cg
+type: explain_plain
+module: M7
+topic: m7_docs
+difficulty: 2
+comprehension_gate: true
+prompt: Explain what this code does and how the format string makes it work.
+code: |
+  from datetime import datetime
+  stamp = datetime.strptime("2025-06-30 17:45", "%Y-%m-%d %H:%M")
+  print(stamp.strftime("%d %b %Y"))
+rubric: solo_explain
+model_answer: It turns a text timestamp into a real datetime using a format that tells strptime where the year,
+  month, day, hour and minute are, then formats it back as a friendlier date, so it prints 30 Jun 2025.
+hints:
+  conceptual: Describe the conversion in and the conversion out.
+  locational: What does the first format string describe?
+  specific: 'Link the two formats: one reads text, the other writes it.'
+questions:
+- ask: What does the script print?
+  accept:
+  - 30 jun 2025
+worked_example:
+  steps:
+  - code: strptime(..., format)
+    explain: 'Purpose first: reading text into a date, then writing it out nicely.'

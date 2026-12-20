@@ -1,0 +1,55 @@
+id: m8.sch.02
+type: write_code
+module: M8
+topic: m8_scheduling
+difficulty: 3
+prompt: '`today` is a date. Store in `next_monday` the date of the next Monday. If today is a Monday, use the Monday
+  a week later.'
+starter: |
+  from datetime import timedelta
+  # today is already defined
+solution: |
+  from datetime import timedelta
+  days_ahead = (7 - today.weekday()) % 7 or 7
+  next_monday = today + timedelta(days=days_ahead)
+tests:
+- name: t1
+  description: Wed 4 Jun 2025 -> Mon 9 Jun
+  setup: |-
+    from datetime import date
+    today = date(2025, 6, 4)
+  check: next_monday.isoformat()
+  expect: '2025-06-09'
+- name: t2
+  description: Mon 9 Jun -> Mon 16 Jun
+  setup: |-
+    from datetime import date
+    today = date(2025, 6, 9)
+  check: next_monday.isoformat()
+  expect: '2025-06-16'
+- name: t3
+  description: Sun 8 Jun -> Mon 9 Jun
+  setup: |-
+    from datetime import date
+    today = date(2025, 6, 8)
+  check: next_monday.isoformat()
+  expect: '2025-06-09'
+hints:
+  conceptual: date.weekday() gives Monday as 0 and Sunday as 6.
+  locational: How many days are there from today's weekday number to the next 0?
+  specific: Days ahead is 7 minus the weekday number, but when that comes out as 7 for a Monday you still want 7,
+    not 0.
+questions:
+- ask: What number is Monday?
+  accept:
+  - '0'
+- ask: What number is Sunday?
+  accept:
+  - '6'
+worked_example:
+  steps:
+  - code: days_ahead = (4 - today.weekday()) % 7
+    explain: Same idea for the next Friday (4).
+  - code: today + timedelta(days=days_ahead)
+    explain: Move forward that many days.
+rubric: null

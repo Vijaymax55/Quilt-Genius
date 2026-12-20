@@ -1,0 +1,51 @@
+id: m8.csv.03
+type: write_code
+module: M8
+topic: m8_spreadsheets
+difficulty: 3
+prompt: '`rows` is a list of dictionaries like `{"name": "Asha", "total": 10}`. Write them to `summary.csv` with
+  the header `name,total`.'
+starter: |
+  import csv
+  # rows is already defined
+solution: |
+  import csv
+  with open("summary.csv", "w", newline="") as f:
+      writer = csv.DictWriter(f, fieldnames=["name", "total"])
+      writer.writeheader()
+      writer.writerows(rows)
+tests:
+- name: t1
+  description: header plus two rows
+  setup: 'rows = [{"name": "Asha", "total": 10}, {"name": "Ben", "total": 5}]'
+  check: open("summary.csv").read()
+  expect: |
+    name,total
+    Asha,10
+    Ben,5
+- name: t2
+  description: no rows gives just the header
+  setup: rows = []
+  check: open("summary.csv").read()
+  expect: |
+    name,total
+hints:
+  conceptual: csv.DictWriter writes dictionaries as rows; you tell it the column order.
+  locational: What must be written before any data rows?
+  specific: Create a DictWriter with the two field names, write the header, then write all the rows.
+questions:
+- ask: Which method writes the header row?
+  accept:
+  - writeheader
+- ask: What are the two columns?
+  accept:
+  - name
+worked_example:
+  steps:
+  - code: w = csv.DictWriter(f, fieldnames=["team", "hours"])
+    explain: Name the columns.
+  - code: |-
+      w.writeheader()
+      w.writerows(data)
+    explain: Header, then data.
+rubric: null

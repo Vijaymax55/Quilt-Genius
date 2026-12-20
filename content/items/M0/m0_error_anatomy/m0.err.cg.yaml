@@ -1,0 +1,30 @@
+id: m0.err.cg
+type: explain_plain
+module: M0
+topic: m0_error_anatomy
+difficulty: 2
+comprehension_gate: true
+prompt: 'Explain what this traceback tells you: where the program failed, what went wrong, and what you would check
+  first.'
+code: |-
+  Traceback (most recent call last):
+    File "tally.py", line 7, in <module>
+      avg = total / count
+  ZeroDivisionError: division by zero
+rubric: solo_explain
+model_answer: It failed on line 7 of tally.py computing avg because count was zero; I would check why count is zero,
+  since that is the cause rather than line 7 itself.
+hints:
+  conceptual: Say what the code is for, not what each line does word by word.
+  locational: 'Start from the last line: what is the result used for?'
+  specific: 'Connect the lines: how does each one contribute to the final result?'
+questions:
+- ask: What is the final thing this code produces?
+  accept:
+  - print
+  - show
+  - output
+worked_example:
+  steps:
+  - code: 'Traceback (most recent call last):'
+    explain: Begin with the purpose, then say how the lines combine to achieve it.

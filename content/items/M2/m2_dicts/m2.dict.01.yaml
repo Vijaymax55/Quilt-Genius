@@ -1,0 +1,35 @@
+id: m2.dict.01
+type: predict_output
+module: M2
+topic: m2_dicts
+difficulty: 1
+prompt: What does this print?
+code: |
+  stock = {'pens': 40, 'pads': 12}
+  stock['pads'] = stock['pads'] - 5
+  stock['clips'] = 100
+  print(stock['pads'])
+  print(len(stock))
+answer: |-
+  7
+  3
+hints:
+  conceptual: A dictionary maps keys to values. Assigning to a new key adds it; to an existing key, replaces its
+    value.
+  locational: Line 2 changes an existing key; line 3 adds a new one.
+  specific: pads goes from 12 to 7. After clips is added there are three keys.
+questions:
+- ask: What is stock['pads'] after line 2?
+  accept:
+  - '7'
+- ask: How many keys after line 3?
+  accept:
+  - '3'
+  - three
+worked_example:
+  steps:
+  - code: stock['pads'] = stock['pads'] - 5
+    explain: 12 - 5 = 7.
+  - code: stock['clips'] = 100
+    explain: 'A new key: three keys in total.'
+rubric: null

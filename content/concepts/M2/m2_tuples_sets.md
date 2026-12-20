@@ -1,0 +1,1 @@
+A **tuple** is a fixed group of values, often unpacked: `lat, lon = point`. A **set** holds unique values and answers 'is it in there?' quickly; `&` keeps what two sets share and `-` keeps what one has and the other doesn't.

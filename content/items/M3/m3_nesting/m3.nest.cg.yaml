@@ -1,0 +1,34 @@
+id: m3.nest.cg
+type: explain_plain
+module: M3
+topic: m3_nesting
+difficulty: 2
+comprehension_gate: true
+prompt: Explain what this code is for and why it needs two loops.
+code: |
+  clashes = []
+  for a in meetings:
+      for b in meetings:
+          if a != b and a['room'] == b['room'] and a['time'] == b['time']:
+              clashes.append(a['title'])
+rubric: solo_explain
+model_answer: It builds a list of meetings that clash, because every meeting is compared with every other meeting
+  and kept when two share a room and a time.
+hints:
+  conceptual: Say what the code is for, not what each line does word by word.
+  locational: 'Start from the result: what does the last line produce?'
+  specific: 'Connect the lines: how does each one contribute to that result?'
+questions:
+- ask: What is the final thing this code produces?
+  accept:
+  - list
+  - total
+  - dict
+  - count
+  - value
+  - fee
+  - result
+worked_example:
+  steps:
+  - code: clashes = []
+    explain: Begin with the purpose, then say how the lines combine to achieve it.

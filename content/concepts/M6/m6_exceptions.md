@@ -1,0 +1,1 @@
+An exception is Python's way of saying something went wrong: `ValueError`, `KeyError`, `IndexError`, `TypeError` and `ZeroDivisionError` each name a different kind of problem. The name of the error is your first clue to the fix.

@@ -1,0 +1,29 @@
+id: m7.imp.01
+type: predict_output
+module: M7
+topic: m7_imports
+difficulty: 1
+prompt: What does this print?
+code: |
+  import math
+  from statistics import mean
+  print(math.ceil(4.2), mean([2, 4, 9]))
+hints:
+  conceptual: import math brings in the whole module (use math.name); from ... import brings one name in directly.
+  locational: What does ceil do to 4.2? What is the mean of the three numbers?
+  specific: ceil rounds up to the next whole number; mean adds the numbers and divides by how many there are.
+questions:
+- ask: What does math.ceil(4.2) give?
+  accept:
+  - '5'
+- ask: What is the mean of 2, 4 and 9?
+  accept:
+  - '5'
+worked_example:
+  steps:
+  - code: math.ceil(4.2)
+    explain: 'Rounds up: 5.'
+  - code: mean([2, 4, 9])
+    explain: 15 divided by 3 is 5.
+answer: 5 5
+rubric: null

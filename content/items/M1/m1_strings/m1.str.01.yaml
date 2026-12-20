@@ -1,0 +1,27 @@
+id: m1.str.01
+type: predict_output
+module: M1
+topic: m1_strings
+difficulty: 1
+prompt: What does this print?
+code: |
+  name = "Ravi"
+  n = 3
+  print(f"{name} has {n} tasks")
+answer: Ravi has 3 tasks
+hints:
+  conceptual: An f-string replaces each {name} with that variable's value.
+  locational: Look at the two pairs of curly brackets.
+  specific: '{name} becomes Ravi and {n} becomes 3.'
+questions:
+- ask: What replaces {name}?
+  accept:
+  - ravi
+- ask: What replaces {n}?
+  accept:
+  - '3'
+worked_example:
+  steps:
+  - code: f"{name} has {n} tasks"
+    explain: 'Each {...} is swapped for the value: Ravi has 3 tasks.'
+rubric: null

@@ -1,0 +1,34 @@
+id: m3.nest.01
+type: predict_output
+module: M3
+topic: m3_nesting
+difficulty: 2
+prompt: What does this print?
+code: |
+  for team in ['A', 'B']:
+      for day in [1, 2]:
+          print(team + str(day))
+answer: |-
+  A1
+  A2
+  B1
+  B2
+hints:
+  conceptual: The inner loop runs completely for each pass of the outer loop.
+  locational: Fix team at 'A' and run the inner loop, then do the same for 'B'.
+  specific: A1, A2, then B1, B2.
+questions:
+- ask: How many lines are printed in total?
+  accept:
+  - '4'
+  - four
+- ask: Which is printed second?
+  accept:
+  - a2
+worked_example:
+  steps:
+  - code: team = 'A'
+    explain: Inner loop prints A1, A2.
+  - code: team = 'B'
+    explain: Inner loop prints B1, B2.
+rubric: null

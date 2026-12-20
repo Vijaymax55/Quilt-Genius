@@ -1,0 +1,40 @@
+id: m2.list.02
+type: trace_state
+module: M2
+topic: m2_lists
+difficulty: 2
+prompt: Fill in each variable's value after line 4.
+code: |
+  staff = ['Asha', 'Ben', 'Chen']
+  staff.remove('Ben')
+  staff.insert(0, 'Dev')
+  first = staff[1]
+trace:
+  after_line: 4
+  vars:
+    staff: '[''Dev'', ''Asha'', ''Chen'']'
+    first: '''Asha'''
+hints:
+  conceptual: remove takes out a value; insert(i, x) puts x at position i and shifts the rest along.
+  locational: Write the list down after each of lines 2 and 3.
+  specific: 'After line 2: Asha, Chen. After line 3 Dev goes to the front. Position 1 is then Asha.'
+questions:
+- ask: What is the list after line 2?
+  accept:
+  - asha
+  - chen
+- ask: Which position does insert(0, ...) use?
+  accept:
+  - front
+  - start
+  - '0'
+  - first
+worked_example:
+  steps:
+  - code: staff.remove('Ben')
+    explain: '[''Asha'', ''Chen'']'
+  - code: staff.insert(0, 'Dev')
+    explain: '[''Dev'', ''Asha'', ''Chen'']'
+  - code: first = staff[1]
+    explain: '''Asha'''
+rubric: null

@@ -1,0 +1,10 @@
+{# Left panel of the sign-in / sign-up / password pages: a static crowd of the five companions. #}
+<div class="side" aria-hidden="true">
+  <div>
+    <span class="kicker">{{ side_kicker|default("Quilt") }}</span>
+    <h2>{{ side_title|default("Learn Python with fun.") }}</h2>
+  </div>
+  <div class="crowd">
+    {% for sp, st in [("cat", "idle"), ("dog", "pleased"), ("muse", "proud"), ("bot", "pleased"), ("rabbit", "idle")] %}<span class="pet" data-state="{{ st }}">{{ pet_svg(sp) }}</span>{% endfor %}
+  </div>
+</div>

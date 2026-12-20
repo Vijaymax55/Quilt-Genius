@@ -1,0 +1,29 @@
+id: m1.var.cg
+type: explain_plain
+module: M1
+topic: m1_variables
+difficulty: 2
+comprehension_gate: true
+prompt: Explain what this program does and what it prints, in plain words.
+code: |
+  balance = 100
+  balance = balance - 30
+  balance = balance + 10
+  print(balance)
+rubric: solo_explain
+model_answer: 'It tracks a balance: starts at 100, takes 30 off, adds 10 back, so it prints 80; each line replaces
+  balance using its previous value.'
+hints:
+  conceptual: Say what the code is for, not what each line does word by word.
+  locational: 'Start from the last line: what is the result used for?'
+  specific: 'Connect the lines: how does each one contribute to the final result?'
+questions:
+- ask: What is the final thing this code produces?
+  accept:
+  - print
+  - show
+  - output
+worked_example:
+  steps:
+  - code: balance = 100
+    explain: Begin with the purpose, then say how the lines combine to achieve it.

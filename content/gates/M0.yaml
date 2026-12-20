@@ -1,0 +1,22 @@
+module: M0
+items:
+- id: m0.gate.01
+  type: find_defect
+  module: M0
+  topic: m0_error_anatomy
+  difficulty: 2
+  prompt: This script stops with an error. Which line fails, and why?
+  code: |
+    rows = 40
+    teams = 0
+    print("Splitting rows")
+    per_team = rows / teams
+    print(per_team)
+  traceback: |-
+    Traceback (most recent call last):
+      File "split.py", line 4, in <module>
+        per_team = rows / teams
+    ZeroDivisionError: division by zero
+  defect_line: 4
+  rubric: solo_reason
+  model_answer: Line 4 divides by teams, which is 0, and Python cannot divide by zero.

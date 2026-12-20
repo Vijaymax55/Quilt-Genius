@@ -1,0 +1,34 @@
+id: m5.csv.02
+type: predict_output
+module: M5
+topic: m5_csv
+difficulty: 2
+prompt: What does this print?
+code: |
+  import csv, io
+  data = io.StringIO('name,team\nAsha,Ops\nBen,Sales\n')
+  rows = list(csv.reader(data))
+  print(len(rows))
+  print(rows[1])
+answer: |-
+  3
+  ['Asha', 'Ops']
+hints:
+  conceptual: csv.reader gives each row as a list of text values, including the header row.
+  locational: Count every row, header included.
+  specific: Three rows; row 1 is the first data row.
+questions:
+- ask: Is the header row included by csv.reader?
+  accept:
+  - 'yes'
+- ask: How many rows in total?
+  accept:
+  - '3'
+  - three
+worked_example:
+  steps:
+  - code: list(csv.reader(data))
+    explain: '[[''name'', ''team''], [''Asha'', ''Ops''], [''Ben'', ''Sales'']]'
+  - code: rows[1]
+    explain: '[''Asha'', ''Ops'']'
+rubric: null

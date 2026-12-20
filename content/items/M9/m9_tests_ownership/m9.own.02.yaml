@@ -1,0 +1,30 @@
+id: m9.own.02
+type: choose_shape
+module: M9
+topic: m9_tests_ownership
+difficulty: 1
+prompt: AI-written code gives the right answer on the one example you tried. What gives you the most confidence
+  it's actually right?
+choices:
+- Tests you wrote from the requirement, covering normal, edge and bad inputs
+- Asking the AI whether it's sure
+- It ran without errors
+answer: 0
+rubric: solo_justification
+model_answer: Tests I wrote from the requirement, because they check edge and bad inputs the AI may not have considered,
+  so passing them shows the code meets my need rather than just looking right.
+hints:
+  conceptual: Running is not the same as being right.
+  locational: Which option checks the code against what you actually need?
+  specific: Your own tests encode your requirement; the AI's confidence doesn't.
+questions:
+- ask: Does running without errors prove the answer is right?
+  accept:
+  - 'no'
+worked_example:
+  steps:
+  - code: |-
+      assert f(normal) ...
+      assert f(edge) ...
+      assert f(bad) ...
+    explain: Three kinds of case, from your requirement.

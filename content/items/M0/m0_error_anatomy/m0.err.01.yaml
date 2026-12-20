@@ -1,0 +1,36 @@
+id: m0.err.01
+type: find_defect
+module: M0
+topic: m0_error_anatomy
+difficulty: 1
+prompt: This script stops with an error. Which line fails, and why?
+code: |
+  price = 20
+  qty = 3
+  total = price * qyt
+  print(total)
+traceback: |-
+  Traceback (most recent call last):
+    File "report.py", line 3, in <module>
+      total = price * qyt
+  NameError: name 'qyt' is not defined
+defect_line: 3
+rubric: solo_reason
+model_answer: Line 3 uses qyt, a misspelling of qty, so Python has no variable by that name.
+hints:
+  conceptual: The last line of a traceback names the kind of error; the line above it quotes the code that failed.
+  locational: 'Read the line that starts with File: it gives a line number.'
+  specific: Line 3 refers to a name that was never created. Compare its spelling with line 2.
+questions:
+- ask: What kind of error is it?
+  accept:
+  - nameerror
+- ask: Which line number does the traceback point to?
+  accept:
+  - '3'
+worked_example:
+  steps:
+  - code: 'NameError: name ''qyt'' is not defined'
+    explain: 'The error type and message: a name Python does not know.'
+  - code: line 3
+    explain: The traceback points at line 3, where qyt is used, but only qty was created.

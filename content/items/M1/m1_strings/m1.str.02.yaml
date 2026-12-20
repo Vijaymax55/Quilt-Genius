@@ -1,0 +1,42 @@
+id: m1.str.02
+type: write_code
+module: M1
+topic: m1_strings
+difficulty: 2
+prompt: '`city` and `temp` are defined. Store a message like `Pune: 31 degrees` in `label`, using an f-string.'
+starter: |
+  # city and temp are already defined
+solution: |
+  label = f"{city}: {temp} degrees"
+tests:
+- name: t1
+  description: Pune, 31
+  setup: |-
+    city = "Pune"
+    temp = 31
+  check: label
+  expect: 'Pune: 31 degrees'
+- name: t2
+  description: Oslo, -2
+  setup: |-
+    city = "Oslo"
+    temp = -2
+  check: label
+  expect: 'Oslo: -2 degrees'
+hints:
+  conceptual: An f-string starts with f before the quote and uses {} for values.
+  locational: You need city, then a colon and space, then temp, then the word degrees.
+  specific: Put {city} and {temp} inside an f"..." with the exact punctuation from the example.
+questions:
+- ask: What letter goes before the opening quote?
+  accept:
+  - f
+- ask: What brackets hold a variable inside an f-string?
+  accept:
+  - '{'
+  - curly
+worked_example:
+  steps:
+  - code: 'label = f"{city}: {temp} degrees"'
+    explain: The f-string fills in both values.
+rubric: null

@@ -1,0 +1,30 @@
+id: m7.imp.03
+type: choose_shape
+module: M7
+topic: m7_imports
+difficulty: 2
+prompt: You'll read this script again in six months. Which import style makes it clearest where `median` comes from
+  when you see it on line 40?
+choices:
+- import statistics, then call statistics.median(...)
+- from statistics import *, then call median(...)
+answer: 0
+rubric: solo_justification
+model_answer: import statistics and writing statistics.median, because the module name sits right next to the function,
+  so anyone reading line 40 knows where it comes from; import * hides the origin of every name.
+hints:
+  conceptual: Code is read far more often than it is written.
+  locational: Which option shows the module name at the point where the function is used?
+  specific: A star import brings in every name silently, so you can't tell where a name came from.
+questions:
+- ask: Which style shows the module name next to the function?
+  accept:
+  - statistics.median
+  - first
+  - import statistics
+worked_example:
+  steps:
+  - code: |-
+      import csv
+      reader = csv.reader(f)
+    explain: The module name tells the reader where reader comes from.

@@ -1,0 +1,40 @@
+id: m1.type.04
+type: trace_state
+module: M1
+topic: m1_types
+difficulty: 3
+prompt: Fill in each variable's value after line 4. Write text values with quotes, e.g. 'ab'.
+code: |
+  a = "7"
+  b = int(a) * 2
+  c = a * 2
+  d = float(b) / 4
+trace:
+  after_line: 4
+  vars:
+    a: '''7'''
+    b: '14'
+    c: '''77'''
+    d: '3.5'
+hints:
+  conceptual: Track the type as well as the value on each line.
+  locational: Line 2 converts before multiplying; line 3 does not.
+  specific: b = 7*2 = 14; c = '7' repeated = '77'; d = 14.0 / 4 = 3.5.
+questions:
+- ask: Is c a number or text?
+  accept:
+  - text
+  - str
+  - string
+- ask: What is b?
+  accept:
+  - '14'
+worked_example:
+  steps:
+  - code: b = int(a) * 2
+    explain: '14'
+  - code: c = a * 2
+    explain: '''77'''
+  - code: d = float(b) / 4
+    explain: '3.5'
+rubric: null

@@ -1,0 +1,27 @@
+{% extends "layout.html" %}
+{% block title %}Consent{% endblock %}
+{% block main %}
+<div class="narrow" style="padding-top:28px">
+  {% include "_stepper.html" %}
+  <h1>Before we start: taking part in the study</h1>
+  {% if error %}<div class="error" role="alert">{{ error }}</div>{% endif %}
+  <div class="card">
+    <p>Quilt is a research study on whether withdrawing AI help over time leads to skills that last. Please read this before agreeing.</p>
+    <h3>What we collect</h3>
+    <p>Everything you do in your learning sessions is logged: your answers, <strong>the code you type</strong>, <strong>every message from your companion and the assistant</strong>, and whether you engaged with them, plus timing and when you're idle. <strong>We detect when text is pasted into the editor</strong> and record it. We also collect your answers to a short profile, questionnaires and tests.</p>
+    <h3>How it's used</h3>
+    <p>For research only. Analysis files use a random ID, not your name or email. Free-text answers are marked by an AI model (OpenAI) under that random ID.</p>
+    <h3>How long we keep it</h3>
+    <p>For the length of the study and its analysis, then it's deleted or fully anonymised.</p>
+    <h3>Your rights</h3>
+    <p>Taking part is voluntary. You can withdraw at any time from Settings, with no penalty, and you'll be removed from the analysis. You can download your data at any time.</p>
+    <h3>Contact</h3>
+    <p>Questions about the study or your data: <a href="mailto:{{ contact_email }}">{{ contact_email }}</a>.</p>
+    <p class="small muted">Consent version 2.0. We record the version, the time and your IP address when you agree.</p>
+    <form method="post" action="/onboarding/1">
+      <div class="field"><label style="font-weight:500"><input type="checkbox" name="agree" value="yes" required> I have read this and I agree to take part.</label></div>
+      <button class="btn" type="submit">I agree, continue</button>
+    </form>
+  </div>
+</div>
+{% endblock %}

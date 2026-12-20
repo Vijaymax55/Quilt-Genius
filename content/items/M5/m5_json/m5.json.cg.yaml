@@ -1,0 +1,32 @@
+id: m5.json.cg
+type: explain_plain
+module: M5
+topic: m5_json
+difficulty: 2
+comprehension_gate: true
+prompt: Explain what this code calculates and how the JSON becomes usable.
+code: |
+  with open('orders.json') as f:
+      orders = json.load(f)
+  open_total = sum(o['value'] for o in orders if o['status'] == 'open')
+rubric: solo_explain
+model_answer: It computes the total value of open orders, because json.load turns the file into a list of dictionaries
+  and the sum adds the value of each open one.
+hints:
+  conceptual: Say what the code is for, not what each line does word by word.
+  locational: 'Start from the result: what does the last line produce?'
+  specific: 'Connect the lines: how does each one contribute to that result?'
+questions:
+- ask: What is the final thing this code produces?
+  accept:
+  - list
+  - total
+  - dict
+  - count
+  - value
+  - fee
+  - result
+worked_example:
+  steps:
+  - code: 'with open(''orders.json'') as f:'
+    explain: Begin with the purpose, then say how the lines combine to achieve it.

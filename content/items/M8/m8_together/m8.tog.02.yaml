@@ -1,0 +1,61 @@
+id: m8.tog.02
+type: fix_defect
+module: M8
+topic: m8_together
+difficulty: 3
+prompt: '`flag_large(amounts, path)` should return the amounts above the threshold in a JSON settings file. The
+  settings file stores the threshold as text (`"100"`), and the comparison crashes. Fix it.'
+starter: |
+  import json
+
+  def load_threshold(path):
+      with open(path) as f:
+          settings = json.load(f)
+      return settings["threshold"]
+
+  def flag_large(amounts, path):
+      limit = load_threshold(path)
+      return [a for a in amounts if a > limit]
+solution: |
+  import json
+
+  def load_threshold(path):
+      with open(path) as f:
+          settings = json.load(f)
+      return float(settings["threshold"])
+
+  def flag_large(amounts, path):
+      limit = load_threshold(path)
+      return [a for a in amounts if a > limit]
+tests:
+- name: t1
+  description: 150 and 100.5 are above 100
+  setup: 'open("config.json", "w").write(''{"threshold": "100"}'')'
+  check: flag_large([50, 150, 100.5], "config.json")
+  expect:
+  - 150
+  - 100.5
+- name: t2
+  description: threshold 10
+  setup: 'open("config.json", "w").write(''{"threshold": "10"}'')'
+  check: flag_large([5, 20], "config.json")
+  expect:
+  - 20
+hints:
+  conceptual: Comparing a number with text raises TypeError.
+  locational: What type does load_threshold return for the value "100"?
+  specific: Convert the threshold to a number where it is loaded, so every caller gets a number.
+questions:
+- ask: What type is the threshold in the file?
+  accept:
+  - text
+  - str
+  - string
+- ask: Which function should convert it?
+  accept:
+  - load_threshold
+worked_example:
+  steps:
+  - code: return float(settings["limit"])
+    explain: Convert at the boundary, where the data comes in.
+rubric: null

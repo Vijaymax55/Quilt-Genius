@@ -1,0 +1,37 @@
+id: m0.err.04
+type: find_defect
+module: M0
+topic: m0_error_anatomy
+difficulty: 3
+prompt: Which line fails, and why?
+code: |
+  name = "Asha"
+  age = 41
+  message = name + " is " + age
+  print(message)
+traceback: |-
+  Traceback (most recent call last):
+    File "card.py", line 3, in <module>
+      message = name + " is " + age
+  TypeError: can only concatenate str (not "int") to str
+defect_line: 3
+rubric: solo_reason
+model_answer: Line 3 joins text with the number age; + cannot join a string and an int, so age must be converted
+  with str(age).
+hints:
+  conceptual: TypeError means an operation got a kind of value it cannot work with.
+  locational: The traceback points at line 3. What kinds of value are being joined with + there?
+  specific: name and " is " are text; age is a whole number. + cannot join text and a number.
+questions:
+- ask: What type is age?
+  accept:
+  - int
+  - number
+  - integer
+- ask: Can + join text and a number?
+  accept:
+  - 'no'
+worked_example:
+  steps:
+  - code: message = name + " is " + str(age)
+    explain: Converting age to text first makes every piece a string.

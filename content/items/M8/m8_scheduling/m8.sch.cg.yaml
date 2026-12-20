@@ -1,0 +1,28 @@
+id: m8.sch.cg
+type: explain_plain
+module: M8
+topic: m8_scheduling
+difficulty: 3
+comprehension_gate: true
+prompt: A scheduler runs this script every hour. Explain what it does and why it's safe to run that often.
+code: |
+  from datetime import datetime, timedelta
+  last_run = datetime.fromisoformat(open("last_run.txt").read().strip())
+  if datetime.now() - last_run >= timedelta(hours=24):
+      send_daily_summary()
+      open("last_run.txt", "w").write(datetime.now().isoformat())
+rubric: solo_explain
+model_answer: It reads when the summary was last sent and only sends it again if at least 24 hours have passed,
+  then records the new time, so a scheduler can run it every hour without sending duplicates.
+hints:
+  conceptual: What does last_run.txt remember?
+  locational: When does the send actually happen?
+  specific: Link the check and the saved time to avoiding duplicates.
+questions:
+- ask: How long must pass before it sends again?
+  accept:
+  - '24'
+worked_example:
+  steps:
+  - code: 'if now - last_run >= timedelta(hours=24):'
+    explain: Explain the purpose, then the guard.

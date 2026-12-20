@@ -1,0 +1,36 @@
+id: m0.err.03
+type: fix_defect
+module: M0
+topic: m0_error_anatomy
+difficulty: 2
+prompt: This was meant to print the total of the two invoices, but it crashes with a NameError. Fix it.
+starter: |
+  invoice_a = 120
+  invoice_b = 80
+  print(invoice_a + invoice_c)
+solution: |
+  invoice_a = 120
+  invoice_b = 80
+  print(invoice_a + invoice_b)
+tests:
+- name: t1
+  description: prints 200
+  setup: ''
+  check: __stdout__.strip()
+  expect: '200'
+hints:
+  conceptual: A NameError means the code uses a name that was never created.
+  locational: Look at the names used on line 3 and the names created on lines 1 and 2.
+  specific: invoice_c does not exist; the second invoice is called invoice_b.
+questions:
+- ask: Which name on line 3 was never created?
+  accept:
+  - invoice_c
+- ask: What should it be?
+  accept:
+  - invoice_b
+worked_example:
+  steps:
+  - code: print(invoice_a + invoice_b)
+    explain: Use the names that actually exist.
+rubric: null

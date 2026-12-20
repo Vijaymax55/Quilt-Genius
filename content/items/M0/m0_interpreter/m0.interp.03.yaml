@@ -1,0 +1,32 @@
+id: m0.interp.03
+type: write_code
+module: M0
+topic: m0_interpreter
+difficulty: 1
+prompt: Write one line that prints the text `Hello, team` exactly.
+starter: |
+  # print the greeting
+solution: |
+  print("Hello, team")
+tests:
+- name: t1
+  description: prints Hello, team
+  setup: ''
+  check: __stdout__.strip()
+  expect: Hello, team
+hints:
+  conceptual: print shows whatever you put inside its brackets.
+  locational: The text needs to be inside quotes, inside the brackets.
+  specific: Put the exact words, comma included, between quotes inside print( ).
+questions:
+- ask: What function shows text on screen?
+  accept:
+  - print
+- ask: What must go around the words so Python treats them as text?
+  accept:
+  - quote
+worked_example:
+  steps:
+  - code: print("Hello, team")
+    explain: print is the instruction; the quotes mark the exact text to show.
+rubric: null

@@ -1,0 +1,60 @@
+id: m9.own.03
+type: fix_defect
+module: M9
+topic: m9_tests_ownership
+difficulty: 3
+prompt: An AI wrote `initials(name)`. Your tests at the bottom describe what you need, and they fail. Fix the function
+  so your tests pass.
+starter: |
+  def initials(name):
+      parts = name.split()
+      return parts[0][0] + parts[1][0]
+
+  assert initials("Grace Hopper") == "GH"
+  assert initials("Ada") == "A"
+  assert initials("mary ann evans") == "ME"
+solution: |
+  def initials(name):
+      parts = name.split()
+      first = parts[0][0]
+      last = parts[-1][0] if len(parts) > 1 else ""
+      return (first + last).upper()
+
+  assert initials("Grace Hopper") == "GH"
+  assert initials("Ada") == "A"
+  assert initials("mary ann evans") == "ME"
+tests:
+- name: t1
+  description: Grace Hopper -> GH
+  setup: ''
+  check: initials("Grace Hopper")
+  expect: GH
+- name: t2
+  description: a single name -> one initial
+  setup: ''
+  check: initials("Ada")
+  expect: A
+- name: t3
+  description: lower case, three names -> first and last initial in capitals
+  setup: ''
+  check: initials("mary ann evans")
+  expect: ME
+hints:
+  conceptual: Your tests are the requirement. Read each one and ask what the function must do to pass it.
+  locational: Which test fails first, and what does the function assume there?
+  specific: Use the first and the last name (not the second), cope with a single name, and return capitals.
+questions:
+- ask: Which name's initial should be used for 'mary ann evans'?
+  accept:
+  - last
+  - evans
+- ask: Should the result be in capitals?
+  accept:
+  - 'yes'
+worked_example:
+  steps:
+  - code: parts[-1]
+    explain: Position -1 is the last item, however many names there are.
+  - code: .upper()
+    explain: Make the result match the tests' capitals.
+rubric: null

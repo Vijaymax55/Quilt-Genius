@@ -1,0 +1,32 @@
+id: m5.csv.cg
+type: explain_plain
+module: M5
+topic: m5_csv
+difficulty: 2
+comprehension_gate: true
+prompt: Explain what this code produces and how it reads the file.
+code: |
+  with open('staff.csv') as f:
+      rows = list(csv.DictReader(f))
+  ops = [r['name'] for r in rows if r['team'] == 'Ops']
+rubric: solo_explain
+model_answer: It builds a list of the names of staff in the Ops team, because DictReader turns each CSV row into
+  a dictionary keyed by the header and the filter keeps Ops rows.
+hints:
+  conceptual: Say what the code is for, not what each line does word by word.
+  locational: 'Start from the result: what does the last line produce?'
+  specific: 'Connect the lines: how does each one contribute to that result?'
+questions:
+- ask: What is the final thing this code produces?
+  accept:
+  - list
+  - total
+  - dict
+  - count
+  - value
+  - fee
+  - result
+worked_example:
+  steps:
+  - code: 'with open(''staff.csv'') as f:'
+    explain: Begin with the purpose, then say how the lines combine to achieve it.

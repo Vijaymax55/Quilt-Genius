@@ -1,0 +1,20 @@
+module: M3
+items:
+- id: m3.gate.01
+  type: trace_state
+  module: M3
+  topic: m3_nesting
+  difficulty: 3
+  prompt: Fill in each variable's value after the loops have finished (line 6).
+  code: |
+    weeks = [[2, 0, 3], [1, 4]]
+    busy = 0
+    for week in weeks:
+        for d in week:
+            if d > 1:
+                busy = busy + 1
+  trace:
+    after_line: 6
+    vars:
+      busy: '3'
+      d: '4'

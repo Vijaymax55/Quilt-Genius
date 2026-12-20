@@ -1,0 +1,32 @@
+id: m2.dict.cg
+type: explain_plain
+module: M2
+topic: m2_dicts
+difficulty: 2
+comprehension_gate: true
+prompt: Explain what this code produces and how.
+code: |
+  by_team = {}
+  for person in staff:
+      by_team.setdefault(person['team'], []).append(person['name'])
+rubric: solo_explain
+model_answer: It builds a dictionary that groups staff names by team, so each team key holds a list of its members,
+  because each person's name is appended to their team's list.
+hints:
+  conceptual: Say what the code is for, not what each line does word by word.
+  locational: 'Start from the result: what does the last line produce?'
+  specific: 'Connect the lines: how does each one contribute to that result?'
+questions:
+- ask: What is the final thing this code produces?
+  accept:
+  - list
+  - total
+  - dict
+  - count
+  - value
+  - fee
+  - result
+worked_example:
+  steps:
+  - code: by_team = {}
+    explain: Begin with the purpose, then say how the lines combine to achieve it.

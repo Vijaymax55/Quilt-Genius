@@ -1,0 +1,53 @@
+id: m3.loop.03
+type: write_code
+module: M3
+topic: m3_loops
+difficulty: 2
+prompt: '`temps` is a list of daily temperatures. Store the number of days at 30 or above in `hot_days` using a
+  loop.'
+starter: |
+  # temps is already defined
+solution: |
+  hot_days = 0
+  for t in temps:
+      if t >= 30:
+          hot_days = hot_days + 1
+tests:
+- name: t1
+  description: two hot days
+  setup: temps = [28, 30, 31, 25]
+  check: hot_days
+  expect: 2
+- name: t2
+  description: none
+  setup: temps = [10, 12]
+  check: hot_days
+  expect: 0
+- name: t3
+  description: empty list
+  setup: temps = []
+  check: hot_days
+  expect: 0
+hints:
+  conceptual: Counting means starting at zero and adding one each time something matches.
+  locational: You need a for loop over temps with an if inside.
+  specific: Start a counter at zero; for each temperature that is 30 or more, increase the counter by one.
+questions:
+- ask: What should the counter start at?
+  accept:
+  - '0'
+  - zero
+- ask: Which comparison means '30 or above'?
+  accept:
+  - '>='
+worked_example:
+  steps:
+  - code: hot_days = 0
+    explain: Counter starts at zero.
+  - code: 'for t in temps:'
+    explain: Each day.
+  - code: '    if t >= 30:'
+    explain: Only hot days.
+  - code: '        hot_days = hot_days + 1'
+    explain: Count it.
+rubric: null

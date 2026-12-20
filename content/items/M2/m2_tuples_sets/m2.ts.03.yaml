@@ -1,0 +1,50 @@
+id: m2.ts.03
+type: write_code
+module: M2
+topic: m2_tuples_sets
+difficulty: 2
+prompt: '`this_month` and `last_month` are lists of customer names. Store the customers who bought this month but
+  NOT last month in `new_customers`, as a set.'
+starter: |
+  # this_month and last_month are already defined
+solution: |
+  new_customers = set(this_month) - set(last_month)
+tests:
+- name: t1
+  description: one new customer
+  setup: |-
+    this_month = ['Ann', 'Bo', 'Cy']
+    last_month = ['Ann', 'Cy']
+  check: sorted(new_customers)
+  expect:
+  - Bo
+- name: t2
+  description: everyone returning
+  setup: |-
+    this_month = ['Ann']
+    last_month = ['Ann', 'Bo']
+  check: sorted(new_customers)
+  expect: []
+- name: t3
+  description: result is a set
+  setup: |-
+    this_month = ['Ann', 'Ann']
+    last_month = []
+  check: type(new_customers).__name__
+  expect: set
+hints:
+  conceptual: 'Sets can be subtracted: A - B keeps what is in A but not in B.'
+  locational: Both inputs are lists. Turn each into a set first.
+  specific: Convert both lists to sets, then take this month's set minus last month's set.
+questions:
+- ask: Which set operation keeps items in one set but not the other?
+  accept:
+  - '-'
+  - minus
+  - difference
+  - subtract
+worked_example:
+  steps:
+  - code: new_customers = set(this_month) - set(last_month)
+    explain: Set difference keeps only names not seen last month.
+rubric: null

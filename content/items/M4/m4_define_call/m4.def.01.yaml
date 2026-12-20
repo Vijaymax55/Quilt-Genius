@@ -1,0 +1,34 @@
+id: m4.def.01
+type: predict_output
+module: M4
+topic: m4_define_call
+difficulty: 1
+prompt: What does this print?
+code: |
+  def greet(name):
+      return 'Hello, ' + name
+
+  print(greet('Asha'))
+  print(greet('Ben'))
+answer: |-
+  Hello, Asha
+  Hello, Ben
+hints:
+  conceptual: A def only defines a function; it runs each time it is called.
+  locational: Lines 4 and 5 each call greet with a different name.
+  specific: Each call returns 'Hello, ' joined with the name given, and print shows it.
+questions:
+- ask: How many times is greet called?
+  accept:
+  - '2'
+  - two
+- ask: What does the first call return?
+  accept:
+  - hello, asha
+worked_example:
+  steps:
+  - code: 'def greet(name):'
+    explain: Defines the function; nothing runs yet.
+  - code: greet('Asha')
+    explain: Returns 'Hello, Asha'.
+rubric: null

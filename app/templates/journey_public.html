@@ -1,0 +1,67 @@
+{% extends "layout.html" %}
+{% from "partials/icons.html" import icon %}
+{% block title %}The journey{% endblock %}
+{% block bodyclass %}page-journey{% endblock %}
+{% block main %}
+<header class="page-head">
+  <div>
+    <span class="kicker">{{ icon("map") }} How it works</span>
+    <h1>Continuous learning with adaptive, personalised help</h1>
+    <p>Lots of help early. Less as you show you can manage. By the end it's mostly you.</p>
+  </div>
+  <div class="art" aria-hidden="true">
+    <svg viewBox="-12 -14 324 230">
+      <path d="M20 180C70 180 70 120 120 120S170 60 220 60s40-30 60-36" fill="none" stroke="var(--tint)" stroke-width="5" stroke-linecap="round" stroke-dasharray="2 12"/>
+      {% for x, y, r in [(20,180,16),(120,120,12),(220,60,8),(280,24,4)] %}<circle cx="{{ x }}" cy="{{ y }}" r="{{ r + 8 }}" fill="var(--surface)" stroke="var(--tint-mid)" stroke-width="3"/><circle cx="{{ x }}" cy="{{ y }}" r="{{ r }}" fill="var(--accent)" opacity=".85"/>{% endfor %}
+      <path d="M272 8v16l10-4z" fill="var(--tint)"/><path d="M272 8v26" stroke="var(--tint)" stroke-width="2.5"/>
+    </svg>
+  </div>
+</header>
+
+{% set rows = [
+  ("Start", "Create an account, pick and name your companion. Your first question is seconds away.", 100, "flag"),
+  ("The basics", "How code runs; values and state. Help starts with full worked examples.", 90, "book"),
+  ("Building blocks", "Collections, control flow, functions. Worked examples turn into hints. Each module ends with a checkpoint.", 65, "steps"),
+  ("Real data", "Data in and out, then errors, debugging and tests on code you didn't write.", 45, "bug"),
+  ("Real work", "Libraries and the outside world; automating everyday tasks. Your companion mostly asks questions.", 25, "rocket"),
+  ("Next level", "Reading AI-generated code: specifying, reviewing, spotting plausible-but-wrong output.", 10, "spec"),
+  ("Final project", "Build something small of your own, then show you can explain and fix it on your own.", 0, "trophy")] %}
+<section class="band">
+  <ol class="tl">
+    {% for when, what, help, ic in rows %}
+    <li class="reveal">
+      <span class="node" title="{{ help }}% help available"><svg viewBox="0 0 58 58"><circle class="bg" cx="29" cy="29" r="24"/>
+        <circle class="fg" cx="29" cy="29" r="24" stroke-dasharray="{{ (150.8 * help / 100)|round(1) }} 151"/></svg></span>
+      <div class="card2"><strong>{{ icon(ic) }} {{ when }}</strong>{{ what }}</div>
+      <span class="pct">{{ help }}% help</span>
+    </li>
+    {% endfor %}
+  </ol>
+</section>
+
+<section class="band">
+  <h2 class="reveal">Your rhythm</h2>
+  <div class="tiles">
+    <div class="tile reveal"><span class="ico">{{ icon("clock") }}</span><span class="big">Minutes</span><h3>Bite-sized</h3><p>Short sessions that fit any day.</p></div>
+    <div class="tile reveal"><span class="ico">{{ icon("refresh") }}</span><span class="big">Warm-up</span><h3>Every session</h3><p>Old topics first: retrieving them is what makes them last.</p></div>
+    <div class="tile reveal"><span class="ico">{{ icon("calendar") }}</span><span class="big">No deadlines</span><h3>Your pace</h3><p>Learn whenever suits you. Your progress is always saved.</p></div>
+  </div>
+</section>
+
+<section class="band">
+  <h2 class="reveal">One question, two ways</h2>
+  <div class="tiles" style="grid-template-columns:1fr 1fr">
+    <div class="tile reveal"><span class="ico">{{ icon("book") }}</span><h3>Early on</h3><p>“What does this six-line program print?” Your companion shows a complete worked example, explains each step, and asks you to type it yourself.</p></div>
+    <div class="tile reveal"><span class="ico">{{ icon("question") }}</span><h3>Later</h3><p>The same kind of question. Now your companion only asks things like <em>“What is total when line 2 runs?”</em> The thinking is yours.</p></div>
+  </div>
+</section>
+
+<section class="band">
+  <div class="tiles" style="grid-template-columns:repeat(auto-fit,minmax(300px,1fr))">
+    <div class="tile reveal"><span class="ico">{{ icon("lock") }}</span><h3>Checkpoints</h3><p>Each module ends with one question you answer alone: no hints, no skipping, and coins can't skip it. Don't pass? A few more questions on your weakest topic, then try again.</p></div>
+    <div class="tile reveal"><span class="ico">{{ icon("shield") }}</span><h3>Capstone and defence</h3><p>Build a small project with help available. Then show it's yours: explain a function we point at, and fix a bug we slip into your code.</p></div>
+  </div>
+</section>
+<section class="cta reveal"><h2>Ready for your first challenge?</h2><a class="btn" href="/signup">Create account</a></section>
+{% endblock %}
+{% block scripts %}<script src="/static/js/reveal.js" defer></script>{% endblock %}

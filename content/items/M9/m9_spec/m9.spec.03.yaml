@@ -1,0 +1,55 @@
+id: m9.spec.03
+type: write_spec
+module: M9
+topic: m9_spec
+difficulty: 3
+prompt: You need a function `split_name(full)` that splits a person's full name into a first name and the rest.
+  Write a specification an AI can act on. The checks below show the cases it must handle.
+solution: |
+  def split_name(full):
+      parts = full.strip().split(" ", 1)
+      return (parts[0], parts[1] if len(parts) > 1 else "")
+tests:
+- name: t1
+  description: '''Ada Lovelace'' -> (''Ada'', ''Lovelace'')'
+  setup: ''
+  check: split_name("Ada Lovelace")
+  expect:
+  - Ada
+  - Lovelace
+- name: t2
+  description: 'middle names stay with the rest: ''Mary Ann Evans'' -> (''Mary'', ''Ann Evans'')'
+  setup: ''
+  check: split_name("Mary Ann Evans")
+  expect:
+  - Mary
+  - Ann Evans
+- name: t3
+  description: one name, with spaces around it -> ('Cher', '')
+  setup: ''
+  check: split_name("  Cher ")
+  expect:
+  - Cher
+  - ''
+hints:
+  conceptual: The edge cases are where AI-written code usually goes wrong.
+  locational: What should happen with three names? With only one?
+  specific: Say that surrounding spaces are removed, only the first space splits, and a single name gives an empty
+    second part; say what is returned.
+questions:
+- ask: Where does a middle name go?
+  accept:
+  - rest
+  - second
+  - last
+- ask: What is the second part for a single name?
+  accept:
+  - empty
+  - ''''''
+  - nothing
+worked_example:
+  steps:
+  - code: Return a pair (first, rest). Strip spaces first. Split at the first space only. If there is no space,
+      rest is ''.
+    explain: Each sentence pins down one behaviour the checks test.
+rubric: null

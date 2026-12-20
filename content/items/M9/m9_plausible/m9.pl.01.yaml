@@ -1,0 +1,25 @@
+id: m9.pl.01
+type: predict_output
+module: M9
+topic: m9_plausible
+difficulty: 2
+prompt: An AI told you this code "rounds halves up". What does it actually print?
+code: |
+  print(round(2.5), round(3.5), round(0.125, 2))
+hints:
+  conceptual: Python rounds exact halves to the nearest even number, and some decimals can't be stored exactly.
+  locational: Which even number is nearest to 2.5? To 3.5?
+  specific: 2.5 goes to 2, 3.5 goes to 4, and 0.125 rounds to the even last digit.
+questions:
+- ask: Does round(2.5) give 3?
+  accept:
+  - 'no'
+- ask: Which way does Python round halves?
+  accept:
+  - even
+worked_example:
+  steps:
+  - code: round(4.5)
+    explain: 'Gives 4, the nearest even number: not what most people expect.'
+answer: 2 4 0.12
+rubric: null

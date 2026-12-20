@@ -1,0 +1,14 @@
+# Companion registry. Adding a species = one entry here, then `make pets`. No code change.
+# Every species is pedagogically identical: same policy, same copy, same timing. Only look and name differ.
+# features: ears, head (default|wide|wool|bot|muse), marks, muzzle, eyes, tail, limbs, feet
+species:
+  - {id: cat,    label: Cat,    body: "#f6b07a", belly: "#fff4e8", accent: "#ff9fb4", dark: "#8a4f30", eye: "#2f9a62",
+     features: {ears: cat, muzzle: cat, tail: curl, marks: tabby}}
+  - {id: dog,    label: Dog,    body: "#eab47e", belly: "#fff6ea", accent: "#ff9fb4", dark: "#7a4a2c", eye: "#3a2216",
+     features: {ears: flop, muzzle: dog, tail: wag, marks: spots}}
+  - {id: rabbit, label: Rabbit, body: "#f7efea", belly: "#ffffff", accent: "#ffadc2", dark: "#b0938c", eye: "#7a3b2a",
+     features: {ears: long, muzzle: small, tail: puff}}
+  - {id: bot,    label: Bot,    body: "#cdd6ee", belly: "#eef2fc", accent: "#7d8bff", dark: "#262b4d", eye: "#6ff3ff",
+     mouth: "#6ff3ff", smile: "#6ff3ff", features: {head: bot, ears: bot, eyes: bot, muzzle: none, tail: none}}
+  - {id: muse,   label: Muse,   body: "#b49cff", belly: "#ffe9f6", accent: "#ff8fc8", dark: "#6a4fc9", eye: "#3b1f6e",
+     aurora: ["#a58bff", "#ff9ad5", "#ffd49a"], features: {head: muse, ears: muse, muzzle: none, tail: none}}

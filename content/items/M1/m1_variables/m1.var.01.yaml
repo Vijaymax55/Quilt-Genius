@@ -1,0 +1,32 @@
+id: m1.var.01
+type: predict_output
+module: M1
+topic: m1_variables
+difficulty: 1
+prompt: What does this print?
+code: |
+  a = 5
+  b = a
+  a = 8
+  print(b)
+answer: '5'
+hints:
+  conceptual: Assignment copies the current value into the name on the left; it does not link the two names forever.
+  locational: Line 2 is the moment b gets its value. What is a at that moment?
+  specific: b got 5 on line 2. Changing a on line 3 does not change b.
+questions:
+- ask: What is a when line 2 runs?
+  accept:
+  - '5'
+- ask: Does line 3 change b?
+  accept:
+  - 'no'
+worked_example:
+  steps:
+  - code: a = 5
+    explain: a holds 5.
+  - code: b = a
+    explain: 'b gets the value a has now: 5.'
+  - code: a = 8
+    explain: a changes; b keeps 5.
+rubric: null

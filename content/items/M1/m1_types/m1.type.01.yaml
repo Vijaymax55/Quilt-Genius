@@ -1,0 +1,30 @@
+id: m1.type.01
+type: predict_output
+module: M1
+topic: m1_types
+difficulty: 1
+prompt: What does this print?
+code: |
+  x = "5"
+  y = "3"
+  print(x + y)
+answer: '53'
+hints:
+  conceptual: + on two pieces of text joins them; it does not add numbers.
+  locational: Are x and y numbers or text?
+  specific: Both are text, so + joins "5" and "3" into "53".
+questions:
+- ask: Is x a number or text?
+  accept:
+  - text
+  - str
+  - string
+- ask: What does + do with two pieces of text?
+  accept:
+  - join
+  - concat
+worked_example:
+  steps:
+  - code: print(x + y)
+    explain: 'Text + text joins the characters: 53.'
+rubric: null

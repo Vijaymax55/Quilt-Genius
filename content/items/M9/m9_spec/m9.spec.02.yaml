@@ -1,0 +1,27 @@
+id: m9.spec.02
+type: choose_shape
+module: M9
+topic: m9_spec
+difficulty: 1
+prompt: Which instruction to an AI is more likely to produce code you can trust?
+choices:
+- '"Write code to clean the emails."'
+- '"Write a function clean_email(text) that removes spaces at both ends and makes it lower case; return the result;
+  examples: ''  Asha@X.com '' -> ''asha@x.com''."'
+answer: 1
+rubric: solo_justification
+model_answer: The second, because it names the function, its input and output, exactly what cleaning means and gives
+  an example, so the result can be checked rather than guessed.
+hints:
+  conceptual: An AI fills gaps with guesses.
+  locational: Which option says exactly what clean means?
+  specific: The precise one names the input, the output, the rules and an example you can check against.
+questions:
+- ask: Which option includes an example?
+  accept:
+  - second
+  - '2'
+worked_example:
+  steps:
+  - code: name + inputs + output + rule + example
+    explain: The ingredients of a checkable specification.

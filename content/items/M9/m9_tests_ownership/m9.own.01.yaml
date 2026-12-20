@@ -1,0 +1,96 @@
+id: m9.own.01
+type: write_code
+module: M9
+topic: m9_tests_ownership
+difficulty: 3
+prompt: An AI wrote `vat_total(net)`, which should add 20% VAT and round to 2 decimal places. Write a function `check(fn)`
+  containing `assert` statements that **pass** for a correct version and **fail** for versions that forget to round
+  or forget the VAT. (`check` receives the function to test.)
+starter: |
+  def check(fn):
+      # write asserts that call fn(...)
+      pass
+solution: |
+  def check(fn):
+      assert fn(100) == 120
+      assert fn(19.99) == 23.99
+tests:
+- name: t1
+  description: a correct version passes your check
+  setup: |
+    def _raises(f, *a):
+        try:
+            f(*a)
+            return False
+        except AssertionError:
+            return True
+
+    def good_vat(net):
+        return round(net * 1.2, 2)
+
+    def unrounded_vat(net):
+        return net * 1.2
+
+    def no_vat(net):
+        return net
+  check: _raises(check, good_vat)
+  expect: false
+- name: t2
+  description: a version that forgets to round fails your check
+  setup: |
+    def _raises(f, *a):
+        try:
+            f(*a)
+            return False
+        except AssertionError:
+            return True
+
+    def good_vat(net):
+        return round(net * 1.2, 2)
+
+    def unrounded_vat(net):
+        return net * 1.2
+
+    def no_vat(net):
+        return net
+  check: _raises(check, unrounded_vat)
+  expect: true
+- name: t3
+  description: a version that forgets VAT fails your check
+  setup: |
+    def _raises(f, *a):
+        try:
+            f(*a)
+            return False
+        except AssertionError:
+            return True
+
+    def good_vat(net):
+        return round(net * 1.2, 2)
+
+    def unrounded_vat(net):
+        return net * 1.2
+
+    def no_vat(net):
+        return net
+  check: _raises(check, no_vat)
+  expect: true
+hints:
+  conceptual: A good test catches the mistakes you can imagine, not just one easy case.
+  locational: Which input would give a long decimal if it weren't rounded?
+  specific: Use one round number to catch missing VAT, and one awkward amount (like 19.99) whose exact rounded answer
+    you've worked out.
+questions:
+- ask: What is 100 plus 20% VAT?
+  accept:
+  - '120'
+- ask: Would 100 alone catch a missing round?
+  accept:
+  - 'no'
+worked_example:
+  steps:
+  - code: |-
+      def check(fn):
+          assert fn(10) == 12
+    explain: One assert per behaviour you want to guarantee.
+rubric: null

@@ -1,0 +1,53 @@
+id: m2.list.03
+type: write_code
+module: M2
+topic: m2_lists
+difficulty: 2
+prompt: '`amounts` is a list of invoice amounts (already defined). Store the total of all amounts over 100 in `big_total`.'
+starter: |
+  # amounts is already defined
+solution: |
+  big_total = 0
+  for a in amounts:
+      if a > 100:
+          big_total = big_total + a
+tests:
+- name: t1
+  description: 120 and 240 count; 85 does not
+  setup: amounts = [120, 85, 240]
+  check: big_total
+  expect: 360
+- name: t2
+  description: nothing over 100 gives 0
+  setup: amounts = [10, 100]
+  check: big_total
+  expect: 0
+- name: t3
+  description: an empty list gives 0
+  setup: amounts = []
+  check: big_total
+  expect: 0
+hints:
+  conceptual: Start a running total at zero, visit every amount, and add only the ones that qualify.
+  locational: You need a loop over amounts with a condition inside it.
+  specific: Use a for loop over the list; inside it, check whether the amount is greater than 100 before adding
+    it to the total.
+questions:
+- ask: What should the running total start at?
+  accept:
+  - '0'
+  - zero
+- ask: Is an amount of exactly 100 'over 100'?
+  accept:
+  - 'no'
+worked_example:
+  steps:
+  - code: big_total = 0
+    explain: Start the total at zero.
+  - code: 'for a in amounts:'
+    explain: Visit each amount in turn.
+  - code: '    if a > 100:'
+    explain: Only amounts strictly over 100 count.
+  - code: '        big_total = big_total + a'
+    explain: Add it to the total.
+rubric: null

@@ -1,0 +1,33 @@
+id: m8.file.03
+type: predict_output
+module: M8
+topic: m8_files_scripts
+difficulty: 2
+prompt: What does this print?
+code: |
+  with open("todo.txt", "w") as f:
+      f.write("draft report\nemail Sam\n")
+  with open("todo.txt") as f:
+      lines = f.readlines()
+  print(len(lines), lines[1].strip().upper())
+hints:
+  conceptual: readlines() gives a list with one entry per line, each still ending in a newline.
+  locational: How many lines were written, and what is at position 1?
+  specific: Two lines; position 1 is the second one, stripped and upper-cased.
+questions:
+- ask: How many lines are in the file?
+  accept:
+  - '2'
+  - two
+- ask: Which line is position 1?
+  accept:
+  - second
+  - email
+worked_example:
+  steps:
+  - code: f.readlines()
+    explain: A list of lines.
+  - code: lines[1].strip().upper()
+    explain: The second line, cleaned and in capitals.
+answer: 2 EMAIL SAM
+rubric: null

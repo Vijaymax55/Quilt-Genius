@@ -1,0 +1,29 @@
+id: m8.file.cg
+type: explain_plain
+module: M8
+topic: m8_files_scripts
+difficulty: 2
+comprehension_gate: true
+prompt: Explain what this script is for.
+code: |
+  from pathlib import Path
+  for p in Path("invoices").glob("*.txt"):
+      text = p.read_text()
+      if "PAID" not in text:
+          print("unpaid:", p.name)
+rubric: solo_explain
+model_answer: It goes through every text file in the invoices folder, reads each one, and prints the names of those
+  that don't contain PAID, so it builds a quick list of unpaid invoices without opening each file by hand.
+hints:
+  conceptual: What job does it save you from doing manually?
+  locational: Which files does glob pick out?
+  specific: Connect the loop, the check and the print to that job.
+questions:
+- ask: Which files does it look at?
+  accept:
+  - txt
+  - invoices
+worked_example:
+  steps:
+  - code: Path("invoices").glob("*.txt")
+    explain: Purpose first, then how the parts combine.

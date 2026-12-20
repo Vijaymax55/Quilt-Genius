@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block title %}Quilt{% endblock %} · Quilt</title>
+<meta name="description" content="Quilt: a modern way to learn Python for all your basic needs, with a companion who helps you think it through.">
+<script>(function(){var d=document.documentElement;d.classList.add("js");var t=localStorage.getItem("quilt-theme");if(t)d.dataset.theme=t;})();</script>
+<link rel="stylesheet" href="/static/css/app.css">
+<link rel="stylesheet" href="/static/css/pages.css">
+{% block head %}{% endblock %}
+</head>
+<body class="{% block bodyclass %}{% endblock %}">
+<a class="sr-only" href="#main">Skip to content</a>
+{% block nav %}
+<header class="wrap site-nav">
+  <a class="brand" href="/">Quilt</a>
+  <nav class="links" aria-label="Main">
+    {% if me and me.onboarding_step > 6 %}
+      <a href="/learn">Learn</a><a href="/map">Map</a><a href="/pet" class="nav-pet">My pet</a>
+    {% else %}
+      <a href="/about">About</a><a href="/journey">How it works</a><a href="/curriculum">Curriculum</a>
+    {% endif %}
+    {% if not me %}<a href="/login">Sign in</a><a class="btn" href="/signup">Start free</a>{% endif %}
+    <button class="theme-switch" type="button" role="switch" aria-checked="false" aria-label="Dark mode" data-theme-toggle>
+      <span class="ts-track" aria-hidden="true">
+        <svg class="ts-icon ts-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.4M12 19.1v2.4M2.5 12h2.4M19.1 12h2.4M5.3 5.3l1.7 1.7M17 17l1.7 1.7M5.3 18.7 7 17M17 7l1.7-1.7"/></svg>
+        <svg class="ts-icon ts-moon" viewBox="0 0 24 24"><path d="M20 14.6A8.2 8.2 0 0 1 9.4 4a8.2 8.2 0 1 0 10.6 10.6Z"/></svg>
+        <span class="ts-knob"><svg class="ts-icon ts-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.4M12 19.1v2.4M2.5 12h2.4M19.1 12h2.4M5.3 5.3l1.7 1.7M17 17l1.7 1.7M5.3 18.7 7 17M17 7l1.7-1.7"/></svg><svg class="ts-icon ts-moon" viewBox="0 0 24 24"><path d="M20 14.6A8.2 8.2 0 0 1 9.4 4a8.2 8.2 0 1 0 10.6 10.6Z"/></svg></span>
+      </span>
+    </button>
+    {% if me %}
+    <details class="profile-menu">
+      <summary aria-label="Your account menu"><img class="avatar-sm" src="{{ avatar_url(me) }}" alt="" width="36" height="36"></summary>
+      <div class="pm-pop" role="menu">
+        <div class="pm-head"><img src="{{ avatar_url(me) }}" alt="" width="44" height="44"><div><strong>{{ display_name(me) }}</strong><span>{{ me.email }}</span></div></div>
+        {% if me.onboarding_step > 6 %}
+        <a role="menuitem" href="/me"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-5 4-7 8-7s7 2 8 7"/></svg>Profile &amp; progress</a>
+        <a role="menuitem" href="/map"><svg viewBox="0 0 24 24"><path d="M3 6l6-3 6 3 6-3v15l-6 3-6-3-6 3z"/><path d="M9 3v15M15 6v15"/></svg>Learning map</a>
+        <a role="menuitem" href="/pet"><svg viewBox="0 0 24 24"><path d="M12 21s-7-4.5-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 11c0 5.5-7 10-7 10z"/></svg>My pet</a>
+        {% endif %}
+        <a role="menuitem" href="/settings"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-2.9 1.2V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-2.9-1.2l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1A1.7 1.7 0 0 0 3 14.1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.2-2.9l-.1-.1A2 2 0 1 1 7 4.3l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.6V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.6 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.6 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>Account settings</a>
+        <form method="post" action="/logout"><button role="menuitem" type="submit"><svg viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg>Log out</button></form>
+      </div>
+    </details>
+    {% endif %}
+  </nav>
+</header>
+{% endblock %}
+<main id="main">{% block main %}{% endblock %}</main>
+{% block footer %}
+<footer class="site"><div class="wrap">
+  <span class="brand-sm">Quilt</span><span class="muted">Learn Python with fun.</span>
+  <a href="/about">About</a><a href="/curriculum">Curriculum</a><a href="/privacy">Privacy</a><a href="/terms">Terms</a>
+</div></footer>
+{% endblock %}
+<script>
+(function(){
+  function cur(){ return document.documentElement.dataset.theme||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"); }
+  var sw=document.querySelectorAll("[data-theme-toggle]");
+  function sync(){ sw.forEach(function(b){ b.setAttribute("aria-checked", cur()==="dark"?"true":"false"); }); }
+  sw.forEach(function(b){ b.addEventListener("click",function(){
+    var next=cur()==="dark"?"light":"dark"; document.documentElement.dataset.theme=next; localStorage.setItem("quilt-theme",next); sync(); }); });
+  sync();
+})();
+</script>
+{% if me and me.onboarding_step > 6 and not me.research_choice and not hide_invite %}{% include "partials/study_invite.html" %}{% endif %}
+{% if me %}<script src="/static/js/track.js" defer></script>{% endif %}
+<script>
+document.addEventListener("click",function(e){document.querySelectorAll("details.profile-menu[open]").forEach(function(d){if(!d.contains(e.target))d.removeAttribute("open");});});
+document.addEventListener("keydown",function(e){if(e.key==="Escape")document.querySelectorAll("details.profile-menu[open]").forEach(function(d){d.removeAttribute("open");d.querySelector("summary").focus();});});
+</script>
+{% block scripts %}{% endblock %}
+</body>
+</html>

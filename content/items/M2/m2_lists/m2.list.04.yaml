@@ -1,0 +1,46 @@
+id: m2.list.04
+type: fix_defect
+module: M2
+topic: m2_lists
+difficulty: 3
+prompt: This should store the three most recent sales (the last three in the list) in `recent`. It returns the wrong
+  ones. Fix it.
+starter: |
+  recent = sales[0:3]
+solution: |
+  recent = sales[-3:]
+tests:
+- name: t1
+  description: last three of five
+  setup: sales = [1, 2, 3, 4, 5]
+  check: recent
+  expect:
+  - 3
+  - 4
+  - 5
+- name: t2
+  description: exactly three sales
+  setup: sales = [7, 8, 9]
+  check: recent
+  expect:
+  - 7
+  - 8
+  - 9
+hints:
+  conceptual: A slice [a:b] picks positions a up to b. Negative positions count from the end.
+  locational: The slice on line 1 starts at the front of the list.
+  specific: Start the slice three from the end and leave the end position empty.
+questions:
+- ask: Does [0:3] take items from the start or the end?
+  accept:
+  - start
+  - front
+  - beginning
+- ask: Which negative number means 'three from the end'?
+  accept:
+  - '-3'
+worked_example:
+  steps:
+  - code: recent = sales[-3:]
+    explain: -3 starts three from the end; leaving the end blank runs to the last item.
+rubric: null

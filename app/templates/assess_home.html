@@ -1,0 +1,15 @@
+{% extends "layout.html" %}
+{% block title %}Tests{% endblock %}
+{% block main %}
+<div class="narrow" style="padding-top:28px">
+  <h1>Tests and check-ins</h1>
+  {% if finished %}<div class="note">You've completed every part of the study. Thank you. That three-week check-in is the most valuable data we have.</div>{% endif %}
+  {% if cap_todo %}<div class="card" style="margin-bottom:12px"><h3>Capstone: build and defend</h3><p class="small muted">Build something small from your own work, then explain it and repair it on your own.</p><a class="btn" href="/capstone">Start</a></div>{% endif %}
+  {% if end_wave %}<p><a class="btn" href="/survey/end">A few closing questions</a></p>{% endif %}
+  {% for k in todo %}<div class="card" style="margin-bottom:12px"><h3>{{ titles[k] }}</h3>
+    <p class="small muted">{% if k == "post_assisted" %}Help is available on this one.{% else %}On your own: no help, no hints.{% endif %}</p>
+    <a class="btn" href="/assess/{{ k }}">Start</a></div>{% endfor %}
+  {% if not todo and not end_wave and not finished %}<p class="muted">Nothing is due right now. We'll email you when your three-week check-in opens.</p>{% endif %}
+  {% if me and me.arm != "C" %}<p><a href="/learn">Back to learning</a></p>{% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,39 @@
+id: m4.par.01
+type: predict_output
+module: M4
+topic: m4_params
+difficulty: 2
+prompt: What does this print?
+code: |
+  def price(base, discount=0):
+      return base - discount
+
+  print(price(50))
+  print(price(50, 5))
+  print(price(discount=10, base=40))
+answer: |-
+  50
+  45
+  30
+hints:
+  conceptual: A default value is used only when the caller leaves that argument out. Named arguments can be in any
+    order.
+  locational: Line 4 gives one argument; line 6 names both.
+  specific: 50 - 0, 50 - 5, 40 - 10.
+questions:
+- ask: What is discount in the first call?
+  accept:
+  - '0'
+  - zero
+- ask: In the last call, what is base?
+  accept:
+  - '40'
+worked_example:
+  steps:
+  - code: price(50)
+    explain: 'discount uses its default 0: 50.'
+  - code: price(50, 5)
+    explain: '45'
+  - code: price(discount=10, base=40)
+    explain: 'Named: 30.'
+rubric: null

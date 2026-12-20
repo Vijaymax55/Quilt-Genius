@@ -1,0 +1,36 @@
+id: m0.nb.04
+type: write_code
+module: M0
+topic: m0_scripts_notebooks
+difficulty: 2
+prompt: Make this script print the number stored in `count`. Right now it prints nothing.
+starter: |
+  count = 12
+  count
+solution: |
+  count = 12
+  print(count)
+tests:
+- name: t1
+  description: prints 12
+  setup: ''
+  check: __stdout__.strip()
+  expect: '12'
+hints:
+  conceptual: A script only shows what you print.
+  locational: Line 2 names count but does not ask for it to be shown.
+  specific: Wrap the name on line 2 in print( ).
+questions:
+- ask: Which function makes a script show a value?
+  accept:
+  - print
+- ask: Which line needs changing?
+  accept:
+  - '2'
+worked_example:
+  steps:
+  - code: count = 12
+    explain: Store the number.
+  - code: print(count)
+    explain: Ask for it to be shown.
+rubric: null

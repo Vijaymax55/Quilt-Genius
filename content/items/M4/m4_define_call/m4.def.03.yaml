@@ -1,0 +1,39 @@
+id: m4.def.03
+type: find_defect
+module: M4
+topic: m4_define_call
+difficulty: 2
+prompt: This script stops with an error. Which line fails, and why?
+code: |
+  def monthly(salary):
+      return salary / 12
+
+  pay = monthly()
+  print(pay)
+traceback: |-
+  Traceback (most recent call last):
+    File "pay.py", line 4, in <module>
+      pay = monthly()
+  TypeError: monthly() missing 1 required positional argument: 'salary'
+defect_line: 4
+rubric: solo_reason
+model_answer: Line 4 calls monthly without the salary argument it needs, so Python raises a TypeError because the
+  function cannot compute anything without it.
+hints:
+  conceptual: A TypeError about a missing argument means a function was called without something it needs.
+  locational: The traceback points to line 4. Compare the call with the definition on line 1.
+  specific: The definition asks for salary; the call passes nothing.
+questions:
+- ask: How many arguments does monthly need?
+  accept:
+  - '1'
+  - one
+- ask: How many does line 4 give it?
+  accept:
+  - '0'
+  - none
+  - zero
+worked_example:
+  steps:
+  - code: pay = monthly(36000)
+    explain: Pass the salary the function needs.

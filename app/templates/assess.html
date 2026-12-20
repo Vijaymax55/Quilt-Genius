@@ -1,0 +1,41 @@
+{% extends "layout.html" %}
+{% block title %}{{ title }}{% endblock %}
+{% block nav %}{% endblock %}
+{% block footer %}{% endblock %}
+{% block main %}
+<div class="loop-top"><div class="wrap"><span class="crumb">{{ title }}</span><span>question {{ pos }} of {{ n }}</span></div></div>
+<div class="loop-main">
+  {% if step %}<div class="stepper">Step 4 of 6</div>{% endif %}
+  {% if pretest_note and pos == 1 %}<div class="intro-banner">This is meant to be hard. It only decides where you start. Do what you can and leave the rest blank.</div>{% endif %}
+  {% if not page.assist %}<p class="small muted">{{ t("panel.disabled", pet.name) }}</p>{% endif %}
+  {% include "_item.html" %}
+  <div class="actions">
+    {% if item.type in ("write_code", "fix_defect") %}<button class="btn secondary" id="run" type="button">Run</button>{% endif %}
+    <button class="btn" id="submit" type="button">Submit and continue</button>
+  </div>
+  <div id="result" aria-live="polite"></div>
+  <div class="output" id="output" hidden><pre id="output-pre"></pre></div>
+  {% if page.assist %}
+  <div class="card" style="margin-top:24px"><h3>Assistant</h3><p class="small muted">Help is available on this part only.</p>
+    <div id="a-stream" class="small"></div>
+    <div class="actions"><input id="a-input" type="text" maxlength="500" aria-label="Ask the assistant" style="flex:1"><button class="btn secondary" id="a-send" type="button">Ask</button></div></div>
+  {% endif %}
+</div>
+{% if pet.species %}<div class="pet-dock"><span class="pet-btn" style="display:inline-block"><span class="pet" data-state="idle" style="width:100%;height:100%" aria-label="{{ pet.name }} is waiting quietly">{{ pet_svg(pet.species) }}</span></span></div>{% endif %}
+<script id="page-data" type="application/json">{{ page|tojson }}</script>
+{% endblock %}
+{% block scripts %}
+<script type="module">
+import { $, api, collect, flush, page, runLocal, snapshot, testsList } from "/static/js/item.js";
+const run = $("#run");
+if (run) run.addEventListener("click", async () => { const res = await runLocal(); const out = res.map(r => r.stdout || "").filter(Boolean).join("\n");
+  $("#output").hidden = !out; $("#output-pre").textContent = out; $("#result").innerHTML = ""; $("#result").appendChild(testsList(res)); });
+$("#submit").addEventListener("click", async () => { $("#submit").disabled = true; flush();
+  try { await api("/api/assess/answer", { kind: page.kind, item_id: page.item.id, answer: collect(), telemetry: snapshot() }); location.reload(); }
+  catch (e) { if (e.status === 409) location.reload(); else { $("#result").textContent = "That didn't send. Try again."; $("#submit").disabled = false; } } });
+const send = $("#a-send");
+if (send) send.addEventListener("click", async () => { const m = $("#a-input").value.trim(); if (!m) return; $("#a-input").value = "";
+  const r = await api("/api/assess/chat", { item_id: page.item.id, message: m, code: collect().code || "" });
+  const p = document.createElement("p"); p.textContent = r.text; p.style.userSelect = "none"; $("#a-stream").appendChild(p); });
+</script>
+{% endblock %}

@@ -1,0 +1,45 @@
+id: m1.var.04
+type: fix_defect
+module: M1
+topic: m1_variables
+difficulty: 2
+prompt: This should store the average of the three months in `average`, but the answer is wrong. Fix it.
+starter: |
+  average = jan + feb + mar / 3
+solution: |
+  average = (jan + feb + mar) / 3
+tests:
+- name: t1
+  description: 120,150,180 average 150
+  setup: |-
+    jan = 120
+    feb = 150
+    mar = 180
+  check: average
+  expect: 150
+- name: t2
+  description: 7,7,7 average 7
+  setup: |-
+    jan = 7
+    feb = 7
+    mar = 7
+  check: average
+  expect: 7
+hints:
+  conceptual: Python divides before it adds unless brackets say otherwise.
+  locational: Which value is actually being divided by 3 right now?
+  specific: Only mar is divided. Brackets around the sum make the whole total get divided.
+questions:
+- ask: Which happens first in Python, + or /?
+  accept:
+  - /
+  - divi
+- ask: What do you need around the sum?
+  accept:
+  - bracket
+  - parenthes
+worked_example:
+  steps:
+  - code: average = (jan + feb + mar) / 3
+    explain: Brackets force the sum first, then divide the total.
+rubric: null

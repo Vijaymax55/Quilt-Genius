@@ -1,0 +1,479 @@
+kind: posttest
+forms:
+  P:
+  - id: post.p.01
+    type: predict_output
+    module: M0
+    topic: m0_interpreter
+    difficulty: 1
+    prompt: What does this print?
+    code: |
+      print("Totals")
+      print(12 + 8)
+      print("12 + 8")
+    answer: |-
+      Totals
+      20
+      12 + 8
+  - id: post.p.02
+    type: trace_state
+    module: M1
+    topic: m1_variables
+    difficulty: 2
+    prompt: Fill in each variable's value after the last line has run. Write text values with quotes, e.g. 'ab'.
+    code: |
+      stock = 50
+      sold = 12
+      stock = stock - sold
+      sold = sold * 2
+    trace:
+      after_line: 4
+      vars:
+        stock: '38'
+        sold: '24'
+  - id: post.p.03
+    type: find_defect
+    module: M0
+    topic: m0_error_anatomy
+    difficulty: 2
+    prompt: This script stops with an error. Which line fails, and why?
+    code: |
+      name = "Lee"
+      n = 5
+      print(name + n)
+    traceback: |-
+      Traceback (most recent call last):
+        File "p.py", line 3, in <module>
+          print(name + n)
+      TypeError: can only concatenate str (not "int") to str
+    defect_line: 3
+    rubric: solo_reason
+    model_answer: Line 3 joins text and a number with +; n must be converted with str(n) first.
+  - id: post.p.04
+    type: fix_defect
+    module: M1
+    topic: m1_types
+    difficulty: 2
+    prompt: '`raw` arrives as text, e.g. "21". Store the number twice as big in `doubled`. Fix the code.'
+    starter: |
+      doubled = raw * 2
+    solution: |
+      doubled = int(raw) * 2
+    tests:
+    - name: t1
+      description: '"21" gives 42'
+      setup: raw = "21"
+      check: doubled
+      expect: 42
+    - name: t2
+      description: '"0" gives 0'
+      setup: raw = "0"
+      check: doubled
+      expect: 0
+  - id: post.p.05
+    type: predict_output
+    module: M2
+    topic: m2_dicts
+    difficulty: 2
+    prompt: What does this print?
+    code: |
+      stock = {"pens": 4, "pads": 2}
+      stock["pens"] = stock["pens"] + 3
+      stock["ink"] = 1
+      print(len(stock), stock["pens"])
+    answer: 3 7
+  - id: post.p.06
+    type: trace_state
+    module: M3
+    topic: m3_nesting
+    difficulty: 3
+    prompt: Fill in each variable's value after the last line has run. Write text values with quotes, e.g. 'ab'.
+    code: |
+      total = 0
+      for row in [1, 2]:
+          for col in [10, 20]:
+              total = total + row * col
+    trace:
+      after_line: 4
+      vars:
+        total: '90'
+        row: '2'
+        col: '20'
+  - id: post.p.07
+    type: write_code
+    module: M4
+    topic: m4_return_print
+    difficulty: 2
+    prompt: Write a function `vat(amount)` that RETURNS the amount plus 20% tax. Do not print.
+    starter: |
+      def vat(amount):
+          pass
+    solution: |
+      def vat(amount):
+          return amount * 1.2
+    tests:
+    - name: t1
+      description: vat(100) is 120
+      setup: ''
+      check: vat(100)
+      expect: 120
+    - name: t2
+      description: vat(0) is 0
+      setup: ''
+      check: vat(0)
+      expect: 0
+    - name: t3
+      description: vat(2.5) is 3.0
+      setup: ''
+      check: vat(2.5)
+      expect: 3.0
+  - id: post.p.08
+    type: write_code
+    module: M5
+    topic: m5_csv
+    difficulty: 3
+    prompt: '`text` holds CSV with a header `name,hours`. Store the total hours as a number in `total`.'
+    starter: |
+      import csv
+      import io
+      # text is already defined
+    solution: |
+      import csv
+      import io
+      total = 0
+      for row in csv.DictReader(io.StringIO(text)):
+          total += float(row["hours"])
+    tests:
+    - name: t1
+      description: 3 + 4.5 = 7.5
+      setup: text = 'name,hours\nAsha,3\nBen,4.5\n'
+      check: total
+      expect: 7.5
+    - name: t2
+      description: header only gives 0
+      setup: text = 'name,hours\n'
+      check: total
+      expect: 0
+  - id: post.p.09
+    type: fix_defect
+    module: M6
+    topic: m6_debugging
+    difficulty: 3
+    prompt: This should count how many scores are 50 or more and store it in `passed`. It gives the wrong number.
+      Fix it.
+    starter: |
+      scores = [50, 72, 49, 90]
+      passed = 0
+      for s in scores:
+          if s > 50:
+              passed = passed + 1
+    solution: |
+      scores = [50, 72, 49, 90]
+      passed = 0
+      for s in scores:
+          if s >= 50:
+              passed = passed + 1
+    tests:
+    - name: t1
+      description: three scores are 50 or more
+      setup: ''
+      check: passed
+      expect: 3
+  - id: post.p.10
+    type: predict_output
+    module: M7
+    topic: m7_api
+    difficulty: 2
+    prompt: What does this print?
+    code: |
+      response = {"status": 200, "data": {"items": ["a", "b", "c"]}}
+      if response["status"] == 200:
+          print(len(response["data"]["items"]))
+      else:
+          print("failed")
+    answer: '3'
+  - id: post.p.11
+    type: explain_plain
+    module: M8
+    topic: m8_together
+    difficulty: 3
+    prompt: Explain in a sentence or two what this code is for and how it gets there.
+    code: |
+      def tidy(rows):
+          out = []
+          for r in rows:
+              if r.strip():
+                  out.append(r.strip().lower())
+          return out
+    rubric: solo_explain
+    model_answer: 'It cleans a list of text rows: it drops blank rows and returns the rest trimmed of spaces and
+      in lower case, so the data is consistent.'
+  - id: post.p.12
+    type: review_generated
+    module: M9
+    topic: m9_plausible
+    difficulty: 3
+    prompt: An AI wrote three versions of `average(nums)`, which must return 0 for an empty list. Which one is wrong,
+      and why?
+    variants:
+    - |
+      def average(nums):
+          if not nums:
+              return 0
+          return sum(nums) / len(nums)
+    - |
+      def average(nums):
+          return sum(nums) / len(nums)
+    - |
+      def average(nums):
+          if len(nums) == 0:
+              return 0
+          total = 0
+          for n in nums:
+              total += n
+          return total / len(nums)
+    defective: 1
+    rubric: solo_review
+    model_answer: Version 2 divides by len(nums) without checking for an empty list, so an empty list raises ZeroDivisionError
+      instead of returning 0.
+  Q:
+  - id: post.q.01
+    type: predict_output
+    module: M0
+    topic: m0_interpreter
+    difficulty: 1
+    prompt: What does this print?
+    code: |
+      print("Count")
+      print(30 - 9)
+      print("30 - 9")
+    answer: |-
+      Count
+      21
+      30 - 9
+  - id: post.q.02
+    type: trace_state
+    module: M1
+    topic: m1_variables
+    difficulty: 2
+    prompt: Fill in each variable's value after the last line has run. Write text values with quotes, e.g. 'ab'.
+    code: |
+      seats = 40
+      booked = 15
+      seats = seats - booked
+      booked = booked + 5
+    trace:
+      after_line: 4
+      vars:
+        seats: '25'
+        booked: '20'
+  - id: post.q.03
+    type: find_defect
+    module: M0
+    topic: m0_error_anatomy
+    difficulty: 2
+    prompt: This script stops with an error. Which line fails, and why?
+    code: |
+      count = 7
+      label = "Total: "
+      print(label + count)
+    traceback: |-
+      Traceback (most recent call last):
+        File "q.py", line 3, in <module>
+          print(label + count)
+      TypeError: can only concatenate str (not "int") to str
+    defect_line: 3
+    rubric: solo_reason
+    model_answer: Line 3 adds a number to text; count must be turned into text with str(count).
+  - id: post.q.04
+    type: fix_defect
+    module: M1
+    topic: m1_types
+    difficulty: 2
+    prompt: '`raw` arrives as text, e.g. "5". Store that number plus 10 in `bumped`. Fix the code.'
+    starter: |
+      bumped = raw + 10
+    solution: |
+      bumped = int(raw) + 10
+    tests:
+    - name: t1
+      description: '"5" gives 15'
+      setup: raw = "5"
+      check: bumped
+      expect: 15
+    - name: t2
+      description: '"0" gives 10'
+      setup: raw = "0"
+      check: bumped
+      expect: 10
+  - id: post.q.05
+    type: predict_output
+    module: M2
+    topic: m2_dicts
+    difficulty: 2
+    prompt: What does this print?
+    code: |
+      rooms = {"A": 3, "B": 6}
+      rooms["B"] = rooms["B"] - 2
+      rooms["C"] = 5
+      print(len(rooms), rooms["B"])
+    answer: 3 4
+  - id: post.q.06
+    type: trace_state
+    module: M3
+    topic: m3_nesting
+    difficulty: 3
+    prompt: Fill in each variable's value after the last line has run. Write text values with quotes, e.g. 'ab'.
+    code: |
+      total = 0
+      for a in [2, 3]:
+          for b in [1, 5]:
+              total = total + a * b
+    trace:
+      after_line: 4
+      vars:
+        total: '30'
+        a: '3'
+        b: '5'
+  - id: post.q.07
+    type: write_code
+    module: M4
+    topic: m4_return_print
+    difficulty: 2
+    prompt: Write a function `discount(price)` that RETURNS the price with 10% taken off. Do not print.
+    starter: |
+      def discount(price):
+          pass
+    solution: |
+      def discount(price):
+          return price * 0.9
+    tests:
+    - name: t1
+      description: discount(100) is 90
+      setup: ''
+      check: discount(100)
+      expect: 90
+    - name: t2
+      description: discount(0) is 0
+      setup: ''
+      check: discount(0)
+      expect: 0
+    - name: t3
+      description: discount(50) is 45
+      setup: ''
+      check: discount(50)
+      expect: 45
+  - id: post.q.08
+    type: write_code
+    module: M5
+    topic: m5_csv
+    difficulty: 3
+    prompt: '`text` holds CSV with a header `item,cost`. Store the total cost as a number in `total`.'
+    starter: |
+      import csv
+      import io
+      # text is already defined
+    solution: |
+      import csv
+      import io
+      total = 0
+      for row in csv.DictReader(io.StringIO(text)):
+          total += float(row["cost"])
+    tests:
+    - name: t1
+      description: 2.5 + 10 = 12.5
+      setup: text = 'item,cost\npen,2.5\nbook,10\n'
+      check: total
+      expect: 12.5
+    - name: t2
+      description: header only gives 0
+      setup: text = 'item,cost\n'
+      check: total
+      expect: 0
+  - id: post.q.09
+    type: fix_defect
+    module: M6
+    topic: m6_debugging
+    difficulty: 3
+    prompt: This should count how many temperatures are 30 or above and store it in `hot`. It gives the wrong number.
+      Fix it.
+    starter: |
+      temps = [30, 28, 35, 31]
+      hot = 0
+      for x in temps:
+          if x > 30:
+              hot = hot + 1
+    solution: |
+      temps = [30, 28, 35, 31]
+      hot = 0
+      for x in temps:
+          if x >= 30:
+              hot = hot + 1
+    tests:
+    - name: t1
+      description: three temperatures are 30 or above
+      setup: ''
+      check: hot
+      expect: 3
+  - id: post.q.10
+    type: predict_output
+    module: M7
+    topic: m7_api
+    difficulty: 2
+    prompt: What does this print?
+    code: |
+      response = {"status": 200, "data": {"users": ["x", "y"]}}
+      if response["status"] == 200:
+          print(len(response["data"]["users"]))
+      else:
+          print("failed")
+    answer: '2'
+  - id: post.q.11
+    type: explain_plain
+    module: M8
+    topic: m8_together
+    difficulty: 3
+    prompt: Explain in a sentence or two what this code is for and how it gets there.
+    code: |
+      def clean_codes(codes):
+          result = []
+          for c in codes:
+              if c.strip():
+                  result.append(c.strip().upper())
+          return result
+    rubric: solo_explain
+    model_answer: 'It tidies a list of codes: it skips empty entries and returns the others with spaces removed
+      and in upper case, so they match consistently.'
+  - id: post.q.12
+    type: review_generated
+    module: M9
+    topic: m9_plausible
+    difficulty: 3
+    prompt: An AI wrote three versions of `largest(nums)`, which must return None for an empty list. Which one is
+      wrong, and why?
+    variants:
+    - |
+      def largest(nums):
+          if not nums:
+              return None
+          return max(nums)
+    - |
+      def largest(nums):
+          if len(nums) == 0:
+              return None
+          best = nums[0]
+          for n in nums:
+              if n > best:
+                  best = n
+          return best
+    - |
+      def largest(nums):
+          best = 0
+          for n in nums:
+              if n > best:
+                  best = n
+          return best
+    defective: 2
+    rubric: solo_review
+    model_answer: Version 3 starts best at 0, so an empty list returns 0 instead of None, and a list of only negative
+      numbers wrongly returns 0.

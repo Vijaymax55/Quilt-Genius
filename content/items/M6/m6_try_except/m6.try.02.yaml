@@ -1,0 +1,40 @@
+id: m6.try.02
+type: predict_output
+module: M6
+topic: m6_try_except
+difficulty: 2
+prompt: What does this print?
+code: |
+  for raw in ["10", "ten", "5"]:
+      try:
+          n = int(raw)
+          print("ok", n)
+      except ValueError:
+          print("skip", raw)
+  print("done")
+hints:
+  conceptual: When a line inside try fails, Python jumps straight to the matching except, then carries on with the
+    next loop round.
+  locational: Which of the three values can int() not convert?
+  specific: '"ten" raises ValueError, so its round prints skip; the other two print ok and their number.'
+questions:
+- ask: Can int convert 'ten'?
+  accept:
+  - 'no'
+- ask: Does the loop stop at the error?
+  accept:
+  - 'no'
+worked_example:
+  steps:
+  - code: int("10")
+    explain: 'Works: prints ok 10.'
+  - code: int("ten")
+    explain: 'ValueError: the except prints skip ten.'
+  - code: print("done")
+    explain: The loop finished normally, so done prints.
+answer: |-
+  ok 10
+  skip ten
+  ok 5
+  done
+rubric: null

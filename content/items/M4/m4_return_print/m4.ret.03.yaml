@@ -1,0 +1,38 @@
+id: m4.ret.03
+type: trace_state
+module: M4
+topic: m4_return_print
+difficulty: 3
+prompt: Fill in each variable's value after line 7.
+code: |
+  def check(x):
+      if x > 10:
+          return 'big'
+      return 'small'
+
+  a = check(12)
+  b = check(10)
+trace:
+  after_line: 7
+  vars:
+    a: '''big'''
+    b: '''small'''
+hints:
+  conceptual: return ends the function immediately; nothing after it runs on that call.
+  locational: For each call, decide whether the if is true.
+  specific: 12 > 10 returns 'big' straight away. 10 > 10 is false, so it falls through to 'small'.
+questions:
+- ask: Is 10 > 10?
+  accept:
+  - 'no'
+  - 'false'
+- ask: After return 'big', does the next line run?
+  accept:
+  - 'no'
+worked_example:
+  steps:
+  - code: check(12)
+    explain: '''big'', returned early.'
+  - code: check(10)
+    explain: 'condition false: ''small''.'
+rubric: null

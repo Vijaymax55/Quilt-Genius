@@ -1,0 +1,14 @@
+{% extends "layout.html" %}
+{% block title %}Name your companion{% endblock %}
+{% block main %}
+<div class="narrow" style="padding-top:28px;max-width:480px">
+  {% include "_stepper.html" %}
+  <div class="pet" data-state="pleased" style="width:140px;height:140px">{{ pet_svg(pet.species) }}</div>
+  <h1>Give them a name</h1>
+  {% if error %}<div class="error" role="alert">{{ error }}</div>{% endif %}
+  <form method="post" action="/onboarding/6" class="card">
+    <div class="field"><label for="name">Name</label><input id="name" name="name" type="text" maxlength="20" required autofocus></div>
+    <button class="btn" type="submit">That's their name</button>
+  </form>
+</div>
+{% endblock %}

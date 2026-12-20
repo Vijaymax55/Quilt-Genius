@@ -1,0 +1,28 @@
+id: m1.str.cg
+type: explain_plain
+module: M1
+topic: m1_strings
+difficulty: 2
+comprehension_gate: true
+prompt: Explain what this prints and how the line builds it.
+code: |
+  first = "mira"
+  last = "shah"
+  print(f"{last.upper()}, {first.title()}")
+rubric: solo_explain
+model_answer: 'It prints SHAH, Mira: the f-string inserts the surname in capitals, a comma and space, then the first
+  name with a capital initial.'
+hints:
+  conceptual: Say what the code is for, not what each line does word by word.
+  locational: 'Start from the last line: what is the result used for?'
+  specific: 'Connect the lines: how does each one contribute to the final result?'
+questions:
+- ask: What is the final thing this code produces?
+  accept:
+  - print
+  - show
+  - output
+worked_example:
+  steps:
+  - code: first = "mira"
+    explain: Begin with the purpose, then say how the lines combine to achieve it.

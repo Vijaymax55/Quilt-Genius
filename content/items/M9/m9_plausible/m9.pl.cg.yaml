@@ -1,0 +1,27 @@
+id: m9.pl.cg
+type: explain_plain
+module: M9
+topic: m9_plausible
+difficulty: 3
+comprehension_gate: true
+prompt: Explain what this code shows, and why it matters when you check numbers in generated code.
+code: |
+  total = 0.1 + 0.2
+  print(total == 0.3)
+  print(abs(total - 0.3) < 1e-9)
+rubric: solo_explain
+model_answer: It shows that adding 0.1 and 0.2 doesn't give exactly 0.3 because decimals are stored approximately,
+  so the direct == check prints False; the second line compares within a tiny tolerance and prints True, which is
+  the safe way to compare money-like decimal values.
+hints:
+  conceptual: What does each print show?
+  locational: Why might 0.1 + 0.2 not equal 0.3 exactly?
+  specific: Link the two lines to how you should compare decimals.
+questions:
+- ask: What does the first print show?
+  accept:
+  - 'false'
+worked_example:
+  steps:
+  - code: abs(a - b) < 1e-9
+    explain: Explain the surprise, then the safe comparison and why it matters.

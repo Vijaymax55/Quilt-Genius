@@ -1,0 +1,33 @@
+module: M7
+items:
+- id: m7.gate.01
+  type: write_code
+  module: M7
+  topic: m7_docs
+  difficulty: 3
+  prompt: |-
+    From the Python documentation:
+
+    > **date.fromisoformat(date_string)**: Return a date corresponding to a date_string given in the format YYYY-MM-DD. Subtracting two dates gives a timedelta, whose `.days` attribute is the number of days.
+
+    `start` and `end` are dates as text, like "2025-01-10". Store the number of days from `start` to `end` in `gap`.
+  starter: |
+    # start and end are already defined
+  solution: |
+    from datetime import date
+    gap = (date.fromisoformat(end) - date.fromisoformat(start)).days
+  tests:
+  - name: t1
+    description: 10 Jan to 20 Jan is 10 days
+    setup: |-
+      start = "2025-01-10"
+      end = "2025-01-20"
+    check: gap
+    expect: 10
+  - name: t2
+    description: 28 Feb to 1 Mar 2024 is 2 days (leap year)
+    setup: |-
+      start = "2024-02-28"
+      end = "2024-03-01"
+    check: gap
+    expect: 2

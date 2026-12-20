@@ -1,0 +1,35 @@
+id: m5.pd.01
+type: predict_output
+module: M5
+topic: m5_pandas
+difficulty: 2
+prompt: '`sales.csv` has 5 data rows and the columns region and amount. Three rows are in the North region, with
+  amounts 10, 20 and 30. What does this print?'
+code: |
+  import pandas as pd
+  df = pd.read_csv('sales.csv')
+  north = df[df['region'] == 'North']
+  print(len(df), len(north))
+  print(north['amount'].sum())
+answer: |-
+  5 3
+  60
+hints:
+  conceptual: read_csv loads a table; df[condition] keeps only the rows where the condition is true.
+  locational: Line 3 filters to the North rows; line 5 adds their amounts.
+  specific: The table has 5 rows, 3 of them North, and 10 + 20 + 30 is 60.
+questions:
+- ask: How many rows does the filter keep?
+  accept:
+  - '3'
+  - three
+- ask: What is 10 + 20 + 30?
+  accept:
+  - '60'
+worked_example:
+  steps:
+  - code: df[df['region'] == 'North']
+    explain: Keeps the three North rows.
+  - code: north['amount'].sum()
+    explain: '60'
+rubric: null

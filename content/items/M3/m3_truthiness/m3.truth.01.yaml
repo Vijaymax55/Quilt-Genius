@@ -1,0 +1,38 @@
+id: m3.truth.01
+type: predict_output
+module: M3
+topic: m3_truthiness
+difficulty: 2
+prompt: What does this print?
+code: |
+  notes = ''
+  items = [0]
+  if notes:
+      print('has notes')
+  if items:
+      print('has items')
+  if not 0:
+      print('zero is falsy')
+answer: |-
+  has items
+  zero is falsy
+hints:
+  conceptual: Empty strings, empty lists, 0 and None count as false in an if. Anything non-empty counts as true.
+  locational: items contains one element; is the list itself empty?
+  specific: ''''' is false, [0] is a non-empty list so it is true, and not 0 is true.'
+questions:
+- ask: Is an empty string true or false in an if?
+  accept:
+  - 'false'
+- ask: Is the list [0] empty?
+  accept:
+  - 'no'
+worked_example:
+  steps:
+  - code: 'if notes:'
+    explain: 'Empty string: false, nothing printed.'
+  - code: 'if items:'
+    explain: 'List with one item: true.'
+  - code: 'if not 0:'
+    explain: 0 is false, so not 0 is true.
+rubric: null

@@ -1,0 +1,21 @@
+{% extends "layout.html" %}
+{% block title %}How you feel about code{% endblock %}
+{% block main %}
+<div class="narrow" style="padding-top:28px">
+  {% include "_stepper.html" %}
+  <h1>How you feel about code, right now</h1>
+  <p class="muted">Under four minutes. There are no right answers.</p>
+  <form method="post" action="/onboarding/3" class="card">
+    {% for key, ins in instruments.items() %}
+      <h3>{{ ins.title }}</h3>
+      {% if ins.stem %}<p class="muted">{{ ins.stem }}</p>{% endif %}
+      {% for it in ins["items"] %}
+      <fieldset><legend>{{ it.text }}</legend><div class="likert">
+        {% for v in range(ins.scale.min, ins.scale.max + 1) %}<label><input type="radio" name="{{ key }}.{{ it.key }}" value="{{ v }}" required> {{ v }}</label>{% endfor %}
+      </div><div class="hint">{{ ins.scale.min }} = {{ ins.scale.low }}, {{ ins.scale.max }} = {{ ins.scale.high }}</div></fieldset>
+      {% endfor %}
+    {% endfor %}
+    <button class="btn" type="submit">Continue to the starting test</button>
+  </form>
+</div>
+{% endblock %}

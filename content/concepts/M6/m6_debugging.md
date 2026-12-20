@@ -1,0 +1,1 @@
+Debugging is making the program show you what it's doing. Add `print` lines (or a `breakpoint()`) to see values at each step, and compare what you see with what you expected. The first place they differ is where to look.

@@ -1,0 +1,44 @@
+id: m7.doc.02
+type: write_code
+module: M7
+topic: m7_docs
+difficulty: 3
+prompt: |-
+  From the Python documentation:
+
+  > **datetime.strptime(date_string, format)**: Return a datetime corresponding to date_string, parsed according to format. Codes: `%d` day, `%m` month, `%Y` four-digit year.
+
+  `raw` is a date like "31/01/2025" (day/month/year). Use `strptime` and store the month number in `month`.
+starter: |
+  # raw is already defined
+solution: |
+  from datetime import datetime
+  month = datetime.strptime(raw, "%d/%m/%Y").month
+tests:
+- name: t1
+  description: '"31/01/2025" is month 1'
+  setup: raw = "31/01/2025"
+  check: month
+  expect: 1
+- name: t2
+  description: '"05/11/2024" is month 11'
+  setup: raw = "05/11/2024"
+  check: month
+  expect: 11
+hints:
+  conceptual: strptime needs the text and a format that matches it exactly, slashes included.
+  locational: 'The format must say: day, slash, month, slash, four-digit year.'
+  specific: The format is the three codes from the doc separated by slashes; the result has a .month attribute.
+questions:
+- ask: Which code means a four-digit year?
+  accept:
+  - '%y'
+- ask: What separates the parts in raw?
+  accept:
+  - /
+  - slash
+worked_example:
+  steps:
+  - code: datetime.strptime("2025-06-30", "%Y-%m-%d").day
+    explain: The format mirrors the text exactly; then read the part you need.
+rubric: null

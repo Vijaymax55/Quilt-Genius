@@ -1,0 +1,33 @@
+id: m6.exc.03
+type: find_defect
+module: M6
+topic: m6_exceptions
+difficulty: 2
+prompt: This monthly report crashes. Which line fails, and why?
+code: |
+  totals = {"jan": 400, "feb": 380}
+  months = ["jan", "feb", "mar"]
+  for m in months:
+      print(m, totals[m])
+defect_line: 4
+rubric: solo_reason
+model_answer: Line 4 looks up totals[m] for every month, but there is no "mar" key in totals, so the KeyError happens
+  when the loop reaches March.
+hints:
+  conceptual: KeyError means a dictionary was asked for a key it doesn't have.
+  locational: The traceback gives the line number. Which key is named in the last line?
+  specific: The months list has three months but the totals dictionary only has two.
+questions:
+- ask: Which key is missing?
+  accept:
+  - mar
+- ask: Which line asks for it?
+  accept:
+  - '4'
+worked_example:
+  steps:
+  - code: 'KeyError: ''mar'''
+    explain: The message names the key that wasn't found.
+  - code: print(m, totals[m])
+    explain: Line 4 is where the lookup happens, once for each month.
+traceback: "Traceback (most recent call last):\n  File \"report.py\", line 4, in <module>\n    \nKeyError: 'mar'"

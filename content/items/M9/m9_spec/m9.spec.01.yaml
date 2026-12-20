@@ -1,0 +1,48 @@
+id: m9.spec.01
+type: write_spec
+module: M9
+topic: m9_spec
+difficulty: 2
+prompt: 'Your manager wants a function that works out a price after a discount. Write a specification precise enough
+  that an AI writes correct code first time. The function must be called `apply_discount(price, percent)`. Read
+  the checks below: your spec must cover all of them.'
+solution: |
+  def apply_discount(price, percent):
+      percent = min(percent, 100)
+      return round(price * (1 - percent / 100), 2)
+tests:
+- name: t1
+  description: 80 with 25% off is 60
+  setup: ''
+  check: apply_discount(80, 25)
+  expect: 60
+- name: t2
+  description: 19.99 with 10% off is 17.99 (rounded to 2 places)
+  setup: ''
+  check: apply_discount(19.99, 10)
+  expect: 17.99
+- name: t3
+  description: 'a discount above 100% is treated as 100%: price 0'
+  setup: ''
+  check: apply_discount(50, 150)
+  expect: 0
+hints:
+  conceptual: A good spec names the function, its inputs, its output, and what happens at the edges.
+  locational: 'Look at the three checks: which one would a vague spec miss?'
+  specific: Say how to round the result, and what to do when the percent is over 100.
+questions:
+- ask: How many decimal places should the result have?
+  accept:
+  - '2'
+  - two
+- ask: What should happen above 100%?
+  accept:
+  - '100'
+  - cap
+  - zero
+  - '0'
+worked_example:
+  steps:
+  - code: Function late_fee(days). Return 0 if days <= 0; otherwise 5 + 2 per day, capped at 50.
+    explain: A spec names the function, the rule, and the edge cases, with examples.
+rubric: null

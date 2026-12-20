@@ -1,0 +1,36 @@
+module: M6
+items:
+- id: m6.gate.01
+  type: fix_defect
+  module: M6
+  topic: m6_debugging
+  difficulty: 3
+  prompt: This function gets rows read from a CSV file, where every value is text. It crashes. Fix it so it returns
+    the average score.
+  starter: |
+    def average_score(rows):
+        total = 0
+        count = 0
+        for r in rows:
+            total += r["score"]
+            count += 1
+        return total / count
+  solution: |
+    def average_score(rows):
+        total = 0
+        count = 0
+        for r in rows:
+            total += float(r["score"])
+            count += 1
+        return total / count
+  tests:
+  - name: t1
+    description: 80 and 90 average 85
+    setup: ''
+    check: 'average_score([{"score": "80"}, {"score": "90"}])'
+    expect: 85.0
+  - name: t2
+    description: a single score of 72.5
+    setup: ''
+    check: 'average_score([{"score": "72.5"}])'
+    expect: 72.5

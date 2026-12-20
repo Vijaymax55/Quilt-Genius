@@ -1,0 +1,39 @@
+id: m4.par.02
+type: write_code
+module: M4
+topic: m4_params
+difficulty: 2
+prompt: Write `label(name, team='General')` that returns text like 'Asha (Ops)'. If no team is given, use General.
+starter: |
+  def label(name, team='General'):
+      pass
+solution: |
+  def label(name, team='General'):
+      return f'{name} ({team})'
+tests:
+- name: t1
+  description: with a team
+  setup: ''
+  check: label('Asha', 'Ops')
+  expect: Asha (Ops)
+- name: t2
+  description: default team
+  setup: ''
+  check: label('Ben')
+  expect: Ben (General)
+hints:
+  conceptual: The signature already gives team a default; you only need the body.
+  locational: Return an f-string built from both parameters.
+  specific: Return the name, a space, then the team in round brackets.
+questions:
+- ask: What is team when label('Ben') is called?
+  accept:
+  - general
+- ask: Which keyword gives back the text?
+  accept:
+  - return
+worked_example:
+  steps:
+  - code: return f'{name} ({team})'
+    explain: Both parameters fill the f-string.
+rubric: null

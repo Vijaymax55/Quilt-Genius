@@ -1,145 +1,129 @@
-"""The fading engine: one pure function, `apply(state, event, rules) -> state`.
+"""What the assistance panel shows at each tier, built from authored item content only (no model).
 
-No I/O, no clock, no randomness. The server calls `apply` on every event it
-stores; scripts/replay.py calls it on the stored event log and must arrive at
-the identical state. If those ever disagree, the manipulation was not delivered.
+Tier 1 worked example (all steps), tier 2 faded steps (last step blanked first, up to 3),
+tier 3 hint ladder conceptual -> locational -> specific, tier 4 diagnostic question only, tier 5 nothing.
+Output is identical across pet species apart from the pet's name.
 
-Per learner, per concept:
-  u  cumulative unassisted correct solves  -> controls which hint levels exist
-  s  current unassisted-solve streak       -> controls the gate
-
-A solve is UNASSISTED iff no help was taken on that problem between first open
-and the passing submission. Edge cases, resolved deliberately:
-  * Reopening a problem does NOT reset its assisted flag. The flag is per
-    problem per learner and sticky once set (`assisted` below never shrinks).
-  * A failed submission does not end the window; the window runs from first
-    open to the first passing submission.
-  * A hint requested and then dismissed unread still counts as assisted:
-    availability is what is manipulated, so *taking* it is the event.
-  * In the chat arm a chat prompt is taking help. Documentation links are not.
-  * A mercy reopening marks the problem assisted even if no hint is then opened.
+Never the answer: every piece passes `leaks()` before it is shown. A worked example always leaves at least its
+final step for the learner, and any step or hint that would spell out the exact output, the final variable
+values or a line of the solution is withheld (blanked, or replaced by a nudge toward it).
 """
 from __future__ import annotations
 
-from dataclasses import dataclass, field, replace
+import re
 
-MAX_LEVEL_BY_U = {0: 4, 1: 3, 2: 2}   # u >= 3 -> L1 (the L1 floor), or nothing if l1_floor is off
-MERCY_FAILS = 3
+from .strings import t
 
-# Events that change state. Everything else is ignored here.
-INPUT_EVENTS = {"problem_open", "hint_request", "chat_prompt", "fail", "pass", "gate_forced"}
-
-
-@dataclass(frozen=True)
-class ConceptState:
-    u: int = 0
-    s: int = 0
-    solved: int = 0                      # all correct solves, assisted or not (for "any_correct" gates)
-    consecutive_fails: int = 0           # on the current problem
-    current_problem_id: str | None = None
-    mercy_open_for: str | None = None
-    assisted: frozenset = field(default_factory=frozenset)  # problem ids where help was taken
-    gate_open: bool = False
-    gate_forced: bool = False
-    level: int = 1                       # tutor mode: target difficulty within the topic (1 = easiest)
+HINT_ORDER = ["conceptual", "locational", "specific"]
+BLANK = "____"
 
 
-def _cap(st: ConceptState, rules) -> int:
-    """Deepest level that exists for this learner, before any mercy reopening.
-    Keyed on u only, and u never decreases, so narrowing is monotone."""
-    if not rules.levels:
-        return 0
-    if not rules.fading:
-        return max(rules.levels)
-    return MAX_LEVEL_BY_U.get(st.u, 1 if rules.l1_floor else 0)
+def _norm(x: str) -> str:
+    return " ".join(str(x).lower().replace("'", "").replace('"', "").split())
 
 
-def max_level(st: ConceptState, rules) -> int:
-    return _cap(st, rules)
+def _has(text: str, piece: str) -> bool:
+    piece = _norm(piece)
+    if not piece:
+        return False
+    if len(piece) <= 4:
+        return re.search(rf"(?<![\w.]){re.escape(piece)}(?![\w])", text) is not None
+    return piece in text
 
 
-def levels_available(st: ConceptState, rules) -> list[int]:
-    cap = _cap(st, rules)
-    if rules.fading and st.mercy_open_for is not None and st.mercy_open_for == st.current_problem_id:
-        cap = min(cap + 1, 4)   # mercy: one level deeper, for that problem only
-    return [lv for lv in rules.levels if lv <= cap]
+def leaks(item: dict, text: str) -> bool:
+    """True when `text` would give away the exact answer to `item`."""
+    if not text:
+        return False
+    t_ = _norm(text)
+    typ = item.get("type")
+    if typ == "predict_output" and item.get("answer") is not None:
+        lines = [ln for ln in str(item["answer"]).splitlines() if ln.strip()] or [str(item["answer"])]
+        hits = sum(1 for ln in lines if _has(t_, ln))
+        return hits >= max(1, round(0.6 * len(lines)))
+    if typ == "trace_state" and item.get("trace"):
+        vals = [str(v) for v in item["trace"]["vars"].values()]
+        return bool(vals) and all(_has(t_, v) for v in vals)
+    if typ in ("write_code", "fix_defect") and item.get("solution"):
+        starter = {_norm(x) for x in str(item.get("starter", "")).splitlines()}
+        key = [_norm(x) for x in str(item["solution"]).splitlines() if len(x.strip()) >= 6 and _norm(x) not in starter]
+        return bool(key) and all(k in t_ for k in key)  # some lines may be shown; the whole solution never is
+    return False
 
 
-def gate_met(st: ConceptState, rules) -> bool:
-    if rules.gate == "any_correct":
-        return st.solved >= rules.n
-    return st.s >= rules.n      # "unassisted_streak"; "mastery" is decided in the pass branch
+def _steps_text(steps: list, blanked: set) -> str:
+    out = []
+    for i, s in enumerate(steps):
+        code = BLANK if i in blanked else s["code"]
+        out.append(f"Step {i + 1}: {s['explain'] if i not in blanked else 'Your turn: what goes here?'}\n    {code}")
+    return "\n".join(out)
 
 
-def next_level(level: int, difficulty: int, top: int, clean: bool, struggled: bool) -> int:
-    """Tutor mode: difficulty follows accuracy. First-try, unaided -> one step up;
-    help taken or 3+ failed submits -> one step down; anything in between -> stay."""
-    base = max(level, difficulty)
-    if clean:
-        return min(base + 1, top)
-    if struggled:
-        return max(1, min(level, difficulty) - 1)
-    return min(base, top)
+def _safe_steps(item: dict, n_blank: int) -> str:
+    """Blank from the last step backwards: at least `n_blank`, and more until nothing gives the answer away."""
+    steps = item["worked_example"]["steps"]
+    n = max(1, min(n_blank, len(steps)))
+    while True:
+        text = _steps_text(steps, set(range(len(steps) - n, len(steps))))
+        if n >= len(steps) or not leaks(item, text):
+            return text
+        n += 1
 
 
-def apply(st: ConceptState, etype: str, problem_id: str | None, rules, payload: dict | None = None) -> ConceptState:
-    if etype == "problem_open":
-        if problem_id != st.current_problem_id:
-            st = replace(st, current_problem_id=problem_id, consecutive_fails=0)
-        return st
-
-    if etype in ("hint_request", "chat_prompt"):
-        return replace(st, assisted=st.assisted | {problem_id})
-
-    if etype == "fail":
-        st = replace(st, consecutive_fails=st.consecutive_fails + 1)
-        if (rules.fading
-                and st.consecutive_fails >= MERCY_FAILS
-                and max(levels_available(st, rules), default=0) <= 2
-                and st.mercy_open_for is None):
-            # Mercy fires. The caller sees mercy_open_for change and logs `mercy_fired`.
-            st = replace(st, mercy_open_for=problem_id, assisted=st.assisted | {problem_id})
-        return st
-
-    if etype == "pass":
-        assisted, fails = problem_id in st.assisted, st.consecutive_fails
-        if assisted:
-            st = replace(st, s=0, solved=st.solved + 1)
-        else:
-            st = replace(st, u=st.u + 1, s=st.s + 1, solved=st.solved + 1)
-        st = replace(st, mercy_open_for=None, consecutive_fails=0)
-        if getattr(rules, "adaptive", False):
-            pl = payload or {}
-            diff, top = int(pl.get("difficulty", 1)), int(pl.get("top", 1))
-            st = replace(st, level=next_level(st.level, diff, top, clean=not assisted and fails == 0,
-                                              struggled=assisted or fails >= MERCY_FAILS))
-            if rules.gate == "mastery" and not st.gate_open and not assisted and diff >= top:
-                st = replace(st, gate_open=True)   # mastered: a top-difficulty problem, unaided
-        if not st.gate_open and rules.gate != "mastery" and gate_met(st, rules):
-            st = replace(st, gate_open=True)   # caller logs `gate_opened`
-        return st
-
-    if etype == "gate_forced":                 # pool exhausted without the gate opening
-        return replace(st, gate_forced=True)
-
-    return st
+def worked_example(item: dict) -> str:
+    return _safe_steps(item, 1) + "\n\nThe last step is yours: type it in the editor yourself."
 
 
-def is_assisted(st: ConceptState, problem_id: str) -> bool:
-    return problem_id in st.assisted
+def faded_steps(item: dict, n_blank: int) -> str:
+    return _safe_steps(item, max(2, min(3, n_blank + 1)))
 
 
-def meter(st: ConceptState, rules=None) -> dict:
-    """Independence meter: capability gained, never help lost. Identical in every arm."""
-    if st.gate_open:
-        return {"filled": 4, "label": "You can do this one unaided."}
-    if rules is not None and rules.gate == "mastery" and st.u >= 3:
-        return {"filled": 3, "label": "Three solved alone. Beat a top-level problem unaided to master it."}
-    u = st.u
-    if u == 0:
-        return {"filled": 0, "label": "Working with support"}
-    if u == 1:
-        return {"filled": 1, "label": "You solved one on your own"}
-    if u == 2:
-        return {"filled": 2, "label": "Two on your own — you're close"}
-    return {"filled": 3, "label": "Three solved alone. Three in a row opens the next topic."}
+def nudge(item: dict, text: str, pet: str = "") -> str:
+    """A hint that would give the answer away becomes a nudge toward it."""
+    if not leaks(item, text):
+        return text
+    loc = (item.get("hints") or {}).get("locational", "")
+    return (loc + " " if loc and not leaks(item, loc) else "") + "You're close: work it through line by line and the answer is yours."
+
+
+def build(item: dict, tier: int, *, pet: str, served: list[str]) -> dict | None:
+    """Next piece of authored assistance. `served` = assistance kinds already shown on this item.
+    Returns {kind, text, question} or None when there is nothing more at this tier."""
+    q = _question(item, served)
+    if tier == 1:
+        return {"kind": "worked_example", "text": worked_example(item), "question": q}
+    if tier == 2:
+        n = 1 + sum(1 for k in served if k == "faded_steps")
+        return {"kind": "faded_steps", "text": faded_steps(item, n), "question": q}
+    if tier == 3:
+        for i, level in enumerate(HINT_ORDER):
+            kind = f"hint_{level}"
+            if kind not in served:
+                return {"kind": kind, "text": nudge(item, item["hints"][level], pet), "question": q}
+        return {"kind": "question", "text": t("panel.no_more_hints", pet), "question": q} if q else None
+    if tier == 4:
+        return {"kind": "question", "text": "", "question": q} if q else None
+    return None
+
+
+def _question(item: dict, served: list[str]) -> dict | None:
+    qs = item.get("questions") or []
+    if not qs:
+        return None
+    i = sum(1 for k in served if k == "question") % len(qs)
+    return {"index": i, "ask": qs[i]["ask"]}
+
+
+def check_answer(item: dict, index: int, answer: str) -> bool:
+    qs = item.get("questions") or []
+    if not (0 <= index < len(qs)):
+        return False
+    import re
+    a = " ".join(answer.lower().split())
+
+    def hit(acc: str) -> bool:
+        acc = acc.lower()
+        if len(acc) <= 3:  # short answers ("no", "7", "int") must be whole words
+            return re.search(rf"(?<![\w.]){re.escape(acc)}(?![\w])", a) is not None
+        return acc in a
+    return bool(a) and any(hit(acc) for acc in qs[index]["accept"])

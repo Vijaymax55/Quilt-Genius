@@ -1,0 +1,42 @@
+{% extends "layout.html" %}
+{% block title %}Choose your companion{% endblock %}
+{% block bodyclass %}page-pet{% endblock %}
+{% block main %}
+<div class="welcome">
+  <div class="wl-head">
+    <h1>Hi{% if me.first_name %} {{ me.first_name }}{% endif %}! Pick your learning buddy</h1>
+    <p class="muted">Your companion walks beside you, cheers you on and nudges you when you're stuck. You can change them any time.</p>
+  </div>
+  {% if error %}<div class="error" role="alert">{{ error }}</div>{% endif %}
+  <form method="post" action="/welcome" id="welcome-form">
+    <fieldset class="pet-pick"><legend class="sr-only">Companion</legend>
+      {% for s in species %}
+      <label class="pp-card"><input type="radio" name="species" value="{{ s.id }}" {% if s.id == chosen %}checked{% endif %} required>
+        <span class="pp-stage"><span class="pet" data-state="idle">{{ pet_svg(s.id) }}</span></span>
+        <span class="pp-name">{{ s.label }}</span></label>
+      {% endfor %}
+    </fieldset>
+    <div class="card name-card">
+      <label for="name">Give them a name</label>
+      <div class="name-row"><input id="name" name="name" type="text" maxlength="20" value="{{ typed_name }}" required placeholder="Type a name or pick one">
+        <button class="btn" type="submit">Let's go</button></div>
+      <div class="name-ideas" aria-label="Name ideas">
+        {% for sid, names in ideas.items() %}<span class="ideas" data-for="{{ sid }}" {% if sid != chosen %}hidden{% endif %}>{% for n in names %}<button type="button" class="chip" data-name="{{ n }}">{{ n }}</button>{% endfor %}</span>{% endfor %}
+      </div>
+    </div>
+  </form>
+</div>
+<script>
+(function(){
+  var f=document.getElementById("welcome-form"), name=document.getElementById("name"), touched=!!name.value;
+  function sync(){ var v=(f.querySelector("input[name=species]:checked")||{}).value;
+    f.querySelectorAll(".ideas").forEach(function(s){ s.hidden=s.dataset.for!==v; });
+    f.querySelectorAll(".pp-card .pet").forEach(function(p){ p.dataset.state=p.closest("label").querySelector("input").checked?"pleased":"idle"; });
+    if(!touched){ var first=f.querySelector('.ideas[data-for="'+v+'"] [data-name]'); if(first) name.value=first.dataset.name; } }
+  f.addEventListener("change",function(e){ if(e.target.name==="species") sync(); });
+  name.addEventListener("input",function(){ touched=true; });
+  f.querySelectorAll("[data-name]").forEach(function(b){ b.addEventListener("click",function(){ name.value=b.dataset.name; touched=true; name.focus(); }); });
+  sync();
+})();
+</script>
+{% endblock %}

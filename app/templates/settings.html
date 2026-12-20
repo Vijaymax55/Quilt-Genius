@@ -1,0 +1,54 @@
+{% extends "layout.html" %}
+{% from "partials/icons.html" import icon %}
+{% block title %}Account settings{% endblock %}
+{% block bodyclass %}page-me{% endblock %}
+{% block main %}
+<div class="narrow settings" style="padding-top:20px">
+  <h1>Account settings</h1>
+  {% if note %}<div class="note">{{ note }}</div>{% endif %}
+  {% if error %}<div class="error" role="alert">{{ error }}</div>{% endif %}
+
+  <section class="card" id="picture"><h3>{{ icon("solo") }} Profile picture</h3>
+    <form method="post" action="/settings/avatar" class="avatar-pick">
+      {% for v, label, src in [("m", "Default (male)", "/static/avatars/m.svg"), ("f", "Default (female)", "/static/avatars/f.svg")] + ([("upload", "Your photo", "/media/avatar?v=" ~ (me.profile_image or "")[-12:])] if me.profile_image else []) %}
+      <label><input type="radio" name="avatar" value="{{ v }}" {% if me.avatar == v or (v == "m" and me.avatar not in ("f", "upload")) %}checked{% endif %} onchange="this.form.submit()"><img src="{{ src }}" alt="" width="72" height="72"><span>{{ label }}</span></label>
+      {% endfor %}
+      <noscript><button class="btn secondary">Use this picture</button></noscript>
+    </form>
+    <form method="post" action="/settings/picture" enctype="multipart/form-data" class="upload-row">
+      <label for="pic" class="small">Or upload your own (PNG or JPEG, up to 2 MB)</label>
+      <div class="name-row"><input id="pic" name="picture" type="file" accept="image/png,image/jpeg" required><button class="btn secondary">Upload</button></div>
+    </form>
+  </section>
+
+  <form method="post" action="/settings/profile" class="card"><h3>{{ icon("users") }} Your name</h3>
+    <div class="field-row">
+      <div class="field"><label for="first_name">First name</label><input id="first_name" name="first_name" value="{{ me.first_name or '' }}" maxlength="60" required autocomplete="given-name"></div>
+      <div class="field"><label for="last_name">Last name</label><input id="last_name" name="last_name" value="{{ me.last_name or '' }}" maxlength="60" required autocomplete="family-name"></div>
+    </div><button class="btn secondary">Save name</button></form>
+
+  <form method="post" action="/settings/email" class="card"><h3>{{ icon("mail") }} Email</h3>
+    <div class="field"><label for="email">Email</label><input id="email" name="email" type="email" value="{{ me.email }}" required></div><button class="btn secondary">Update email</button></form>
+
+  <form method="post" action="/settings/password" class="card" id="password"><h3>{{ icon("key") }} Password</h3><p class="small muted">Forgotten it? <a href="/forgot">Reset it with an emailed code</a>.</p>
+    <div class="field"><label for="cur">Current password</label><input id="cur" name="current_pw" type="password" required autocomplete="current-password"></div>
+    <div class="field"><label for="new">New password</label><input id="new" name="new_pw" type="password" minlength="10" required autocomplete="new-password"></div><button class="btn secondary">Change password</button></form>
+
+  <section class="card"><h3>{{ icon("flask") }} Research study</h3>
+    {% if in_study %}
+      <p class="small">You're taking part in the optional research study. Thank you!</p>
+      <form method="post" action="/study/leave"><button class="btn secondary">Leave the study</button></form>
+    {% else %}
+      <p class="small">Optional: help us measure how well Quilt helps people learn.</p>
+      <a class="btn secondary" href="/study">Learn more</a>
+    {% endif %}
+  </section>
+
+  <section class="card"><h3>{{ icon("layers") }} Your data</h3><p><a class="btn secondary" href="/settings/export">Download my data</a></p></section>
+
+  <form method="post" action="/settings/withdraw" class="card danger"><h3>Close my account</h3>
+    <p class="small">This closes your account and signs you out.</p>
+    <div class="field"><label for="confirm">Type <strong>withdraw</strong> to confirm</label><input id="confirm" name="confirm" type="text" required></div>
+    <button class="btn secondary">Close account</button></form>
+</div>
+{% endblock %}

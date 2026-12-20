@@ -1,0 +1,30 @@
+id: m9.own.cg
+type: explain_plain
+module: M9
+topic: m9_tests_ownership
+difficulty: 2
+comprehension_gate: true
+prompt: Explain what this test is for and why it has these three cases.
+code: |
+  def test_split_bill():
+      assert split_bill(90, 3) == 30
+      assert split_bill(100, 3) == 33.34
+      assert split_bill(0, 4) == 0
+rubric: solo_explain
+model_answer: It tests a bill-splitting function on an even split, an uneven split where rounding up must cover
+  the whole bill so each pays 33.34, and a zero bill, so passing it shows the AI's function behaves correctly on
+  the cases that matter, not just the easy one.
+hints:
+  conceptual: What function is being checked, and what does each case add?
+  locational: Why 33.34 rather than 33.33?
+  specific: 'Link the three cases to owning the code: you know it works because you chose these checks.'
+questions:
+- ask: Which case involves rounding?
+  accept:
+  - '100'
+  - '33.34'
+  - second
+worked_example:
+  steps:
+  - code: assert split_bill(90, 3) == 30
+    explain: Explain the purpose of the test, then each case's role.

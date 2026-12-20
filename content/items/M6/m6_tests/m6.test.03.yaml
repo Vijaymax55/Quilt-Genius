@@ -1,0 +1,52 @@
+id: m6.test.03
+type: fix_defect
+module: M6
+topic: m6_tests
+difficulty: 2
+prompt: 'This test fails: `assert total_hours([8, 7, 9]) == 24`. Fix the function so the test passes.'
+starter: |
+  def total_hours(days):
+      for d in days:
+          total = 0
+          total += d
+      return total
+
+  assert total_hours([8, 7, 9]) == 24
+solution: |
+  def total_hours(days):
+      total = 0
+      for d in days:
+          total += d
+      return total
+
+  assert total_hours([8, 7, 9]) == 24
+tests:
+- name: t1
+  description: '[8, 7, 9] totals 24'
+  setup: ''
+  check: total_hours([8, 7, 9])
+  expect: 24
+- name: t2
+  description: '[5] totals 5'
+  setup: ''
+  check: total_hours([5])
+  expect: 5
+hints:
+  conceptual: A running total must start at zero once, before the loop, not every time round.
+  locational: Which line sets total back to zero, and how often does it run?
+  specific: The reset is inside the loop, so only the last day survives. Move it above the loop.
+questions:
+- ask: How many times does line 3 run for three days?
+  accept:
+  - '3'
+  - three
+- ask: Where should total start at zero?
+  accept:
+  - before
+worked_example:
+  steps:
+  - code: |-
+      total = 0
+      for d in days:
+    explain: Start the total once, then add to it each time round.
+rubric: null

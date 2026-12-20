@@ -1,0 +1,49 @@
+id: m8.csv.01
+type: write_code
+module: M8
+topic: m8_spreadsheets
+difficulty: 2
+prompt: '`sales.csv` has the columns `region,amount`. Store the total amount for the **North** region in `north_total`.'
+starter: |
+  import csv
+  # sales.csv is in the current folder
+solution: |
+  import csv
+  north_total = 0
+  with open("sales.csv") as f:
+      for row in csv.DictReader(f):
+          if row["region"] == "North":
+              north_total += float(row["amount"])
+tests:
+- name: t1
+  description: North totals 150
+  setup: open("sales.csv", "w").write("region,amount\nNorth,120\nSouth,80\nNorth,30\n")
+  check: north_total
+  expect: 150
+- name: t2
+  description: no North rows gives 0
+  setup: open("sales.csv", "w").write("region,amount\nSouth,10\n")
+  check: north_total
+  expect: 0
+hints:
+  conceptual: csv.DictReader gives each row as a dictionary keyed by the header names. All values are text.
+  locational: For each row, check the region, then add the amount.
+  specific: Convert the amount text to a number before adding it to the running total.
+questions:
+- ask: What type are values read from a CSV?
+  accept:
+  - text
+  - str
+  - string
+- ask: Which column decides whether to add?
+  accept:
+  - region
+worked_example:
+  steps:
+  - code: 'for row in csv.DictReader(f):'
+    explain: One dictionary per row.
+  - code: |-
+      if row["team"] == "Ops":
+          hours += float(row["hours"])
+    explain: Filter, convert, accumulate.
+rubric: null

@@ -1,0 +1,9 @@
+id: solo_justification
+version: '1.0'
+judges: a one-line justification for choosing a data structure or tool
+levels:
+  prestructural: Misses the point, restates syntax incorrectly, or is irrelevant.
+  unistructural: Picks up one relevant aspect (e.g. one line) without connecting it to the purpose.
+  multistructural: Describes several relevant aspects line by line, but does not say what the code is for as a whole.
+  relational: States the overall purpose and how the parts combine to achieve it; would let a colleague act on it.
+pass_level: multistructural

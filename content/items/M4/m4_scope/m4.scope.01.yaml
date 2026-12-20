@@ -1,0 +1,38 @@
+id: m4.scope.01
+type: predict_output
+module: M4
+topic: m4_scope
+difficulty: 2
+prompt: What does this print?
+code: |
+  rate = 0.1
+
+  def apply(amount):
+      rate = 0.5
+      return amount * rate
+
+  print(apply(100))
+  print(rate)
+answer: |-
+  50.0
+  0.1
+hints:
+  conceptual: A name assigned inside a function is local to it; it does not change a name outside.
+  locational: Line 4 creates its own rate inside the function.
+  specific: Inside, rate is 0.5 so the result is 50.0. Outside, rate is still 0.1.
+questions:
+- ask: Which rate does the function use?
+  accept:
+  - '0.5'
+- ask: Does line 4 change the outside rate?
+  accept:
+  - 'no'
+worked_example:
+  steps:
+  - code: rate = 0.5
+    explain: Local to apply.
+  - code: print(apply(100))
+    explain: '50.0'
+  - code: print(rate)
+    explain: 'Outside rate unchanged: 0.1'
+rubric: null

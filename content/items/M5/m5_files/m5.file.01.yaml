@@ -1,0 +1,44 @@
+id: m5.file.01
+type: write_code
+module: M5
+topic: m5_files
+difficulty: 1
+prompt: A file called `notes.txt` exists. Store the number of lines in it in `line_count`.
+starter: |
+  # notes.txt is in the current folder
+solution: |
+  with open('notes.txt') as f:
+      line_count = len(f.readlines())
+tests:
+- name: t1
+  description: three lines
+  setup: |-
+    with open('notes.txt', 'w') as f:
+        f.write('a\nb\nc\n')
+  check: line_count
+  expect: 3
+- name: t2
+  description: one line
+  setup: |-
+    with open('notes.txt', 'w') as f:
+        f.write('only\n')
+  check: line_count
+  expect: 1
+hints:
+  conceptual: open a file with a with block so it closes itself; readlines gives a list of lines.
+  locational: You need to open 'notes.txt', read its lines, and count them.
+  specific: Inside a with open(...) block, read all lines into a list and take its length.
+questions:
+- ask: Which function opens a file?
+  accept:
+  - open
+- ask: What does readlines give you?
+  accept:
+  - list
+worked_example:
+  steps:
+  - code: 'with open(''notes.txt'') as f:'
+    explain: Opens the file and closes it afterwards.
+  - code: '    line_count = len(f.readlines())'
+    explain: Count the lines.
+rubric: null

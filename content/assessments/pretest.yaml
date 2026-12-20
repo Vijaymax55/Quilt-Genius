@@ -1,0 +1,178 @@
+kind: pretest
+forms:
+  A:
+  - id: pre.01
+    type: predict_output
+    module: M0
+    topic: m0_interpreter
+    difficulty: 1
+    prompt: What does this print?
+    code: |
+      print("Q1")
+      print(6 * 7)
+    answer: |-
+      Q1
+      42
+  - id: pre.02
+    type: predict_output
+    module: M0
+    topic: m0_error_anatomy
+    difficulty: 2
+    prompt: What is printed before the script stops?
+    code: |
+      print("a")
+      x = int("seven")
+      print("b")
+    answer: a
+  - id: pre.03
+    type: find_defect
+    module: M0
+    topic: m0_error_anatomy
+    difficulty: 2
+    prompt: Which line fails?
+    code: |
+      items = 3
+      cost = 4
+      total = items * cots
+    traceback: |-
+      Traceback (most recent call last):
+        File "t.py", line 3, in <module>
+          total = items * cots
+      NameError: name 'cots' is not defined
+    defect_line: 3
+    rubric: solo_reason
+    model_answer: Line 3 misspells cost as cots.
+  - id: pre.04
+    type: predict_output
+    module: M1
+    topic: m1_variables
+    difficulty: 2
+    prompt: What does this print?
+    code: |
+      x = 2
+      y = x
+      x = x + 5
+      print(x, y)
+    answer: 7 2
+  - id: pre.05
+    type: predict_output
+    module: M1
+    topic: m1_types
+    difficulty: 2
+    prompt: What does this print?
+    code: |
+      print("2" * 3)
+      print(int("2") * 3)
+    answer: |-
+      222
+      6
+  - id: pre.06
+    type: predict_output
+    module: M1
+    topic: m1_strings
+    difficulty: 2
+    prompt: What does this print?
+    code: |
+      t = "Quarterly"
+      print(t[0:3].lower())
+    answer: qua
+  - id: pre.07
+    type: write_code
+    module: M1
+    topic: m1_variables
+    difficulty: 2
+    prompt: '`hours` and `rate` are defined. Store the pay in `pay`.'
+    starter: '# hours and rate are already defined'
+    solution: |
+      pay = hours * rate
+    tests:
+    - name: t1
+      description: 10 x 15 = 150
+      setup: |-
+        hours = 10
+        rate = 15
+      check: pay
+      expect: 150
+  - id: pre.08
+    type: predict_output
+    module: M2
+    topic: m2_lists
+    difficulty: 2
+    prompt: What does this print?
+    code: |
+      nums = [4, 8, 15]
+      nums.append(16)
+      print(len(nums), nums[-1])
+    answer: 4 16
+  - id: pre.09
+    type: predict_output
+    module: M2
+    topic: m2_dicts
+    difficulty: 2
+    prompt: What does this print?
+    code: |
+      stock = {"pens": 10, "pads": 4}
+      stock["pads"] += 2
+      print(stock["pads"])
+    answer: '6'
+  - id: pre.10
+    type: predict_output
+    module: M3
+    topic: m3_loops
+    difficulty: 3
+    prompt: What does this print?
+    code: |
+      total = 0
+      for n in [1, 2, 3]:
+          total = total + n
+      print(total)
+    answer: '6'
+  - id: pre.11
+    type: predict_output
+    module: M3
+    topic: m3_conditionals
+    difficulty: 2
+    prompt: What does this print?
+    code: |
+      score = 72
+      if score >= 80:
+          print("high")
+      elif score >= 60:
+          print("mid")
+      else:
+          print("low")
+    answer: mid
+  - id: pre.12
+    type: predict_output
+    module: M4
+    topic: m4_return_print
+    difficulty: 3
+    prompt: What does this print?
+    code: |
+      def double(x):
+          return x * 2
+
+      print(double(4) + 1)
+    answer: '9'
+  - id: pre.13
+    type: fix_defect
+    module: M6
+    topic: m6_tracebacks
+    difficulty: 3
+    prompt: This should store the sum of the list in `total` but crashes. Fix it.
+    starter: |
+      values = ["3", "4"]
+      total = 0
+      for v in values:
+          total = total + v
+    solution: |
+      values = ["3", "4"]
+      total = 0
+      for v in values:
+          total = total + int(v)
+    tests:
+    - name: t1
+      description: total is 7
+      setup: ''
+      check: total
+      expect: 7

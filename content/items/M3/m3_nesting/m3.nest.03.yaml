@@ -1,0 +1,53 @@
+id: m3.nest.03
+type: write_code
+module: M3
+topic: m3_nesting
+difficulty: 3
+prompt: '`regions` is a dictionary from region name to a list of sale amounts. Store the grand total of every sale
+  in every region in `grand_total`.'
+starter: |
+  # regions is already defined
+solution: |
+  grand_total = 0
+  for name in regions:
+      for amount in regions[name]:
+          grand_total = grand_total + amount
+tests:
+- name: t1
+  description: two regions
+  setup: 'regions = {''North'': [10, 20], ''South'': [5]}'
+  check: grand_total
+  expect: 35
+- name: t2
+  description: a region with no sales
+  setup: 'regions = {''East'': [], ''West'': [1, 2, 3]}'
+  check: grand_total
+  expect: 6
+- name: t3
+  description: no regions
+  setup: regions = {}
+  check: grand_total
+  expect: 0
+hints:
+  conceptual: 'Two levels of data need two loops: one over the regions, one over each region''s sales.'
+  locational: The outer loop visits region names; regions[name] is that region's list.
+  specific: Loop over the region names; inside, loop over that region's list and add each amount to a total that
+    starts at zero.
+questions:
+- ask: What does looping over a dictionary give you?
+  accept:
+  - key
+  - name
+- ask: How many loops do you need?
+  accept:
+  - '2'
+  - two
+worked_example:
+  steps:
+  - code: 'for name in regions:'
+    explain: Each region name.
+  - code: '    for amount in regions[name]:'
+    explain: Each sale in that region.
+  - code: '        grand_total = grand_total + amount'
+    explain: Add it up.
+rubric: null

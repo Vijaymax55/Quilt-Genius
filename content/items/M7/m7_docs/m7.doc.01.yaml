@@ -1,0 +1,45 @@
+id: m7.doc.01
+type: write_code
+module: M7
+topic: m7_docs
+difficulty: 2
+prompt: |-
+  From the Python documentation:
+
+  > **statistics.median(data)**: Return the median (middle value) of numeric data, using the common "mean of middle two" method. If data is empty, StatisticsError is raised.
+
+  `times` (a list of response times in minutes) is already defined. Store its median in `typical`.
+starter: |
+  # times is already defined
+solution: |
+  import statistics
+  typical = statistics.median(times)
+tests:
+- name: t1
+  description: '[3, 9, 4] has median 4'
+  setup: times = [3, 9, 4]
+  check: typical
+  expect: 4
+- name: t2
+  description: '[1, 2, 3, 10] has median 2.5'
+  setup: times = [1, 2, 3, 10]
+  check: typical
+  expect: 2.5
+hints:
+  conceptual: The documentation tells you the module name and the function name; you need to import the module first.
+  locational: The doc line starts with statistics. That's the module to import.
+  specific: Import statistics, then call the median function with the list.
+questions:
+- ask: Which module is median in?
+  accept:
+  - statistics
+- ask: What must you do before using it?
+  accept:
+  - import
+worked_example:
+  steps:
+  - code: |-
+      import statistics
+      statistics.mean(values)
+    explain: 'Same pattern with mean: import the module, call module.function(data).'
+rubric: null

@@ -1,0 +1,39 @@
+id: m9.rev.03
+type: find_defect
+module: M9
+topic: m9_review
+difficulty: 2
+prompt: An AI wrote this function to find your top customer. It worked on its example, but crashes on a quiet day
+  with no orders. Which line fails, and why?
+code: |
+  def top_customer(orders):
+      best = orders[0]
+      for o in orders:
+          if o["total"] > best["total"]:
+              best = o
+      return best["name"]
+
+  print(top_customer([]))
+defect_line: 2
+rubric: solo_reason
+model_answer: Line 2 takes orders[0] without checking that the list has anything in it, so with no orders it raises
+  IndexError; the AI's code assumed there is always at least one order.
+hints:
+  conceptual: Generated code is often tested only on the happy path.
+  locational: What is orders[0] when orders is empty?
+  specific: The first line of the function assumes there is at least one order.
+questions:
+- ask: Which error does an empty list's [0] raise?
+  accept:
+  - indexerror
+- ask: Which line assumes the list isn't empty?
+  accept:
+  - '2'
+worked_example:
+  steps:
+  - code: |-
+      if not orders:
+          return None
+    explain: A guard like this handles the empty case before indexing.
+traceback: "Traceback (most recent call last):\n  File \"customers.py\", line 8, in <module>\n    \n  File \"customers.py\"\
+  , line 2, in top_customer\n    \nIndexError: list index out of range"

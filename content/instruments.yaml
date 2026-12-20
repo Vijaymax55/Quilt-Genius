@@ -1,0 +1,66 @@
+instruments:
+  self_efficacy:
+    title: Programming self-efficacy
+    waves:
+    - baseline
+    - end
+    note: Study-specific items; reliability is checked in the pilot.
+    scale:
+      min: 1
+      max: 7
+      low: Not at all confident
+      high: Completely confident
+    stem: How confident are you that you could...
+    items:
+    - key: se1
+      text: read a short Python script and say what it does
+    - key: se2
+      text: find the cause of an error message in code you did not write
+    - key: se3
+      text: change a script so it does something slightly different
+    - key: se4
+      text: check whether code an AI gave you is actually correct
+    - key: se5
+      text: write a small script to automate a task from your job
+    - key: se6
+      text: explain to a colleague, line by line, what a function does
+    - key: se7
+      text: write a test that shows a piece of code works
+    - key: se8
+      text: describe a task precisely enough that an AI produces correct code for it
+  offloading:
+    title: Relying on AI
+    waves:
+    - baseline
+    - end
+    note: Study-specific items; reliability is checked in the pilot.
+    scale:
+      min: 1
+      max: 5
+      low: Strongly disagree
+      high: Strongly agree
+    items:
+    - key: mo1
+      text: When an AI gives me code that runs, I usually use it without reading it closely.
+    - key: mo2
+      text: I ask an AI before trying to work something out myself.
+    - key: mo3
+      text: I could explain the last piece of AI-generated code I used to a colleague.
+    - key: mo4
+      text: I check AI output against what I expected before I rely on it.
+    - key: mo5
+      text: If the AI were unavailable for a week, I could still finish my coding tasks.
+    - key: mo6
+      text: I keep asking the AI to fix errors rather than reading the error myself.
+  cognitive_load:
+    title: Mental effort
+    waves:
+    - task
+    scale:
+      min: 1
+      max: 9
+      low: Very, very low
+      high: Very, very high
+    items:
+    - key: cl1
+      text: How much mental effort did that question take?

@@ -1,0 +1,27 @@
+module: M9
+items:
+- id: m9.gate.01
+  type: review_generated
+  module: M9
+  topic: m9_review
+  difficulty: 3
+  prompt: 'You asked an AI for a function that counts how many invoices are overdue: due **before** today (due today
+    is not overdue). It gave three versions. Which one is wrong? Explain the defect and its effect.'
+  variants:
+  - |
+    def count_overdue(due_days, today):
+        return sum(1 for d in due_days if d < today)
+  - |
+    def count_overdue(due_days, today):
+        return len([d for d in due_days if d <= today])
+  - |
+    def count_overdue(due_days, today):
+        n = 0
+        for d in due_days:
+            if d < today:
+                n += 1
+        return n
+  defective: 1
+  rubric: solo_review
+  model_answer: Version 2 uses <= so invoices due today are counted as overdue, which over-counts on every due date;
+    the requirement says only invoices due before today are overdue, so the comparison must be strictly less than.

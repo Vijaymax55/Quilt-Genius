@@ -1,0 +1,28 @@
+id: m7.pip.cg
+type: explain_plain
+module: M7
+topic: m7_pip_venv
+difficulty: 2
+comprehension_gate: true
+prompt: Explain what these four terminal commands do together and why a project would be set up this way.
+code: |
+  python -m venv .venv
+  source .venv/bin/activate
+  pip install -r requirements.txt
+  python report.py
+rubric: solo_explain
+model_answer: They create a virtual environment for this project, activate it so the following commands use it,
+  install exactly the libraries listed in requirements.txt into it, and then run the report, so the script runs
+  with the right library versions without affecting other projects.
+hints:
+  conceptual: Describe the purpose of the whole sequence.
+  locational: What would go wrong if two projects shared one set of libraries?
+  specific: Link creating, activating and installing to running the script safely.
+questions:
+- ask: Which file lists the libraries to install?
+  accept:
+  - requirements
+worked_example:
+  steps:
+  - code: python -m venv .venv
+    explain: Explain the sequence as one setup routine with a purpose.

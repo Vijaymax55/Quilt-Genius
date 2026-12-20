@@ -1,0 +1,39 @@
+id: m9.rev.02
+type: review_generated
+module: M9
+topic: m9_review
+difficulty: 2
+prompt: You asked for a function that removes duplicate email addresses **keeping the first-seen order**. Which
+  version is wrong, and why?
+variants:
+- |
+  def dedupe(emails):
+      return list(dict.fromkeys(emails))
+- |
+  def dedupe(emails):
+      return list(set(emails))
+- |
+  def dedupe(emails):
+      seen = set()
+      out = []
+      for e in emails:
+          if e not in seen:
+              seen.add(e)
+              out.append(e)
+      return out
+defective: 1
+rubric: solo_review
+model_answer: Version 2 removes duplicates with a set, but a set doesn't keep order, so the emails can come back
+  shuffled, which breaks the requirement to keep first-seen order.
+hints:
+  conceptual: Check every part of the requirement, not just the main one.
+  locational: Which version uses a structure that doesn't remember order?
+  specific: A set has no order, so converting back to a list can shuffle the emails.
+questions:
+- ask: Does a set keep the order items were added?
+  accept:
+  - 'no'
+worked_example:
+  steps:
+  - code: list(set(['b', 'a', 'b']))
+    explain: 'Might give [''a'', ''b'']: duplicates gone, order lost.'

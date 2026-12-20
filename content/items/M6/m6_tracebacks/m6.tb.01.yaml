@@ -1,0 +1,42 @@
+id: m6.tb.01
+type: find_defect
+module: M6
+topic: m6_tracebacks
+difficulty: 2
+prompt: This crashes deep inside a function. The traceback lists three lines. Which line actually fails, and why?
+code: |
+  def average(values):
+      return sum(values) / len(values)
+
+  def report(team):
+      scores = team["scores"]
+      return average(scores)
+
+  print(report({"name": "Ops", "scores": []}))
+defect_line: 2
+rubric: solo_reason
+model_answer: 'Line 2 fails: it divides by len(values), and because the Ops team has an empty scores list the length
+  is 0, so Python raises ZeroDivisionError.'
+hints:
+  conceptual: A traceback lists the chain of calls, oldest at the top. The line that actually failed is the last
+    one listed.
+  locational: Look at the bottom File line, just above the error message.
+  specific: The bottom frame is inside average; it divides by the number of scores, and there are none.
+questions:
+- ask: Is the failing line at the top or the bottom of the traceback?
+  accept:
+  - bottom
+  - last
+- ask: How many scores does Ops have?
+  accept:
+  - '0'
+  - none
+  - zero
+worked_example:
+  steps:
+  - code: line 8 -> line 6 -> line 2
+    explain: 'Read the chain: the script called report, which called average.'
+  - code: return sum(values) / len(values)
+    explain: 'The last frame is where it broke: dividing by a length of zero.'
+traceback: "Traceback (most recent call last):\n  File \"scores.py\", line 8, in <module>\n    \n  File \"scores.py\"\
+  , line 6, in report\n    \n  File \"scores.py\", line 2, in average\n    \nZeroDivisionError: division by zero"

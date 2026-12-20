@@ -1,0 +1,40 @@
+id: m9.pl.03
+type: review_generated
+module: M9
+topic: m9_plausible
+difficulty: 3
+prompt: You asked for the median of a list of numbers. Which version is plausible but wrong?
+variants:
+- |
+  def median(xs):
+      s = sorted(xs)
+      mid = len(s) // 2
+      if len(s) % 2:
+          return s[mid]
+      return (s[mid - 1] + s[mid]) / 2
+- |
+  import statistics
+
+  def median(xs):
+      return statistics.median(xs)
+- |
+  def median(xs):
+      s = sorted(xs)
+      return s[len(s) // 2]
+defective: 2
+rubric: solo_review
+model_answer: Version 3 returns the upper middle value for an even number of items, so median([1, 2, 3, 4]) gives
+  3 instead of 2.5; it only works for odd-length lists, because the even case needs the average of the two middle
+  values.
+hints:
+  conceptual: Test generated code on an edge case it might not have considered.
+  locational: Try each version mentally on [1, 2, 3, 4].
+  specific: With an even count, the median is the average of the two middle values. Which version never averages?
+questions:
+- ask: What is the median of 1, 2, 3, 4?
+  accept:
+  - '2.5'
+worked_example:
+  steps:
+  - code: sorted([1, 2, 3, 4]) -> middle two are 2 and 3
+    explain: So the median is 2.5.

@@ -1,0 +1,38 @@
+id: m5.json.03
+type: trace_state
+module: M5
+topic: m5_json
+difficulty: 2
+prompt: Fill in each variable's value after line 5.
+code: |
+  import json
+  record = {'id': 7, 'tags': ['urgent']}
+  text = json.dumps(record)
+  back = json.loads(text)
+  same = back == record
+trace:
+  after_line: 5
+  vars:
+    text: '''{"id": 7, "tags": ["urgent"]}'''
+    same: 'True'
+hints:
+  conceptual: json.dumps turns Python data into JSON text; json.loads turns it back.
+  locational: JSON uses double quotes inside the text.
+  specific: text is the JSON string; converting back gives an equal dictionary.
+questions:
+- ask: What type is text?
+  accept:
+  - str
+  - string
+  - text
+- ask: Is the round trip equal to the original?
+  accept:
+  - 'yes'
+  - 'true'
+worked_example:
+  steps:
+  - code: json.dumps(record)
+    explain: '''{"id": 7, "tags": ["urgent"]}'''
+  - code: back == record
+    explain: 'True'
+rubric: null

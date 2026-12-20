@@ -1,0 +1,49 @@
+{% extends "layout.html" %}
+{% from "partials/icons.html" import icon %}
+{% block title %}Curriculum{% endblock %}
+{% block bodyclass %}page-curriculum{% endblock %}
+{% set mod_icons = {"M0": "play", "M1": "code", "M2": "layers", "M3": "refresh", "M4": "key", "M5": "spec", "M6": "bug", "M7": "book", "M8": "rocket", "M9": "eye"} %}
+{% set tiers = ["", "worked examples", "faded steps", "hints", "questions only", "on your own"] %}
+{% block main %}
+<header class="page-head">
+  <div>
+    <span class="kicker">{{ icon("layers") }} Curriculum</span>
+    <h1>Nine modules and a capstone</h1>
+    <p>Ten modules, about {{ hours }} hours in all, at your own pace. Practice questions and a checkpoint in every module.</p>
+  </div>
+  <div class="art" aria-hidden="true">
+    <svg viewBox="0 0 300 200">
+      {% for i in range(10) %}{% set x = 30 + (i % 5) * 52 %}{% set y = 50 + (i // 5) * 80 %}
+      <rect x="{{ x - 20 }}" y="{{ y - 20 }}" width="40" height="40" rx="12" fill="var(--surface)" stroke="var(--tint-mid)" stroke-width="2.5"/>
+      <rect x="{{ x - 20 }}" y="{{ y + 12 }}" width="{{ 40 - i * 3 }}" height="8" rx="4" fill="var(--tint)" opacity=".7"/>
+      <text x="{{ x }}" y="{{ y + 5 }}" text-anchor="middle" font-size="14" font-weight="800" fill="var(--tint)">{{ i }}</text>{% endfor %}
+      <path d="M50 50h32M102 50h32M154 50h32M206 50h32M50 130h32M102 130h32M154 130h32M206 130h32" stroke="var(--line)" stroke-width="3"/>
+    </svg>
+  </div>
+</header>
+
+<div class="band">
+{% for ch in chapters %}
+  <div class="chapter-h reveal"><span class="ico">{{ icon(["book", "code", "eye"][loop.index0 % 3]) }}</span><h2>{{ ch.title }}</h2></div>
+  <div class="mods">
+  {% for m in ch.modules %}
+    <div class="mod reveal">
+      <span class="num">{{ m.id[1:] }}</span>
+      <span class="ico">{{ icon(mod_icons.get(m.id, "code")) }}</span>
+      <h3>{{ m.title }}{% if m.keystone %} <span class="badge">keystone</span>{% endif %}</h3>
+      <p>{{ m.objective }}</p>
+      <div class="tags">{% for tp in m.topic_rows %}<span>{{ tp.title }}</span>{% endfor %}</div>
+      <p class="small"><strong>{{ icon("lock") }} Checkpoint:</strong> {{ m.gate }}</p>
+      <div class="foot">
+        <span>{{ icon("clock") }} {{ m.hours }} h · {{ m.n_items or 0 }} questions</span>
+        <span title="Starts at: {{ tiers[m.entry_tier] }}">starts at {{ tiers[m.entry_tier] }} <span class="dots">{% for k in range(1, 6) %}<i class="{{ 'on' if k >= m.entry_tier else '' }}"></i>{% endfor %}</span></span>
+      </div>
+    </div>
+  {% endfor %}
+  </div>
+{% endfor %}
+  <div class="chapter-h reveal"><span class="ico">{{ icon("trophy") }}</span><h2>Capstone · {{ capstone.title }}</h2></div>
+  <div class="tile reveal"><p>{{ capstone.objective }} About {{ capstone.hours }} hours.</p></div>
+</div>
+{% endblock %}
+{% block scripts %}<script src="/static/js/reveal.js" defer></script>{% endblock %}

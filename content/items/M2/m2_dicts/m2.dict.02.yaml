@@ -1,0 +1,59 @@
+id: m2.dict.02
+type: write_code
+module: M2
+topic: m2_dicts
+difficulty: 2
+prompt: '`responses` is a list of survey answers such as ''yes'', ''no'', ''yes''. Build a dictionary `counts` with
+  how many times each answer appears.'
+starter: |
+  # responses is already defined
+solution: |
+  counts = {}
+  for r in responses:
+      counts[r] = counts.get(r, 0) + 1
+tests:
+- name: t1
+  description: two yes, one no
+  setup: responses = ['yes', 'no', 'yes']
+  check: counts
+  expect:
+    'yes': 2
+    'no': 1
+- name: t2
+  description: no responses gives an empty dict
+  setup: responses = []
+  check: counts
+  expect: {}
+- name: t3
+  description: three different answers
+  setup: responses = ['a', 'b', 'c', 'a']
+  check: counts
+  expect:
+    a: 2
+    b: 1
+    c: 1
+hints:
+  conceptual: 'Counting with a dictionary: the answer is the key, how many times is the value.'
+  locational: Inside a loop over responses, each answer's count goes up by one.
+  specific: Use counts.get(answer, 0) to read the current count (0 if new), add one, and store it back under that
+    answer.
+questions:
+- ask: What is the key in this dictionary?
+  accept:
+  - answer
+  - response
+- ask: What should a count start at the first time an answer is seen?
+  accept:
+  - '0'
+  - zero
+  - '1'
+  - one
+worked_example:
+  steps:
+  - code: counts = {}
+    explain: Start with an empty dictionary.
+  - code: 'for r in responses:'
+    explain: Visit each answer.
+  - code: '    counts[r] = counts.get(r, 0) + 1'
+    explain: Read the count so far (0 if new), add one, store it.
+rubric: null

@@ -1,0 +1,36 @@
+id: m2.dict.03
+type: find_defect
+module: M2
+topic: m2_dicts
+difficulty: 2
+prompt: This script stops with an error. Which line fails, and why?
+code: |
+  rates = {'GBP': 1.0, 'EUR': 1.17}
+  currency = 'USD'
+  amount = 200
+  converted = amount * rates[currency]
+  print(converted)
+traceback: |-
+  Traceback (most recent call last):
+    File "convert.py", line 4, in <module>
+      converted = amount * rates[currency]
+  KeyError: 'USD'
+defect_line: 4
+rubric: solo_reason
+model_answer: Line 4 looks up 'USD' in rates, but the dictionary only has GBP and EUR keys, so the lookup raises
+  a KeyError.
+hints:
+  conceptual: KeyError means you asked a dictionary for a key it does not have.
+  locational: The traceback points to line 4. Which key is being looked up there?
+  specific: currency is 'USD', and the dictionary on line 1 has no 'USD' key.
+questions:
+- ask: What kind of error is it?
+  accept:
+  - keyerror
+- ask: Which key is missing?
+  accept:
+  - usd
+worked_example:
+  steps:
+  - code: rates[currency]
+    explain: Looks up 'USD'; the dictionary only has 'GBP' and 'EUR', so Python raises KeyError.

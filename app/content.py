@@ -1,98 +1,154 @@
-"""Reviewed content: concepts, problems, tests and pre-generated L1/L2/L4 text, as versioned YAML.
+"""Versioned content: manifest, items, gates, assessments, rubrics, instruments, pets.
 
-content/concepts/NN-slug.yaml   one file per concept
-content/assessment/forms.yaml   three parallel test forms
-content/surveys.yaml            self-report instruments
+The content version hash covers every file under content/ that v2 reads; it is stamped on every attempt.
 """
 from __future__ import annotations
 
 import hashlib
-import json
 from functools import lru_cache
 from pathlib import Path
 
 import yaml
-from sqlalchemy.orm import Session
 
 from .config import settings
 
+ITEM_TYPES = {"predict_output", "trace_state", "explain_plain", "find_defect", "fix_defect", "write_code",
+              "choose_shape", "write_spec", "review_generated"}
+CODE_TYPES = {"fix_defect", "write_code", "write_spec"}
+JUDGED_TYPES = {"explain_plain", "find_defect", "choose_shape", "review_generated"}
 
-def _sha(obj) -> str:
-    return hashlib.sha256(json.dumps(obj, sort_keys=True, default=str).encode()).hexdigest()
+# Required fields: common to all items, then per type.
+COMMON = ["id", "type", "module", "topic", "difficulty", "prompt"]
+PRACTICE_EXTRA = ["hints", "questions", "worked_example"]
+BY_TYPE = {
+    "predict_output": ["code", "answer"],
+    "trace_state": ["code", "trace"],
+    "explain_plain": ["code", "rubric", "model_answer"],
+    "find_defect": ["code", "defect_line", "rubric", "model_answer"],
+    "fix_defect": ["starter", "solution", "tests"],
+    "write_code": ["starter", "solution", "tests"],
+    "choose_shape": ["choices", "answer", "rubric", "model_answer"],
+    "write_spec": ["tests", "solution"],
+    "review_generated": ["variants", "defective", "rubric", "model_answer"],
+}
+V2_PATHS = ["manifest.yaml", "items", "gates", "assessments", "rubrics", "concepts/M", "instruments.yaml", "pets.yaml"]
+
+
+class ContentError(ValueError):
+    pass
+
+
+def validate_item(it: dict, *, practice: bool = True, where: str = "") -> list[str]:
+    errs = []
+    for f in COMMON:
+        if it.get(f) in (None, ""):
+            errs.append(f"{where}{it.get('id', '?')}: missing {f}")
+    t = it.get("type")
+    if t not in ITEM_TYPES:
+        errs.append(f"{where}{it.get('id', '?')}: unknown type {t!r}")
+        return errs
+    for f in BY_TYPE[t] + (PRACTICE_EXTRA if practice else []):
+        if it.get(f) in (None, "", [], {}):
+            errs.append(f"{where}{it['id']}: missing {f}")
+    if practice and isinstance(it.get("hints"), dict):
+        for k in ("conceptual", "locational", "specific"):
+            if not it["hints"].get(k):
+                errs.append(f"{where}{it['id']}: hints.{k} missing")
+    if practice and isinstance(it.get("worked_example"), dict) and not it["worked_example"].get("steps"):
+        errs.append(f"{where}{it['id']}: worked_example.steps missing")
+    if t == "trace_state" and isinstance(it.get("trace"), dict) and not it["trace"].get("vars"):
+        errs.append(f"{where}{it['id']}: trace.vars missing")
+    for test in it.get("tests") or []:
+        for k in ("name", "check"):
+            if k not in test:
+                errs.append(f"{where}{it['id']}: test missing {k}")
+    return errs
 
 
 class Content:
     def __init__(self, root: Path):
         self.root = root
-        self.concepts: list[dict] = []
-        self.problems: dict[str, dict] = {}
-        for path in sorted((root / "concepts").glob("*.yaml")):
-            c = yaml.safe_load(path.read_text())
-            c.setdefault("trial", True)
-            c["problem_ids"] = []
-            defaults = c.get("hint_defaults", {})
-            for p in c["problems"]:
-                p["concept"] = c["slug"]
-                p["difficulty"] = int(p.get("difficulty") or min(max(int(p.get("kc_count", 1)), 1), 3))
-                h = p.setdefault("hints", {})
-                for key in ("l1", "l4"):          # a topic may share one reviewed L1 / L4 across its problems
-                    if not h.get(key) and defaults.get(key):
-                        h[key] = defaults[key]
-                p["content_hash"] = _sha(p)
-                self.problems[p["id"]] = p
-                c["problem_ids"].append(p["id"])
-            c["top_difficulty"] = max((p["difficulty"] for p in c["problems"]), default=1)
-            self.concepts.append(c)
-        self.concepts.sort(key=lambda c: c["order"])
-        self.by_slug = {c["slug"]: c for c in self.concepts}
-        forms_path = root / "assessment" / "forms.yaml"
-        self.forms = yaml.safe_load(forms_path.read_text())["forms"] if forms_path.exists() else {}
-        self.items = {it["id"]: it for f in self.forms.values() for it in f["items"]}
-        levels_path = root / "levels.yaml"
-        self.curricula_spec = yaml.safe_load(levels_path.read_text()) if levels_path.exists() else {}
-        self.icons = self.curricula_spec.get("icons", {})
-        for c in self.concepts:
-            c["icon"] = self.icons.get(c["slug"], "box")
-        lessons_path = root / "lessons.yaml"
-        self.lessons = yaml.safe_load(lessons_path.read_text()) if lessons_path.exists() else {}
-        surveys_path = root / "surveys.yaml"
-        self.surveys = yaml.safe_load(surveys_path.read_text()) if surveys_path.exists() else {}
-        self.hash = _sha([self.concepts, self.forms, self.curricula_spec])
-        self._curricula: dict[str, Curriculum] = {}
+        self.errors: list[str] = []
+        self.manifest = yaml.safe_load((root / "manifest.yaml").read_text())
+        self.item_floor = int(self.manifest.get("item_floor", settings.module_item_floor))
+        self.modules: list[dict] = []
+        self.topics: dict[str, dict] = {}
+        for ch in self.manifest["chapters"]:
+            for m in ch["modules"]:
+                m = {**m, "chapter": ch["id"], "chapter_title": ch["title"]}
+                m["topic_ids"] = [t["id"] for t in m["topics"]]
+                self.modules.append(m)
+                for i, t in enumerate(m["topics"]):
+                    note = root / "concepts" / m["id"] / f"{t['id']}.md"
+                    self.topics[t["id"]] = {**t, "module": m["id"], "index": i,
+                                            "note": note.read_text().strip() if note.exists() else ""}
+        self.module_by_id = {m["id"]: m for m in self.modules}
+        self.module_order = [m["id"] for m in self.modules]
+        self.items: dict[str, dict] = {}
+        self.by_topic: dict[str, list[dict]] = {t: [] for t in self.topics}
+        for path in sorted((root / "items").rglob("*.yaml")):
+            it = yaml.safe_load(path.read_text()) or {}
+            self.errors += validate_item(it, practice=True, where=f"{path.relative_to(root)}: ")
+            if it.get("topic") not in self.topics:
+                self.errors.append(f"{path.relative_to(root)}: topic {it.get('topic')!r} not in manifest")
+                continue
+            it["context_default"] = "comprehension" if it.get("comprehension_gate") else "practice"
+            self.items[it["id"]] = it
+            self.by_topic[it["topic"]].append(it)
+        for lst in self.by_topic.values():
+            lst.sort(key=lambda i: (bool(i.get("comprehension_gate")), i["difficulty"], i["id"]))
+        self.gates: dict[str, list[dict]] = {}
+        for path in sorted((root / "gates").glob("*.yaml")):
+            g = yaml.safe_load(path.read_text())
+            for it in g.get("items", []):
+                self.errors += validate_item(it, practice=False, where=f"{path.relative_to(root)}: ")
+                self.items[it["id"]] = {**it, "context_default": "gate"}
+            self.gates[g["module"]] = [self.items[it["id"]] for it in g.get("items", [])]
+        self.assessments: dict[str, dict] = {}
+        for path in sorted((root / "assessments").glob("*.yaml")):
+            a = yaml.safe_load(path.read_text())
+            for form, items in a["forms"].items():
+                for it in items:
+                    self.errors += validate_item(it, practice=False, where=f"{path.relative_to(root)}[{form}]: ")
+                    self.items[it["id"]] = {**it, "context_default": a["kind"]}
+            self.assessments[a["kind"]] = a
+        self.rubrics = {p.stem: yaml.safe_load(p.read_text()) for p in sorted((root / "rubrics").glob("*.yaml"))}
+        for it in self.items.values():
+            if it.get("rubric") and it["rubric"] not in self.rubrics:
+                self.errors.append(f"{it['id']}: unknown rubric {it['rubric']}")
+        self.instruments = yaml.safe_load((root / "instruments.yaml").read_text())["instruments"]
+        self.pets = yaml.safe_load((root / "pets.yaml").read_text())["species"]
+        self.pet_by_id = {p["id"]: p for p in self.pets}
+        self.hash = self._hash()
 
-    def curriculum(self, mode: str) -> "Curriculum":
-        if mode not in self._curricula:
-            self._curricula[mode] = Curriculum(self, mode)
-        return self._curricula[mode]
+    def _hash(self) -> str:
+        h = hashlib.sha256()
+        for p in sorted(self.root.rglob("*")):
+            rel = str(p.relative_to(self.root))
+            if p.is_file() and any(rel.startswith(v) for v in V2_PATHS):
+                h.update(rel.encode())
+                h.update(p.read_bytes())
+        return h.hexdigest()
 
+    # -------------------------------------------------------------- helpers ---
+    def module_of_topic(self, topic: str) -> dict:
+        return self.module_by_id[self.topics[topic]["module"]]
 
-class Curriculum:
-    """The ordered path a learner walks in one mode: named levels (stages) of topics.
-    Trial mode serves only the pre-registered topics; tutor mode serves the full path."""
+    def practice_items(self, topic: str) -> list[dict]:
+        return [i for i in self.by_topic.get(topic, []) if not i.get("comprehension_gate")]
 
-    def __init__(self, content: Content, mode: str):
-        spec = content.curricula_spec.get(mode) or [{"name": "Topics", "tagline": "",
-                                                    "concepts": [c["slug"] for c in content.concepts]}]
-        self.mode, self.levels, self.concepts = mode, [], []
-        for i, lv in enumerate(spec, 1):
-            members = []
-            for slug in lv["concepts"]:
-                c = content.by_slug.get(slug)
-                if c is None or (mode == "trial" and not c["trial"]):
-                    continue
-                c = {**c, "level_index": i, "level_name": lv["name"]}
-                members.append(c)
-                self.concepts.append(c)
-            self.levels.append({"index": i, "name": lv["name"], "tagline": lv.get("tagline", ""),
-                                "concepts": [c["slug"] for c in members]})
-        self.by_slug = {c["slug"]: c for c in self.concepts}
+    def comprehension_item(self, topic: str) -> dict | None:
+        return next((i for i in self.by_topic.get(topic, []) if i.get("comprehension_gate")), None)
 
-    def after(self, slug: str) -> dict | None:
-        idx = [c["slug"] for c in self.concepts].index(slug)
-        return self.concepts[idx + 1] if idx + 1 < len(self.concepts) else None
+    def next_module(self, module_id: str) -> str | None:
+        i = self.module_order.index(module_id)
+        return self.module_order[i + 1] if i + 1 < len(self.module_order) else None
 
-    def level_of(self, slug: str) -> dict:
-        return self.levels[self.by_slug[slug]["level_index"] - 1]
+    def has_content(self, module_id: str) -> bool:
+        return any(self.by_topic[t] for t in self.module_by_id[module_id]["topic_ids"])
+
+    def summary(self) -> dict:
+        return {"modules": len(self.modules), "topics": len(self.topics), "items": len(self.items)}
 
 
 @lru_cache(maxsize=1)
@@ -100,35 +156,12 @@ def get_content() -> Content:
     return Content(settings.content_dir)
 
 
-def get_curriculum() -> Curriculum:
-    return get_content().curriculum(settings.mode)
-
-
-def public_tests(problem: dict) -> list[dict]:
-    """Tests as shipped to the browser. Never includes the reference solution."""
-    return [{k: t.get(k) for k in ("name", "description", "setup", "check", "expect")} for t in problem["tests"]]
-
-
-def sync_to_db(db: Session, content: Content | None = None) -> None:
-    """Upsert concepts and problems from YAML into the database (idempotent)."""
-    from .models import Concept, Problem
-    content = content or get_content()
-    for c in content.concepts:
-        row = db.get(Concept, c["slug"]) or Concept(id=c["slug"])
-        row.order_index, row.slug, row.display_name = c["order"], c["slug"], c["display_name"]
-        db.merge(row)
-    db.flush()
-    for p in content.problems.values():
-        row = db.get(Problem, p["id"]) or Problem(id=p["id"])
-        row.concept_id = p["concept"]
-        row.title = p["title"]
-        row.prompt_md = p["prompt"]
-        row.starter_code = p.get("starter", "")
-        row.reference_solution = p["solution"]
-        row.tests_json = public_tests(p)
-        row.kc_count = p.get("kc_count", 1)
-        row.ref_solution_lines = sum(1 for ln in p["solution"].splitlines() if ln.strip())
-        row.has_edge_case = bool(p.get("has_edge_case", False))
-        row.content_hash = p["content_hash"]
-        db.merge(row)
-    db.commit()
+def public_item(it: dict) -> dict:
+    """What the browser may see. Never the solution, answer, model answer, hints or defect line."""
+    keep = ("id", "type", "module", "topic", "prompt", "code", "starter", "traceback", "choices", "variants")
+    out = {k: it[k] for k in keep if k in it}
+    if it["type"] == "trace_state":
+        out["trace"] = {"after_line": it["trace"]["after_line"], "vars": list(it["trace"]["vars"].keys())}
+    if it.get("tests"):
+        out["tests"] = [{k: t.get(k) for k in ("name", "description", "setup", "check", "expect")} for t in it["tests"]]
+    return out

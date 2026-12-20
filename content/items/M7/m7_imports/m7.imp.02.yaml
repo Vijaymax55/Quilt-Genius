@@ -1,0 +1,39 @@
+id: m7.imp.02
+type: fix_defect
+module: M7
+topic: m7_imports
+difficulty: 2
+prompt: 'This crashes with `NameError: name ''datetime'' is not defined`. Fix it so `days_left` is the number of
+  days from 1 March to 31 March 2025.'
+starter: |
+  from datetime import date
+  start = datetime.date(2025, 3, 1)
+  days_left = (date(2025, 3, 31) - start).days
+solution: |
+  from datetime import date
+  start = date(2025, 3, 1)
+  days_left = (date(2025, 3, 31) - start).days
+tests:
+- name: t1
+  description: 30 days between 1 and 31 March
+  setup: ''
+  check: days_left
+  expect: 30
+hints:
+  conceptual: from datetime import date brings in only the name date, not the module name datetime.
+  locational: Compare how date is used on line 2 and on line 3.
+  specific: Line 2 uses a name that was never imported. Use the name the import line actually brought in.
+questions:
+- ask: Which name does line 1 import?
+  accept:
+  - date
+- ask: Which line uses a name that wasn't imported?
+  accept:
+  - '2'
+worked_example:
+  steps:
+  - code: |-
+      from datetime import date
+      start = date(2025, 3, 1)
+    explain: Use the imported name directly.
+rubric: null

@@ -1,0 +1,38 @@
+id: m1.str.04
+type: fix_defect
+module: M1
+topic: m1_strings
+difficulty: 3
+prompt: This should store the clean, lower-case email in `clean`, but `clean` still has spaces and capitals. Fix
+  it.
+starter: |
+  raw = email
+  raw.strip()
+  raw.lower()
+  clean = raw
+solution: |
+  clean = email.strip().lower()
+tests:
+- name: t1
+  description: trims and lowers
+  setup: email = "  Asha@Example.COM "
+  check: clean
+  expect: asha@example.com
+hints:
+  conceptual: String methods return a new string; they do not change the original.
+  locational: Lines 2 and 3 compute a result and then throw it away.
+  specific: "Keep what the methods return - chain strip and lower on email and assign the result to clean."
+questions:
+- ask: Does raw.strip() change raw itself?
+  accept:
+  - 'no'
+- ask: What must you do with the result of a method?
+  accept:
+  - store
+  - assign
+  - save
+worked_example:
+  steps:
+  - code: clean = email.strip().lower()
+    explain: Each method returns a new string; keep the final one.
+rubric: null

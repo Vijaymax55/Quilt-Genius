@@ -1,0 +1,37 @@
+module: M5
+items:
+- id: m5.gate.01
+  type: write_code
+  module: M5
+  topic: m5_csv
+  difficulty: 3
+  prompt: '`claims.csv` has columns `team,amount`. Some amounts are blank, some have spaces, and some say `n/a`.
+    Store the total of the valid amounts for the team `Ops` in `ops_total` (a number). Ignore rows without a valid
+    amount. Team names may have stray spaces.'
+  starter: |
+    import csv
+  solution: |
+    import csv
+
+    ops_total = 0
+    with open('claims.csv') as f:
+        for row in csv.DictReader(f):
+            amount = row['amount'].strip()
+            if row['team'].strip() == 'Ops' and amount not in ('', 'n/a'):
+                ops_total = ops_total + float(amount)
+  tests:
+  - name: t1
+    description: dirty rows are ignored
+    setup: |-
+      with open('claims.csv', 'w') as f:
+          f.write('team,amount\nOps,10\n Ops , 5.5\nOps,\nOps,n/a\nSales,100\n')
+    check: ops_total
+    expect: 15.5
+  - name: t2
+    description: no valid Ops rows
+    setup: |-
+      with open('claims.csv', 'w') as f:
+          f.write('team,amount\nOps,n/a\nSales,3\n')
+    check: ops_total
+    expect: 0
+  model_answer: Reads each row, strips spaces, skips blank or n/a amounts, and adds Ops amounts as numbers.

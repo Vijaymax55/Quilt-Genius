@@ -1,0 +1,16 @@
+module: M1
+items:
+- id: m1.gate.01
+  type: predict_output
+  module: M1
+  topic: m1_strings
+  difficulty: 3
+  prompt: Predict exactly what this program prints.
+  code: |
+    count = "4"
+    price = 2.5
+    total = int(count) * price
+    count = count * 2
+    label = f"{count} items"
+    print(label, total)
+  answer: 44 items 10.0

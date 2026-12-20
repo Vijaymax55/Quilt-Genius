@@ -1,0 +1,30 @@
+id: m9.pl.02
+type: find_defect
+module: M9
+topic: m9_plausible
+difficulty: 2
+prompt: An AI wrote this to calculate the percentage change from `old` to `new`. `percent_change(50, 100)` should
+  be 100.0 but returns 50.0. Which line is wrong, and why?
+code: |
+  def percent_change(old, new):
+      change = new - old
+      return round(change / new * 100, 1)
+defect_line: 3
+rubric: solo_reason
+model_answer: Line 3 divides by new instead of old; percentage change is measured relative to the starting value,
+  so going from 50 to 100 is a 100% rise, not 50%.
+hints:
+  conceptual: Code that runs without errors can still compute the wrong thing.
+  locational: Percentage change is relative to which value?
+  specific: The difference is right; check what it is divided by.
+questions:
+- ask: Is percentage change relative to the old or the new value?
+  accept:
+  - old
+- ask: Which line divides?
+  accept:
+  - '3'
+worked_example:
+  steps:
+  - code: (120 - 100) / 100 * 100
+    explain: 'A rise from 100 to 120 is 20%: divide by the starting value.'

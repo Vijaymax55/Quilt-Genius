@@ -1,0 +1,40 @@
+id: m1.type.03
+type: fix_defect
+module: M1
+topic: m1_types
+difficulty: 2
+prompt: A form gives you `entered` as text, e.g. "42". Store the number one larger in `next_number`. The code crashes.
+  Fix it.
+starter: |
+  next_number = entered + 1
+solution: |
+  next_number = int(entered) + 1
+tests:
+- name: t1
+  description: '"42" gives 43'
+  setup: entered = "42"
+  check: next_number
+  expect: 43
+- name: t2
+  description: '"0" gives 1'
+  setup: entered = "0"
+  check: next_number
+  expect: 1
+hints:
+  conceptual: Text and numbers cannot be added directly; convert first.
+  locational: entered is text. Which function turns text into a whole number?
+  specific: Wrap entered in int( ) before adding 1.
+questions:
+- ask: What type is entered?
+  accept:
+  - str
+  - text
+  - string
+- ask: Which function converts text to a whole number?
+  accept:
+  - int
+worked_example:
+  steps:
+  - code: next_number = int(entered) + 1
+    explain: Convert, then add.
+rubric: null

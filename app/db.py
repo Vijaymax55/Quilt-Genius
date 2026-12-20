@@ -31,7 +31,7 @@ def make_engine(url: str):
 
 
 engine = make_engine(settings.database_url)
-SessionLocal = sessionmaker(bind=engine, autoflush=False, expire_on_commit=False)
+SessionLocal = sessionmaker(bind=engine, autoflush=True, expire_on_commit=False)
 
 
 def get_db():

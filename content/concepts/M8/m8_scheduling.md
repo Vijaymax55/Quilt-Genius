@@ -1,0 +1,1 @@
+The `datetime` module does date arithmetic: `date + timedelta(days=3)`, `weekday()` (Monday is 0), and `strftime` for formatting. A scheduler runs your script on a timetable; your script decides whether there's anything to do.

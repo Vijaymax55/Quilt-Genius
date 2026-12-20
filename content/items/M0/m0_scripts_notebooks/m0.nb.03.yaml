@@ -1,0 +1,28 @@
+id: m0.nb.03
+type: choose_shape
+module: M0
+topic: m0_scripts_notebooks
+difficulty: 2
+prompt: You want to try a calculation on some numbers, look at the answer, then tweak it and look again. Which fits
+  better?
+choices:
+- A notebook
+- A script
+answer: 0
+rubric: solo_justification
+model_answer: A notebook, because it keeps results visible cell by cell and lets you rerun one step while exploring.
+hints:
+  conceptual: Think about whether you are exploring or repeating a fixed job.
+  locational: The task says look, tweak, look again.
+  specific: Notebooks show each step's result as you go; scripts are for running the same job end to end.
+questions:
+- ask: Is this exploring or running a finished job?
+  accept:
+  - explor
+- ask: Which one shows each step's result as you go?
+  accept:
+  - notebook
+worked_example:
+  steps:
+  - code: '# exploring -> notebook'
+    explain: Exploratory work wants quick look-and-adjust cycles, which a notebook gives.

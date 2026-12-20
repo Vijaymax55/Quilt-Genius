@@ -1,0 +1,33 @@
+id: m6.exc.02
+type: choose_shape
+module: M6
+topic: m6_exceptions
+difficulty: 1
+prompt: 'A script that reads a list of invoice amounts stops with `IndexError: list index out of range`. What does
+  this most likely mean?'
+choices:
+- The code asked for a position past the end of the list
+- A value had the wrong type, such as text instead of a number
+- A dictionary key was missing
+answer: 0
+rubric: solo_justification
+model_answer: IndexError means the code used a position the list doesn't have, for example item 5 of a 5-item list,
+  because positions only go up to length minus one.
+hints:
+  conceptual: Each error type names a different kind of problem. IndexError is about positions in a sequence.
+  locational: Which option talks about positions in a list?
+  specific: Lists count from 0, so asking for a position equal to or beyond the length raises IndexError.
+questions:
+- ask: What does Index refer to in IndexError?
+  accept:
+  - position
+  - index
+- ask: Which error is a missing dictionary key?
+  accept:
+  - keyerror
+worked_example:
+  steps:
+  - code: |-
+      items = [10, 20, 30]
+      items[3]
+    explain: There are three items at positions 0, 1, 2. Position 3 doesn't exist, so IndexError.

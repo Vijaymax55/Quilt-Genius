@@ -1,0 +1,54 @@
+{% extends "layout.html" %}
+{% from "partials/icons.html" import icon %}
+{% block title %}Profile &amp; progress{% endblock %}
+{% block bodyclass %}page-me{% endblock %}
+{% block main %}
+{% if done or programme_done %}<div class="wrap"><div class="done-banner"><span class="ico">{{ icon("trophy") }}</span><div><strong>Course complete!</strong> You finished every module and your final project. Amazing work.</div></div></div>{% endif %}
+<header class="page-head profile-head">
+  <div class="account-card">
+    <img class="avatar-lg" src="{{ avatar_url(me) }}" alt="Your profile picture" width="112" height="112">
+    <div>
+      <span class="kicker">{{ icon("solo") }} Profile</span>
+      <h1>{{ display_name(me) }}</h1>
+      <dl class="acct">
+        <div><dt>First name</dt><dd>{{ me.first_name or "—" }}</dd></div>
+        <div><dt>Last name</dt><dd>{{ me.last_name or "—" }}</dd></div>
+        <div><dt>Email</dt><dd>{{ me.email }}</dd></div>
+        <div><dt>Password</dt><dd>•••••••••• <a href="/settings#password">Change</a></dd></div>
+        <div><dt>Member since</dt><dd>{{ me.created_at.strftime("%d %b %Y") }}</dd></div>
+        <div><dt>Companion</dt><dd>{{ pet.name }} <a href="/pet">Change</a></dd></div>
+      </dl>
+      <a class="btn secondary" href="/settings">{{ icon("key") }} Edit profile</a>
+    </div>
+  </div>
+</header>
+<div class="band">
+  <h2>Your progress</h2>
+  <div class="statgrid">
+    <div class="s"><span class="ico">{{ icon("play") }}</span><div><b>{{ attempted }}</b><small>questions attempted</small></div></div>
+    <div class="s"><span class="ico">{{ icon("check") }}</span><div><b>{{ correct }}</b><small>correct</small></div></div>
+    <div class="s"><span class="ico">{{ icon("coin") }}</span><div><b>{{ coins.held }}</b><small>coins ({{ coins.earned }} earned)</small></div></div>
+    <div class="s"><span class="ico">{{ icon("calendar") }}</span><div><b>{{ week_streak }}</b><small>week streak</small></div></div>
+    <div class="s"><span class="ico">{{ icon("lock") }}</span><div><b>{{ gates|length }}</b><small>checkpoint{{ "" if gates|length == 1 else "s" }} passed</small></div></div>
+  </div>
+
+  <h2 style="margin-top:34px">Modules</h2>
+  <div class="mods">
+  {% for p in progress %}
+    <div class="mod {% if p.passed %}passed{% endif %}"><span class="num">{{ p.id[1:] }}</span>
+      <h3 style="margin-top:0">{{ p.title }}</h3>
+      {% if p.passed %}<span class="badge ok">{{ icon("check") }} complete</span>{% else %}{% set pct = ((p.count / p.floor * 100) if p.floor else 0)|round|int %}
+        <div class="meter" style="height:8px;border-radius:99px;background:var(--surface-2);overflow:hidden;margin:6px 0"><i style="display:block;height:100%;width:{{ [pct, 100]|min }}%;background:var(--accent)"></i></div>
+        <span class="small muted">{{ p.count }} question{{ "" if p.count == 1 else "s" }} practised</span>{% endif %}
+    </div>
+  {% endfor %}
+  </div>
+
+  <div class="tiles" style="margin-top:24px;grid-template-columns:repeat(auto-fit,minmax(260px,1fr))">
+    <div class="tile"><span class="ico">{{ icon("trophy") }}</span><h3>Strengths</h3>{% if strengths %}<ul>{% for s in strengths %}<li>{{ s }}</li>{% endfor %}</ul>{% else %}<p>After a few more questions per topic.</p>{% endif %}</div>
+    <div class="tile"><span class="ico">{{ icon("target") }}</span><h3>Worth another pass</h3>{% if growth %}<ul>{% for g in growth %}<li>{{ g }}</li>{% endfor %}</ul>{% else %}<p>After a few more questions per topic.</p>{% endif %}</div>
+    <div class="tile"><span class="ico">{{ icon("lock") }}</span><h3>Checkpoints passed</h3>{% if gates %}<ul>{% for g in gates %}<li>{{ g.module }}: {{ g.date.strftime("%d %b") }}</li>{% endfor %}</ul>{% else %}<p>None yet.</p>{% endif %}</div>
+  </div>
+  <p style="margin-top:20px" class="chips"><a class="chip" href="/learn">{{ icon("play") }} Keep learning</a><a class="chip" href="/map">{{ icon("map") }} Learning map</a>{% if in_study %}<a class="chip" href="/assess/home">{{ icon("flask") }} Study check-ins</a>{% endif %}</p>
+</div>
+{% endblock %}

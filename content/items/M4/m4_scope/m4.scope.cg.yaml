@@ -1,0 +1,35 @@
+id: m4.scope.cg
+type: explain_plain
+module: M4
+topic: m4_scope
+difficulty: 2
+comprehension_gate: true
+prompt: Explain what these two functions do together and where each name lives.
+code: |
+  def monthly_cost(annual):
+      months = 12
+      return annual / months
+
+  def team_cost(salaries):
+      return sum(monthly_cost(s) for s in salaries)
+rubric: solo_explain
+model_answer: They compute a team's total monthly salary cost, because team_cost reuses monthly_cost for each salary;
+  months is local to monthly_cost so it does not leak out.
+hints:
+  conceptual: Say what the code is for, not what each line does word by word.
+  locational: 'Start from the result: what does the last line produce?'
+  specific: 'Connect the lines: how does each one contribute to that result?'
+questions:
+- ask: What is the final thing this code produces?
+  accept:
+  - list
+  - total
+  - dict
+  - count
+  - value
+  - fee
+  - result
+worked_example:
+  steps:
+  - code: 'def monthly_cost(annual):'
+    explain: Begin with the purpose, then say how the lines combine to achieve it.

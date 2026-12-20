@@ -1,0 +1,50 @@
+id: m6.test.02
+type: fix_defect
+module: M6
+topic: m6_tests
+difficulty: 3
+prompt: '`with_bonus(salaries, bonus)` should return a NEW list with the bonus added, leaving the original list
+  unchanged. A colleague''s test shows the original list changes too. Fix it.'
+starter: |
+  def with_bonus(salaries, bonus):
+      updated = salaries
+      for i in range(len(updated)):
+          updated[i] = updated[i] + bonus
+      return updated
+solution: |
+  def with_bonus(salaries, bonus):
+      updated = list(salaries)
+      for i in range(len(updated)):
+          updated[i] = updated[i] + bonus
+      return updated
+tests:
+- name: t1
+  description: returns the new salaries and leaves the original alone
+  setup: ''
+  check: '(lambda o: (with_bonus(o, 10), o))([100, 200])'
+  expect:
+  - - 110
+    - 210
+  - - 100
+    - 200
+- name: t2
+  description: an empty list stays empty
+  setup: ''
+  check: with_bonus([], 5)
+  expect: []
+hints:
+  conceptual: 'Assigning a list to a second name doesn''t copy it: both names point at the same list.'
+  locational: Look at line 2. Is updated a new list, or another name for salaries?
+  specific: Make updated a copy of salaries before changing it, so the original isn't touched.
+questions:
+- ask: Does updated = salaries make a copy?
+  accept:
+  - 'no'
+- ask: What do you need to make before changing the values?
+  accept:
+  - copy
+worked_example:
+  steps:
+  - code: updated = list(salaries)
+    explain: list(...) builds a separate copy; changes to it don't reach the original.
+rubric: null

@@ -1,0 +1,59 @@
+{% extends "layout.html" %}
+{% from "partials/icons.html" import icon %}
+{% block title %}Research{% endblock %}
+{% block bodyclass %}page-research{% endblock %}
+{% block main %}
+<header class="page-head">
+  <div>
+    <span class="kicker">{{ icon("flask") }} The study</span>
+    <h1>Does withdrawing AI help make skills last?</h1>
+    <p>Quilt is the data-collection tool for a registered-report study.</p>
+  </div>
+  <div class="art" aria-hidden="true">
+    <svg viewBox="0 0 300 200">
+      <circle cx="60" cy="100" r="34" fill="var(--surface)" stroke="var(--tint)" stroke-width="3"/>
+      <path d="M48 112c4-14 20-14 24 0M54 92a6 6 0 1 0 12 0 6 6 0 1 0-12 0" stroke="var(--tint)" stroke-width="3" fill="none"/>
+      <path d="M96 100h40M136 100l30-40M136 100l30 40" stroke="var(--line)" stroke-width="3" fill="none"/>
+      <rect x="168" y="40" width="96" height="40" rx="14" fill="var(--tint-soft)" stroke="var(--tint)" stroke-width="2.5"/>
+      <rect x="168" y="120" width="96" height="40" rx="14" fill="var(--tint-soft)" stroke="var(--tint)" stroke-width="2.5"/>
+      <text x="216" y="65" text-anchor="middle" font-size="13" font-weight="700" fill="var(--text)">version 1</text>
+      <text x="216" y="145" text-anchor="middle" font-size="13" font-weight="700" fill="var(--text)">version 2</text>
+    </svg>
+  </div>
+</header>
+
+<section class="band">
+  <div class="flow">
+    <div class="step reveal"><span class="ico">{{ icon("users") }}</span><strong>You sign up</strong><span>and agree to take part</span></div><span class="arrow" aria-hidden="true">→</span>
+    <div class="step reveal"><span class="ico">{{ icon("layers") }}</span><strong>Random version</strong><span>balanced on programming and AI use</span></div><span class="arrow" aria-hidden="true">→</span>
+    <div class="step reveal"><span class="ico">{{ icon("book") }}</span><strong>Same programme</strong><span>only how help changes differs</span></div><span class="arrow" aria-hidden="true">→</span>
+    <div class="step reveal"><span class="ico">{{ icon("check") }}</span><strong>Tests</strong><span>end of programme, then three weeks later</span></div>
+  </div>
+</section>
+
+<div class="prose-card reveal">
+  <h2><span class="ico">{{ icon("layers") }}</span>Design</h2>
+  <p>When you sign up you're randomly assigned to one of two versions of Quilt. Randomisation takes account of your prior programming experience and how much you use AI tools. Both versions have the same content, the same adaptive engine, the same companion, the same coins and the same checkpoints. They differ only in how help changes over time. We don't tell you which version you have, and nothing in the app shows it. A separate comparison group learns wherever they like, with whatever AI they like, and only takes the tests. Their results are reported separately.</p>
+</div>
+<div class="prose-card reveal">
+  <h2><span class="ico">{{ icon("target") }}</span>Outcomes</h2>
+  <ul>
+    <li><strong>Primary:</strong> how you do on a delayed transfer test, taken alone three weeks after the programme ends. It uses new tasks, including debugging unfamiliar code.</li>
+    <li>An end-of-programme test taken twice, once with help and once without, in counterbalanced order on matched question sets. The Retention Gap Index is assisted performance minus delayed unassisted performance. We store it with its parts, never only the difference.</li>
+    <li>Engagement with help, avoidance (skips), checkpoint results, dropout by week, self-efficacy and metacognitive offloading at the start and the end, and mental-effort ratings after tasks.</li>
+  </ul>
+</div>
+<div class="prose-card reveal">
+  <h2><span class="ico">{{ icon("chart") }}</span>What is collected</h2>
+  <p>Your answers and code, every piece of help shown to you and whether you engaged with it, timing (time to first keystroke, active time, idle time), paste events into the editor, checkpoint and test results, and questionnaire responses. Email and password are kept only for your account. Free-text answers and help requests go to OpenAI under a random ID, with no name or email.</p>
+</div>
+<div class="prose-card reveal">
+  <h2><span class="ico">{{ icon("shield") }}</span>Consent</h2>
+  <p>You agree to take part before your account is created. You can withdraw at any time from Settings. Withdrawing removes your data from the analysis. We keep a minimal record that you took part and withdrew.</p>
+</div>
+<div class="prose-card reveal">
+  <h2><span class="ico">{{ icon("mail") }}</span>Contact</h2>
+  <p>Questions about the study or your data: <a href="mailto:{{ contact_email }}">{{ contact_email }}</a>.</p>
+</div>
+{% endblock %}
+{% block scripts %}<script src="/static/js/reveal.js" defer></script>{% endblock %}

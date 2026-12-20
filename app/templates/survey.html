@@ -1,27 +1,15 @@
-{% extends "base.html" %}
-{% from "_macros.html" import icon %}
+{% extends "layout.html" %}
+{% block title %}Questions{% endblock %}
 {% block main %}
-<div class="page"><div class="card">
-  <p class="eyebrow">Quick check-in</p>
-  <h1>A few quick questions</h1>
-  <p class="muted">There are no right answers. Choose the number that fits best.</p>
-  <form method="post">
-    {% for key, ins in instruments.items() %}
-      <fieldset style="border:0;padding:0;margin:0">
-        <legend><strong>{{ ins.title }}</strong> <span class="muted">({{ ins.scale_label }})</span></legend>
-        {% for item in ins['items'] %}
-          <div class="q" role="radiogroup" aria-labelledby="{{ key }}-{{ item.key }}">
-            <div id="{{ key }}-{{ item.key }}">{{ item.text }}</div>
-            <div class="likert">
-            {% for v in range(ins.min, ins.max + 1) %}
-              <label><input type="radio" name="{{ key }}.{{ item.key }}" value="{{ v }}" required><span>{{ v }}</span></label>
-            {% endfor %}
-            </div>
-          </div>
-        {% endfor %}
-      </fieldset>
+<div class="narrow" style="padding-top:28px">
+  <h1>A few questions</h1>
+  <form method="post" action="/survey/{{ wave }}" class="card">
+    {% for key, ins in instruments.items() %}<h3>{{ ins.title }}</h3>{% if ins.stem %}<p class="muted">{{ ins.stem }}</p>{% endif %}
+      {% for it in ins["items"] %}<fieldset><legend>{{ it.text }}</legend><div class="likert">
+        {% for v in range(ins.scale.min, ins.scale.max + 1) %}<label><input type="radio" name="{{ key }}.{{ it.key }}" value="{{ v }}" required> {{ v }}</label>{% endfor %}
+      </div><div class="hint">{{ ins.scale.min }} = {{ ins.scale.low }}, {{ ins.scale.max }} = {{ ins.scale.high }}</div></fieldset>{% endfor %}
     {% endfor %}
-    <div class="row"><button class="btn primary big" type="submit">Continue {{ icon("arrow-right") }}</button></div>
+    <button class="btn" type="submit">Submit</button>
   </form>
-</div></div>
+</div>
 {% endblock %}

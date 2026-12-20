@@ -1,0 +1,27 @@
+id: m6.exc.cg
+type: explain_plain
+module: M6
+topic: m6_exceptions
+difficulty: 2
+comprehension_gate: true
+prompt: Explain in a sentence or two what this code does and why the except part is there.
+code: |
+  try:
+      rate = float(raw_rate)
+  except ValueError:
+      rate = 0.0
+rubric: solo_explain
+model_answer: It converts the rate text into a number so it can be used in calculations, and because text that isn't
+  a number would raise ValueError, it falls back to a rate of 0.0 instead of crashing.
+hints:
+  conceptual: Say what the code is for, not just what each line does.
+  locational: What happens if raw_rate is something like 'n/a'?
+  specific: 'Connect the two parts: the normal conversion and what happens when it fails.'
+questions:
+- ask: Which error does float('n/a') raise?
+  accept:
+  - valueerror
+worked_example:
+  steps:
+  - code: rate = float(raw_rate)
+    explain: Start with the purpose, then explain the fallback and why it exists.

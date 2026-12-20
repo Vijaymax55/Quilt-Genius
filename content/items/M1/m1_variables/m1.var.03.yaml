@@ -1,0 +1,49 @@
+id: m1.var.03
+type: write_code
+module: M1
+topic: m1_variables
+difficulty: 1
+prompt: '`price` and `quantity` are already defined. Store the cost of the whole order in `total`.'
+starter: |
+  # price and quantity are already defined
+solution: |
+  total = price * quantity
+tests:
+- name: t1
+  description: 250 x 4 = 1000
+  setup: |-
+    price = 250
+    quantity = 4
+  check: total
+  expect: 1000
+- name: t2
+  description: 12.5 x 3 = 37.5
+  setup: |-
+    price = 12.5
+    quantity = 3
+  check: total
+  expect: 37.5
+- name: t3
+  description: quantity 0 gives 0
+  setup: |-
+    price = 99
+    quantity = 0
+  check: total
+  expect: 0
+hints:
+  conceptual: A variable is a name for a value; the right of `=` is worked out first.
+  locational: 'You need one line: the name the task asks for on the left, a calculation on the right.'
+  specific: The whole order costs the price multiplied by the quantity.
+questions:
+- ask: Which name must hold the answer?
+  accept:
+  - total
+- ask: Which operation combines price and quantity?
+  accept:
+  - '*'
+  - multipl
+worked_example:
+  steps:
+  - code: total = price * quantity
+    explain: Multiply first, then store the result under total.
+rubric: null

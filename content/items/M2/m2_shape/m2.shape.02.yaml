@@ -1,0 +1,32 @@
+id: m2.shape.02
+type: choose_shape
+module: M2
+topic: m2_shape
+difficulty: 2
+prompt: You receive a list of invoice numbers and need to know quickly whether a given invoice has already been
+  paid. Order doesn't matter and each number appears once. Which shape fits best?
+choices:
+- A set of paid invoice numbers
+- A list of tuples
+- A string
+answer: 0
+rubric: solo_justification
+model_answer: A set, because it holds each paid invoice number once and checking membership with in is fast; order
+  does not matter here.
+hints:
+  conceptual: Think about the one question you will ask over and over.
+  locational: The question is 'is this number in the collection?'.
+  specific: A collection of unique values built for membership checks fits.
+questions:
+- ask: Does order matter here?
+  accept:
+  - 'no'
+- ask: Which shape is built for 'is it in there?' checks with unique values?
+  accept:
+  - set
+worked_example:
+  steps:
+  - code: paid = {1001, 1004}
+    explain: A set of unique numbers.
+  - code: 1004 in paid
+    explain: 'Fast membership check: True.'

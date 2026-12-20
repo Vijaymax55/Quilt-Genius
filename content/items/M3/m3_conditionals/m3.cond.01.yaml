@@ -1,0 +1,34 @@
+id: m3.cond.01
+type: predict_output
+module: M3
+topic: m3_conditionals
+difficulty: 1
+prompt: What does this print?
+code: |
+  spend = 4800
+  budget = 5000
+  if spend > budget:
+      print('over')
+  elif spend > budget * 0.9:
+      print('close')
+  else:
+      print('fine')
+answer: close
+hints:
+  conceptual: Python checks each condition in order and runs only the first one that is true.
+  locational: Work out budget * 0.9 and compare spend with it.
+  specific: 4800 is not over 5000, but it is over 4500, so the elif branch runs.
+questions:
+- ask: What is budget * 0.9?
+  accept:
+  - '4500'
+- ask: Is 4800 greater than 5000?
+  accept:
+  - 'no'
+worked_example:
+  steps:
+  - code: 'if spend > budget:'
+    explain: 4800 > 5000 is False.
+  - code: 'elif spend > budget * 0.9:'
+    explain: '4800 > 4500 is True: prints close.'
+rubric: null

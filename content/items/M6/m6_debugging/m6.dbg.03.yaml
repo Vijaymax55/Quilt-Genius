@@ -1,0 +1,37 @@
+id: m6.dbg.03
+type: predict_output
+module: M6
+topic: m6_debugging
+difficulty: 2
+prompt: A colleague added debug prints to find out why their total is wrong. What does the script print, and what
+  does it reveal?
+code: |
+  total = 0
+  for price in [4, 6, 10]:
+      total = price
+      print("debug:", price, total)
+  print("total", total)
+hints:
+  conceptual: Debug prints show the state of the program each time round the loop.
+  locational: Look at what line 3 does to total each time.
+  specific: total is replaced, not added to, so it always equals the current price.
+questions:
+- ask: Does line 3 add to total or replace it?
+  accept:
+  - replace
+  - overwrite
+- ask: What is total after the loop?
+  accept:
+  - '10'
+worked_example:
+  steps:
+  - code: total = price
+    explain: This replaces total each time.
+  - code: print("debug:", price, total)
+    explain: So the debug line shows the same number twice.
+answer: |-
+  debug: 4 4
+  debug: 6 6
+  debug: 10 10
+  total 10
+rubric: null

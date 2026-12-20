@@ -1,0 +1,29 @@
+id: m8.csv.cg
+type: explain_plain
+module: M8
+topic: m8_spreadsheets
+difficulty: 2
+comprehension_gate: true
+prompt: Explain what this script produces from the expenses spreadsheet.
+code: |
+  import csv
+  from collections import defaultdict
+  totals = defaultdict(float)
+  with open("expenses.csv") as f:
+      for row in csv.DictReader(f):
+          totals[row["category"]] += float(row["amount"])
+rubric: solo_explain
+model_answer: It reads the expenses spreadsheet row by row and adds each amount to a running total for its category,
+  so it builds a summary of spending per category; defaultdict starts each new category at zero.
+hints:
+  conceptual: What does totals contain at the end?
+  locational: Why is defaultdict used?
+  specific: Connect the reading, the grouping and the summary.
+questions:
+- ask: What is the key of totals?
+  accept:
+  - category
+worked_example:
+  steps:
+  - code: totals[row["category"]] += ...
+    explain: Explain the summary it builds, then how.

@@ -1,0 +1,38 @@
+id: m6.exc.01
+type: predict_output
+module: M6
+topic: m6_exceptions
+difficulty: 1
+prompt: This script looks up a region that isn't in the data. What does it print?
+code: |
+  data = {"north": 120, "east": 95}
+  try:
+      print(data["south"])
+  except KeyError as e:
+      print("missing", e)
+  print("finished")
+hints:
+  conceptual: Looking up a dictionary key that doesn't exist raises KeyError. An except block for that error runs
+    instead of crashing.
+  locational: Line 3 asks for the key "south". Is it in the dictionary on line 1?
+  specific: Line 3 fails, so line 5 runs and prints the word missing followed by the key in quotes; then the last
+    line still runs.
+questions:
+- ask: Which error does a missing dictionary key raise?
+  accept:
+  - keyerror
+- ask: Does the last line still run?
+  accept:
+  - 'yes'
+worked_example:
+  steps:
+  - code: data["south"]
+    explain: south is not a key, so Python raises KeyError.
+  - code: print("missing", e)
+    explain: The except block catches it; e shows the key, in quotes.
+  - code: print("finished")
+    explain: Because the error was handled, the script carries on.
+answer: |-
+  missing 'south'
+  finished
+rubric: null

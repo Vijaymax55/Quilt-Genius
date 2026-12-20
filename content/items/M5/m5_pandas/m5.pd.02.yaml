@@ -1,0 +1,29 @@
+id: m5.pd.02
+type: choose_shape
+module: M5
+topic: m5_pandas
+difficulty: 2
+prompt: You want the total amount for each region in a sales table. Which pandas line does that?
+choices:
+- df.groupby('region')['amount'].sum()
+- df['amount'].sum()
+- df.sort_values('region')
+answer: 0
+rubric: solo_justification
+model_answer: groupby by region then sum the amount, because it splits the rows into one group per region and computes
+  a separate total for each.
+hints:
+  conceptual: '''For each region'' means grouping.'
+  locational: Only one option splits the rows by region before adding.
+  specific: Grouping first, then summing the amount column, gives one total per group.
+questions:
+- ask: Which word in the task means splitting into groups?
+  accept:
+  - each
+- ask: Does df['amount'].sum() give one total or many?
+  accept:
+  - one
+worked_example:
+  steps:
+  - code: df.groupby('region')['amount'].sum()
+    explain: One total per region.
