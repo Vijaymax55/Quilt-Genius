@@ -1,0 +1,31 @@
+id: m3.loop.06
+type: predict_output
+module: M3
+topic: m3_loops
+difficulty: 1
+prompt: What does this print?
+code: |
+  total = 0
+  for n in [4, 6, 10]:
+      total += n
+      print(total)
+answer: |-
+  4
+  10
+  20
+hints:
+  conceptual: The print is inside the loop, so it runs every time.
+  locational: total grows on each pass.
+  specific: The print is inside the loop, so you see the total after each addition.
+questions:
+- ask: How many lines are printed?
+  accept:
+  - '3'
+- ask: What is the last line?
+  accept:
+  - '20'
+worked_example:
+  steps:
+  - code: total += n
+    explain: Same as total = total + n.
+rubric: null

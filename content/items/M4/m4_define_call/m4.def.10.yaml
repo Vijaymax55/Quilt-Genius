@@ -1,0 +1,40 @@
+id: m4.def.10
+type: write_code
+module: M4
+topic: m4_define_call
+difficulty: 1
+prompt: Write `initials(first, last)` that returns the two initials in upper case, like `initials('ada', 'lovelace')`
+  → `'AL'`.
+starter: |
+  def initials(first, last):
+      pass
+solution: |
+  def initials(first, last):
+      return (first[0] + last[0]).upper()
+tests:
+- name: t1
+  description: ada lovelace
+  setup: ''
+  check: initials('ada', 'lovelace')
+  expect: AL
+- name: t2
+  description: already capital
+  setup: ''
+  check: initials('Grace', 'Hopper')
+  expect: GH
+hints:
+  conceptual: Each parameter is a string; take a letter from each.
+  locational: Position 0 is the first letter.
+  specific: Join the two first letters and make them upper case.
+questions:
+- ask: Which position is the first letter?
+  accept:
+  - '0'
+- ask: What makes upper case?
+  accept:
+  - upper
+worked_example:
+  steps:
+  - code: first[0]
+    explain: The first letter.
+rubric: null

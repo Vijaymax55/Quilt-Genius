@@ -1,0 +1,49 @@
+id: m6.dbg.10
+type: write_code
+module: M6
+topic: m6_debugging
+difficulty: 2
+prompt: Write `trace_sum(xs)` that returns a list of the running totals, so you can see each step. For `[2, 3, 5]`
+  it returns `[2, 5, 10]`.
+starter: |
+  def trace_sum(xs):
+      pass
+solution: |
+  def trace_sum(xs):
+      out, total = [], 0
+      for x in xs:
+          total += x
+          out.append(total)
+      return out
+tests:
+- name: t1
+  description: three values
+  setup: ''
+  check: trace_sum([2, 3, 5])
+  expect:
+  - 2
+  - 5
+  - 10
+- name: t2
+  description: empty
+  setup: ''
+  check: trace_sum([])
+  expect: []
+hints:
+  conceptual: Keep a running total and record it after every step.
+  locational: Each step adds one value, then saves the total.
+  specific: Append total to a list inside the loop.
+questions:
+- ask: What is the second running total for [2, 3, 5]?
+  accept:
+  - '5'
+- ask: Where do you save the total?
+  accept:
+  - in a list
+  - list
+  - out
+worked_example:
+  steps:
+  - code: out.append(total)
+    explain: One entry per step.
+rubric: null

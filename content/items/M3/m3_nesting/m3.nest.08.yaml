@@ -1,0 +1,36 @@
+id: m3.nest.08
+type: trace_state
+module: M3
+topic: m3_nesting
+difficulty: 2
+prompt: Fill in the values after the last line has run.
+code: |
+  grid = [[1, 2, 3], [4, 5, 6]]
+  total = 0
+  biggest = 0
+  for row in grid:
+      for x in row:
+          total += x
+          if x > biggest:
+              biggest = x
+hints:
+  conceptual: Every value in every row is visited once.
+  locational: Keep both a running total and the largest so far.
+  specific: Add every number in both rows, and remember the largest one you saw.
+questions:
+- ask: What is the total?
+  accept:
+  - '21'
+- ask: What is the biggest?
+  accept:
+  - '6'
+worked_example:
+  steps:
+  - code: 'for x in row:'
+    explain: Each value in the current row.
+trace:
+  after_line: 8
+  vars:
+    total: '21'
+    biggest: '6'
+rubric: null

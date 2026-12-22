@@ -1,0 +1,29 @@
+id: m10.scope.11
+type: choose_shape
+module: M10
+topic: m10_scope
+difficulty: 2
+prompt: 'Two asks: (A) change the reminder threshold from 7 to 10 days; (B) let each customer choose their own reminder
+  threshold. Why is B much more expensive?'
+choices:
+- It isn't; both change one number
+- B needs a place to store each customer's choice, a way for them to set it, defaults for everyone else and tests,
+  while A is one setting
+- B needs a faster server
+answer: 1
+rubric: solo_justification
+model_answer: B turns one shared setting into per-customer data, which needs storage, a screen or link to set it,
+  defaults and checks, whereas A changes one value in one place.
+hints:
+  conceptual: Ask whether the change adds new data.
+  locational: A changes one value; does B?
+  specific: Per-customer choices must be stored and managed.
+questions:
+- ask: Which ask adds new data?
+  accept:
+  - B
+  - the second
+worked_example:
+  steps:
+  - code: One setting vs data per customer
+    explain: The cost difference.

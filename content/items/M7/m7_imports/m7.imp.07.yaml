@@ -1,0 +1,35 @@
+id: m7.imp.07
+type: find_defect
+module: M7
+topic: m7_imports
+difficulty: 2
+prompt: This script stops with an error. Which line fails, and why?
+code: |
+  import datetime
+  today = datetime.date(2026, 5, 1)
+  print(today)
+  print(date(2026, 6, 1))
+traceback: |-
+  Traceback (most recent call last):
+    File "dates.py", line 4, in <module>
+      print(date(2026, 6, 1))
+  NameError: name 'date' is not defined
+defect_line: 4
+rubric: solo_reason
+model_answer: Line 4 uses date on its own, but only the datetime module was imported, so the name date does not
+  exist and Python raises a NameError; use datetime.date or 'from datetime import date'.
+hints:
+  conceptual: import module only creates the module's name.
+  locational: Line 2 uses datetime.date; line 4 uses date alone.
+  specific: date was never imported by itself.
+questions:
+- ask: Which name is unknown?
+  accept:
+  - date
+- ask: How else could you write line 4?
+  accept:
+  - datetime.date(2026, 6, 1)
+worked_example:
+  steps:
+  - code: from datetime import date
+    explain: Makes date available directly.

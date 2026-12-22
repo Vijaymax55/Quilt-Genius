@@ -1,0 +1,30 @@
+id: m7.sec.cg
+type: explain_plain
+module: M7
+topic: m7_secrets
+difficulty: 2
+prompt: Explain what this code produces and how.
+comprehension_gate: true
+code: |
+  import os
+  from dotenv import load_dotenv
+
+  load_dotenv()
+  key = os.environ["WEATHER_KEY"]
+rubric: solo_explain
+model_answer: It loads settings from a local .env file into the environment and then reads the WEATHER_KEY value
+  from there, so the key is kept out of the script itself and the .env file can stay off the shared repository.
+hints:
+  conceptual: Say where the key comes from and why it is done this way.
+  locational: What does load_dotenv read?
+  specific: The key lives in .env, not in the code.
+questions:
+- ask: Where is the key stored?
+  accept:
+  - .env
+  - the .env file
+  - environment
+worked_example:
+  steps:
+  - code: os.environ["WEATHER_KEY"]
+    explain: Read, not written in code.

@@ -1,0 +1,31 @@
+id: m5.date.03
+type: predict_output
+module: M5
+topic: m5_dates
+difficulty: 2
+prompt: What does this print?
+code: |
+  from datetime import datetime
+  d = datetime.strptime("03/04/2026", "%d/%m/%Y")
+  print(d.strftime("%Y-%m-%d"))
+  print(d.strftime("%A"))
+answer: |-
+  2026-04-03
+  Friday
+hints:
+  conceptual: strptime reads text using a pattern; strftime writes a date as text.
+  locational: The pattern %d/%m/%Y says day first.
+  specific: So 03/04 is 3 April.
+questions:
+- ask: Which month is it?
+  accept:
+  - '4'
+  - April
+- ask: Which pattern code is the day of the month?
+  accept:
+  - '%d'
+worked_example:
+  steps:
+  - code: '%d/%m/%Y'
+    explain: day/month/year
+rubric: null

@@ -1,0 +1,43 @@
+id: m6.tb.05
+type: find_defect
+module: M6
+topic: m6_tracebacks
+difficulty: 2
+prompt: This script stops with an error. Which line fails, and why?
+code: |
+  def average(xs):
+      return sum(xs) / len(xs)
+
+  def report(groups):
+      for name, xs in groups.items():
+          print(name, average(xs))
+
+  report({"north": [3, 5], "south": []})
+traceback: |-
+  Traceback (most recent call last):
+    File "report.py", line 8, in <module>
+      report({"north": [3, 5], "south": []})
+    File "report.py", line 6, in report
+      print(name, average(xs))
+    File "report.py", line 2, in average
+      return sum(xs) / len(xs)
+  ZeroDivisionError: division by zero
+defect_line: 2
+rubric: solo_reason
+model_answer: The crash is on line 2, inside average, because the south group's list is empty, so len(xs) is 0 and
+  Python cannot divide by zero; the empty list comes from the data on line 8.
+hints:
+  conceptual: 'Three File lines: the call chain from the outside in.'
+  locational: The last one is where it broke; which value was 0?
+  specific: The south group has no values.
+questions:
+- ask: Which line divides by zero?
+  accept:
+  - '2'
+- ask: Which group is empty?
+  accept:
+  - south
+worked_example:
+  steps:
+  - code: sum([]) / len([])
+    explain: 0 / 0.

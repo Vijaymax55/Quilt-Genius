@@ -1,0 +1,27 @@
+id: m6.exc.05
+type: predict_output
+module: M6
+topic: m6_exceptions
+difficulty: 1
+prompt: What does this print? (It prints the name of the error that happens.)
+code: |
+  try:
+      {"a": 1}["b"]
+  except Exception as e:
+      print(type(e).__name__)
+answer: KeyError
+hints:
+  conceptual: Dictionaries raise one specific error for a missing key.
+  locational: Is 'b' a key?
+  specific: A dictionary was asked for a key it does not have.
+questions:
+- ask: Which error is raised?
+  accept:
+  - KeyError
+worked_example:
+  steps:
+  - code: 'except Exception as e:'
+    explain: Catches it so we can see its name.
+  - code: type(e).__name__
+    explain: The error's name.
+rubric: null

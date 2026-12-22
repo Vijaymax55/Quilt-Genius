@@ -1,0 +1,32 @@
+id: m9.own.12
+type: find_defect
+module: M9
+topic: m9_tests_ownership
+difficulty: 3
+prompt: This test passes, but `total` is wrong. Which line in the test is the problem, and why?
+code: |
+  def test_total():
+      result = total([1, 2, 3])
+      assert result
+
+  def total(xs):
+      return sum(xs) * 2
+defect_line: 3
+rubric: solo_reason
+model_answer: Line 3 only checks that result is truthy, so the test passes even though total doubles the sum and
+  returns 12 instead of 6; the test should be assert result == 6.
+hints:
+  conceptual: A test that cannot fail proves nothing.
+  locational: What value would make line 3 fail?
+  specific: Any non-zero number passes.
+questions:
+- ask: Would 12 pass this test?
+  accept:
+  - 'yes'
+- ask: What should line 3 be?
+  accept:
+  - assert result == 6
+worked_example:
+  steps:
+  - code: assert result == 6
+    explain: Checks the actual value.

@@ -1,0 +1,27 @@
+id: m4.bi.cg
+type: explain_plain
+module: M4
+topic: m4_builtins
+difficulty: 3
+prompt: Explain what this code produces and how.
+comprehension_gate: true
+code: |
+  ok = all(row["email"] and "@" in row["email"] for row in rows)
+  total = sum(float(row["amount"]) for row in rows if row["status"] == "paid")
+rubric: solo_explain
+model_answer: The first line checks that every row has a non-empty email containing @, giving True only if all of
+  them pass; the second adds up the amounts of the paid rows, converting each from text to a number first.
+hints:
+  conceptual: 'Two lines, two jobs: say what each produces.'
+  locational: What does all give if one row has no email?
+  specific: sum adds only the rows whose status is paid.
+questions:
+- ask: What does ok tell you?
+  accept:
+  - every row has an email
+  - all emails valid
+  - all valid
+worked_example:
+  steps:
+  - code: all(...)
+    explain: True only if every row passes.

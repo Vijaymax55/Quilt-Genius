@@ -1,0 +1,28 @@
+id: m2.dict.11
+type: choose_shape
+module: M2
+topic: m2_dicts
+difficulty: 2
+prompt: You need to look up each product's price by its product code, thousands of times a day. Which shape fits
+  best?
+choices:
+- A list of prices in the order products were added
+- A dictionary from product code to price
+- A list of (code, price) pairs searched one by one
+answer: 1
+rubric: solo_justification
+model_answer: A dictionary from code to price, because the main job is looking a value up by its code, and a dictionary
+  does that directly without searching through every entry.
+hints:
+  conceptual: 'What is the main operation: looking up, ordering, or counting?'
+  locational: You always know the code and want the price.
+  specific: A dictionary jumps straight to a key's value.
+questions:
+- ask: What do you look things up by?
+  accept:
+  - code
+  - product code
+worked_example:
+  steps:
+  - code: prices["A17"]
+    explain: Straight to the value.

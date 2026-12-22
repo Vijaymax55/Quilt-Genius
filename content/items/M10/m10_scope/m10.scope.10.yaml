@@ -1,0 +1,34 @@
+id: m10.scope.10
+type: find_defect
+module: M10
+topic: m10_scope
+difficulty: 2
+prompt: This is a plan to add text-message reminders. Which line is the riskiest, and why?
+code: |
+  Plan for "add text reminders"
+  1. Buy an SMS provider account
+  2. Add phone numbers to the customer records
+  3. Write send_sms(inv) next to send_reminder(inv)
+  4. Turn it on for all customers on Monday
+defect_line: 5
+rubric: solo_reason
+model_answer: Line 5 turns it on for all customers at once with no test step or small trial, so any mistake, like
+  wrong numbers or wrong messages, would reach everyone; it should go to a small group first.
+hints:
+  conceptual: Look for a missing step that protects customers.
+  locational: What happens if something is wrong on Monday?
+  specific: There is no test or trial before everyone gets it.
+questions:
+- ask: Which step is risky?
+  accept:
+  - '4'
+  - turn it on for all customers
+- ask: What is missing?
+  accept:
+  - testing
+  - a trial
+  - a pilot
+worked_example:
+  steps:
+  - code: Trial with a few customers first
+    explain: Limits the damage.

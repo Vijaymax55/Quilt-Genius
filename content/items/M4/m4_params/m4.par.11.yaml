@@ -1,0 +1,31 @@
+id: m4.par.11
+type: predict_output
+module: M4
+topic: m4_params
+difficulty: 2
+prompt: What does this print?
+code: |
+  def tag(text, *, upper=False):
+      return text.upper() if upper else text
+
+  print(tag("ok"))
+  print(tag("ok", upper=True))
+answer: |-
+  ok
+  OK
+hints:
+  conceptual: Arguments after * must be given by name.
+  locational: The first call uses the default.
+  specific: The second asks for upper case.
+questions:
+- ask: What does the first call print?
+  accept:
+  - ok
+- ask: What does the second print?
+  accept:
+  - OK
+worked_example:
+  steps:
+  - code: upper=True
+    explain: Must be named.
+rubric: null

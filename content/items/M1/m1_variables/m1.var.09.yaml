@@ -1,0 +1,33 @@
+id: m1.var.09
+type: trace_state
+module: M1
+topic: m1_variables
+difficulty: 2
+prompt: Fill in the values after the last line has run.
+code: |
+  a = 1
+  b = 2
+  a, b = b, a
+  c = a * 10 + b
+hints:
+  conceptual: a, b = b, a swaps the two values in one step.
+  locational: Work out the right side (2, 1) before storing.
+  specific: After the swap, a holds what b had and b holds what a had; then build c from them.
+questions:
+- ask: What is a after the swap?
+  accept:
+  - '2'
+- ask: What is c?
+  accept:
+  - '21'
+worked_example:
+  steps:
+  - code: a, b = b, a
+    explain: Both right-hand values are read first, then stored.
+trace:
+  after_line: 4
+  vars:
+    a: '2'
+    b: '1'
+    c: '21'
+rubric: null

@@ -1,0 +1,26 @@
+id: m6.try.11
+type: choose_shape
+module: M6
+topic: m6_try_except
+difficulty: 2
+prompt: A nightly script reads 5,000 rows. A few rows have a broken amount. What should the script do?
+choices:
+- Wrap the whole script in try/except and print 'failed'
+- Catch ValueError for each row, skip it, and report how many rows were skipped and which
+- Let it crash on the first bad row every night
+answer: 1
+rubric: solo_justification
+model_answer: Catch ValueError per row and report which rows were skipped, because the good rows still get processed
+  and someone can see and fix the bad ones; a whole-script catch hides what went wrong.
+hints:
+  conceptual: Keep the good work and make the bad rows visible.
+  locational: 'Where should the try go: around everything or around one row?'
+  specific: Count and list the skipped rows.
+questions:
+- ask: Should the bad rows be hidden?
+  accept:
+  - 'no'
+worked_example:
+  steps:
+  - code: skipped.append(row_number)
+    explain: Make the problem visible.

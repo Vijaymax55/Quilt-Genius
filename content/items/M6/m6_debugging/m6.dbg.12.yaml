@@ -1,0 +1,31 @@
+id: m6.dbg.12
+type: explain_plain
+module: M6
+topic: m6_debugging
+difficulty: 3
+prompt: Explain what this code produces and how.
+code: |
+  def total(rows):
+      t = 0
+      for i, r in enumerate(rows):
+          t += r["amount"]
+          if t < 0:
+              breakpoint()
+      return t
+rubric: solo_explain
+model_answer: It adds up the amounts of the rows, and if the running total ever goes negative it pauses at a breakpoint,
+  so you can look at the row and the values at the moment things first go wrong.
+hints:
+  conceptual: Say what the function returns and when it stops to let you look.
+  locational: What does breakpoint() do?
+  specific: It only pauses when the total drops below zero.
+questions:
+- ask: When does it pause?
+  accept:
+  - when the total goes negative
+  - total below zero
+  - negative
+worked_example:
+  steps:
+  - code: breakpoint()
+    explain: Pause and inspect values.

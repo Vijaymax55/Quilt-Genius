@@ -1,0 +1,27 @@
+id: m9.pl.04
+type: predict_output
+module: M9
+topic: m9_plausible
+difficulty: 2
+prompt: An AI said this gives the average per day. What does it print?
+code: |
+  def per_day(total, days):
+      return total // days
+  print(per_day(10, 4), per_day(9.0, 2))
+answer: 2 4.0
+hints:
+  conceptual: '// is floor division: it drops the fraction.'
+  locational: 10 / 4 is 2.5, but // gives 2.
+  specific: 'Even with a float it rounds down: 4.0.'
+questions:
+- ask: What is 10 // 4?
+  accept:
+  - '2'
+- ask: What should the average be?
+  accept:
+  - '2.5'
+worked_example:
+  steps:
+  - code: total / days
+    explain: Keeps the fraction.
+rubric: null

@@ -1,0 +1,41 @@
+id: m9.own.07
+type: fix_defect
+module: M9
+topic: m9_tests_ownership
+difficulty: 2
+prompt: An AI wrote `word_count(text)`. Your tests at the bottom describe what you need and one fails. Fix the function,
+  not the tests.
+starter: |
+  def word_count(text):
+      return text.count(' ') + 1
+
+  assert word_count('a b c') == 3
+  assert word_count('') == 0
+solution: |
+  def word_count(text):
+      return len(text.split())
+
+  assert word_count('a b c') == 3
+  assert word_count('') == 0
+tests:
+- name: t1
+  description: tests pass and two spaces work
+  setup: ''
+  check: word_count('x  y')
+  expect: 2
+hints:
+  conceptual: Your tests describe the requirement; make the code meet them.
+  locational: Counting spaces breaks on empty text and double spaces.
+  specific: Count the words split() finds.
+questions:
+- ask: What does ''.count(' ') + 1 give?
+  accept:
+  - '1'
+- ask: What should it give?
+  accept:
+  - '0'
+worked_example:
+  steps:
+  - code: len(text.split())
+    explain: Counts real words.
+rubric: null

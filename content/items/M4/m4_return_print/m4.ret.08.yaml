@@ -1,0 +1,42 @@
+id: m4.ret.08
+type: write_code
+module: M4
+topic: m4_return_print
+difficulty: 2
+prompt: 'Write `stats(nums)` that returns two values: the smallest and the largest, as a pair.'
+starter: |
+  def stats(nums):
+      pass
+solution: |
+  def stats(nums):
+      return min(nums), max(nums)
+tests:
+- name: t1
+  description: three numbers
+  setup: ''
+  check: stats([4, 1, 9])
+  expect:
+  - 1
+  - 9
+- name: t2
+  description: one number
+  setup: ''
+  check: stats([5])
+  expect:
+  - 5
+  - 5
+hints:
+  conceptual: A function can return several values separated by commas.
+  locational: Use min and max.
+  specific: return a, b gives back a pair.
+questions:
+- ask: What does return a, b give back?
+  accept:
+  - tuple
+  - pair
+  - a pair
+worked_example:
+  steps:
+  - code: lo, hi = stats(xs)
+    explain: Unpack the pair.
+rubric: null

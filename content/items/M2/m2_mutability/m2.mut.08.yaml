@@ -1,0 +1,48 @@
+id: m2.mut.08
+type: fix_defect
+module: M2
+topic: m2_mutability
+difficulty: 2
+prompt: '`with_total(row)` should return a new list with the total added, leaving `row` unchanged. Right now it
+  changes `row`. Fix it.'
+starter: |
+  def with_total(row):
+      row.append(sum(row))
+      return row
+solution: |
+  def with_total(row):
+      return row + [sum(row)]
+tests:
+- name: t1
+  description: returns the row with its total
+  setup: r = [1, 2]
+  check: with_total(r)
+  expect:
+  - 1
+  - 2
+  - 3
+- name: t2
+  description: leaves the original alone
+  setup: r = [1, 2]
+  check: (with_total(r), r)[1]
+  expect:
+  - 1
+  - 2
+hints:
+  conceptual: append changes the list it is called on.
+  locational: The caller's list is the one being changed.
+  specific: Build and return a new list instead, for example with +.
+questions:
+- ask: Does append change the original list?
+  accept:
+  - 'yes'
+- ask: What makes a new list?
+  accept:
+  - +
+  - copy
+  - row + [...]
+worked_example:
+  steps:
+  - code: row + [sum(row)]
+    explain: A new list; row is untouched.
+rubric: null

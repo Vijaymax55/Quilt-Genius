@@ -1,0 +1,36 @@
+id: m2.mut.05
+type: trace_state
+module: M2
+topic: m2_mutability
+difficulty: 3
+prompt: Fill in the values after the last line has run.
+code: |
+  row = [0, 0]
+  grid = [row, row]
+  grid[0][0] = 5
+  top = grid[0][0]
+  bottom = grid[1][0]
+  same = grid[0] is grid[1]
+hints:
+  conceptual: grid holds the same list twice, not two lists.
+  locational: Changing grid[0] changes grid[1] too.
+  specific: Both rows show 5.
+questions:
+- ask: What is grid[1][0]?
+  accept:
+  - '5'
+- ask: Are the two rows the same list?
+  accept:
+  - 'yes'
+  - 'True'
+worked_example:
+  steps:
+  - code: grid = [row, row]
+    explain: Two references to one list.
+trace:
+  after_line: 6
+  vars:
+    top: '5'
+    bottom: '5'
+    same: 'True'
+rubric: null

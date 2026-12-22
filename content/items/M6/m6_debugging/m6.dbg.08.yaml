@@ -1,0 +1,35 @@
+id: m6.dbg.08
+type: trace_state
+module: M6
+topic: m6_debugging
+difficulty: 2
+prompt: Fill in the values after the last line has run.
+code: |
+  xs = [5, 3, 8]
+  best = 0
+  steps = 0
+  for x in xs:
+      steps += 1
+      if x < best:
+          best = x
+hints:
+  conceptual: Trace best on every pass, as a debug print would.
+  locational: best starts at 0; is any x smaller than 0?
+  specific: 'best never changes: the code looks for the smallest but started at 0.'
+questions:
+- ask: What is best at the end?
+  accept:
+  - '0'
+- ask: Is that the smallest value?
+  accept:
+  - 'no'
+worked_example:
+  steps:
+  - code: best = xs[0]
+    explain: A better starting value.
+trace:
+  after_line: 7
+  vars:
+    best: '0'
+    steps: '3'
+rubric: null

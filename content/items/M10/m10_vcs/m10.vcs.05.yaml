@@ -1,0 +1,26 @@
+id: m10.vcs.05
+type: choose_shape
+module: M10
+topic: m10_vcs
+difficulty: 2
+prompt: '''Can we just revert that commit?'' What is being proposed?'
+choices:
+- Deleting the whole project history
+- Making a new commit that undoes the changes of that earlier commit
+- Rewriting the code from scratch
+answer: 1
+rubric: solo_justification
+model_answer: Reverting adds a new commit that undoes an earlier one, so the bad change is backed out while the
+  history still shows both what happened and that it was undone.
+hints:
+  conceptual: History is kept, not erased.
+  locational: Reverting is an undo for one change.
+  specific: It is recorded as a new commit.
+questions:
+- ask: Does revert erase history?
+  accept:
+  - 'no'
+worked_example:
+  steps:
+  - code: Commit, branch, PR, merge
+    explain: The basic vocabulary.

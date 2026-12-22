@@ -1,0 +1,31 @@
+id: m4.bi.04
+type: predict_output
+module: M4
+topic: m4_builtins
+difficulty: 2
+prompt: What does this print?
+code: |
+  words = ["pear", "fig", "banana"]
+  print(sorted(words))
+  print(sorted(words, key=len))
+  print(sorted(words, key=len, reverse=True)[0])
+answer: |-
+  ['banana', 'fig', 'pear']
+  ['fig', 'pear', 'banana']
+  banana
+hints:
+  conceptual: sorted returns a new sorted list; key decides what is compared.
+  locational: key=len sorts by length.
+  specific: The longest word comes first when reversed.
+questions:
+- ask: What is the shortest word?
+  accept:
+  - fig
+- ask: Which comes first by length, reversed?
+  accept:
+  - banana
+worked_example:
+  steps:
+  - code: sorted(words, key=len)
+    explain: Shortest first.
+rubric: null

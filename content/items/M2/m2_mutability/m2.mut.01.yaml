@@ -1,0 +1,28 @@
+id: m2.mut.01
+type: predict_output
+module: M2
+topic: m2_mutability
+difficulty: 1
+prompt: What does this print?
+code: |
+  a = [1, 2]
+  b = a
+  b.append(3)
+  print(a)
+answer: '[1, 2, 3]'
+hints:
+  conceptual: b = a does not copy a list; both names point to the same list.
+  locational: Changing it through b changes what a sees.
+  specific: a and b are one list, which now has three items.
+questions:
+- ask: Are a and b the same list?
+  accept:
+  - 'yes'
+- ask: How many items in a?
+  accept:
+  - '3'
+worked_example:
+  steps:
+  - code: b = a
+    explain: Two names, one list.
+rubric: null

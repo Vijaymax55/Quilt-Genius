@@ -1,0 +1,30 @@
+id: m7.doc.05
+type: predict_output
+module: M7
+topic: m7_docs
+difficulty: 2
+prompt: What does this print?
+code: |
+  print(round(3.14159, 2))
+  print("{:>6}|".format("ab"))
+  print("x".center(5, "*"))
+answer: |-
+  3.14
+      ab|
+  **x**
+hints:
+  conceptual: Each call's documentation says what its arguments do.
+  locational: :>6 right-aligns in a width of 6.
+  specific: center pads both sides with the fill character.
+questions:
+- ask: What does round(3.14159, 2) give?
+  accept:
+  - '3.14'
+- ask: What does 'x'.center(5, '*') give?
+  accept:
+  - '**x**'
+worked_example:
+  steps:
+  - code: '"{:>6}".format("ab")'
+    explain: '''    ab'''
+rubric: null

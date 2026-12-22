@@ -1,0 +1,28 @@
+id: m7.pip.08
+type: predict_output
+module: M7
+topic: m7_pip_venv
+difficulty: 2
+prompt: What does this print?
+code: |
+  line = "requests>=2.31,<3"
+  name = line.split(">=")[0]
+  low = line.split(">=")[1].split(",")[0]
+  print(name, low)
+answer: requests 2.31
+hints:
+  conceptual: '>= means ''this version or newer''.'
+  locational: Split on '>=' to separate the name.
+  specific: The part before the comma is the lowest allowed version.
+questions:
+- ask: What is the library name?
+  accept:
+  - requests
+- ask: What is the lowest version?
+  accept:
+  - '2.31'
+worked_example:
+  steps:
+  - code: line.split(">=")
+    explain: '[''requests'', ''2.31,<3'']'
+rubric: null

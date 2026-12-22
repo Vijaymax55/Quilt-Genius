@@ -25,3 +25,40 @@ items:
   rubric: solo_review
   model_answer: Version 2 uses <= so invoices due today are counted as overdue, which over-counts on every due date;
     the requirement says only invoices due before today are overdue, so the comparison must be strictly less than.
+- id: m9.gate.02
+  type: review_generated
+  module: M9
+  topic: m9_review
+  difficulty: 3
+  prompt: 'You asked an AI for `fee(amount)`: 3% of the amount, minimum £2, rounded to 2 places. Which version should
+    you refuse?'
+  variants:
+  - |
+    def fee(amount):
+        return max(2, round(amount * 0.03, 2))
+  - |
+    def fee(amount):
+        return round(max(2, amount * 0.03), 2)
+  - |
+    def fee(amount):
+        return min(2, round(amount * 0.03, 2))
+  defective: 2
+  rubric: solo_review
+  model_answer: 'Version 3 uses min instead of max, so the fee can never be more than £2: a £1,000 amount would
+    be charged £2 instead of £30, which is plausible-looking but wrong.'
+- id: m9.gate.03
+  type: choose_shape
+  module: M9
+  topic: m9_refuse
+  difficulty: 3
+  prompt: An AI's script to tidy your shared drive works on a test folder. It moves files and deletes empty folders,
+    and you cannot explain two of its functions. It will run on the whole team drive. What should you do?
+  choices:
+  - Run it on the team drive; it worked on the test
+  - Refuse to run it until you can explain every part, and ask for a dry-run mode that only lists what it would
+    do
+  - Run it at night when nobody is working
+  answer: 1
+  rubric: solo_justification
+  model_answer: Refuse until every part can be explained and a dry run shows exactly what would change, because
+    it makes irreversible changes to shared files and code you cannot explain cannot be trusted there.

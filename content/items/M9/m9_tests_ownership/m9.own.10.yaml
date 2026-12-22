@@ -1,0 +1,33 @@
+id: m9.own.10
+type: trace_state
+module: M9
+topic: m9_tests_ownership
+difficulty: 2
+prompt: Fill in the values after the last line has run.
+code: |
+  def fee(amount):
+      return max(1, round(amount * 0.02, 2))
+  cases = [(100, 2), (10, 1), (50, 1), (1000, 20)]
+  passed = sum(1 for a, want in cases if fee(a) == want)
+  failed = len(cases) - passed
+hints:
+  conceptual: Work out each fee and compare it with the expected value.
+  locational: 2% of 50 is exactly 1.
+  specific: Every case matches.
+questions:
+- ask: What is fee(10)?
+  accept:
+  - '1'
+- ask: How many cases fail?
+  accept:
+  - '0'
+worked_example:
+  steps:
+  - code: max(1, ...)
+    explain: The minimum fee.
+trace:
+  after_line: 5
+  vars:
+    passed: '4'
+    failed: '0'
+rubric: null

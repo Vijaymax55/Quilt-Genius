@@ -1,0 +1,28 @@
+id: m5.json.04
+type: predict_output
+module: M5
+topic: m5_json
+difficulty: 1
+prompt: What does this print?
+code: |
+  import json
+  text = '{"name": "Ana", "skills": ["sql", "python"], "active": true}'
+  data = json.loads(text)
+  print(data["skills"][1], data["active"], len(data))
+answer: python True 3
+hints:
+  conceptual: json.loads turns JSON text into dictionaries and lists.
+  locational: JSON true becomes Python True.
+  specific: skills[1] is the second skill.
+questions:
+- ask: What does JSON true become?
+  accept:
+  - 'True'
+- ask: How many keys?
+  accept:
+  - '3'
+worked_example:
+  steps:
+  - code: json.loads(text)
+    explain: A Python dictionary.
+rubric: null

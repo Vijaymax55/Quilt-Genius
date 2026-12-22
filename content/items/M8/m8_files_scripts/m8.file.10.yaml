@@ -1,0 +1,29 @@
+id: m8.file.10
+type: choose_shape
+module: M8
+topic: m8_files_scripts
+difficulty: 1
+prompt: Every morning you download 20 CSV files and copy the same three columns from each into one sheet. What is
+  the best automation?
+choices:
+- A script that loops over the folder's CSV files, picks the three columns and writes one combined file
+- A script per file
+- Keep doing it by hand but faster
+answer: 0
+rubric: solo_justification
+model_answer: One script that loops over every CSV in the folder, because the job is the same for each file, so
+  a loop does all 20 in one run and also handles a 21st file without changes.
+hints:
+  conceptual: Look for the part that repeats.
+  locational: Every file gets the same treatment.
+  specific: A loop over files repeats the treatment for you.
+questions:
+- ask: What part repeats?
+  accept:
+  - each file
+  - the same steps for each file
+  - every file
+worked_example:
+  steps:
+  - code: 'for p in Path(d).glob("*.csv"):'
+    explain: One loop, any number of files.

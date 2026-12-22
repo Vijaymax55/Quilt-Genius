@@ -1,0 +1,32 @@
+id: m10.repo.01
+type: predict_output
+module: M10
+topic: m10_repo
+difficulty: 1
+prompt: This file is run directly with `python main.py`. What does it print?
+code: |
+  def run():
+      print("running the job")
+
+  print("module loaded")
+  if __name__ == "__main__":
+      run()
+answer: |-
+  module loaded
+  running the job
+hints:
+  conceptual: __name__ is '__main__' only when the file is run directly.
+  locational: Run as a script, both lines at the bottom happen.
+  specific: First the top-level print, then run().
+questions:
+- ask: Is __name__ '__main__' when run directly?
+  accept:
+  - 'yes'
+- ask: How many lines are printed?
+  accept:
+  - '2'
+worked_example:
+  steps:
+  - code: 'if __name__ == "__main__":'
+    explain: The entry point.
+rubric: null

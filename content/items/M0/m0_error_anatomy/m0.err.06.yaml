@@ -1,0 +1,35 @@
+id: m0.err.06
+type: find_defect
+module: M0
+topic: m0_error_anatomy
+difficulty: 1
+prompt: This script stops with an error. Which line fails, and why?
+code: |
+  total = 0
+  count = 4
+  average = totl / count
+  print(average)
+traceback: |-
+  Traceback (most recent call last):
+    File "average.py", line 3, in <module>
+      average = totl / count
+  NameError: name 'totl' is not defined
+defect_line: 3
+rubric: solo_reason
+model_answer: Line 3 uses the name totl, which was never created; the variable is spelled total, so Python raises
+  a NameError.
+hints:
+  conceptual: NameError means Python does not know a name.
+  locational: Read the name in the error message carefully.
+  specific: Compare the spelling on line 3 with line 1.
+questions:
+- ask: Which name is unknown?
+  accept:
+  - totl
+- ask: What was it meant to be?
+  accept:
+  - total
+worked_example:
+  steps:
+  - code: totl
+    explain: 'A typo: Python only knows total.'

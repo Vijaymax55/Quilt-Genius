@@ -1,0 +1,28 @@
+id: m10.repo.11
+type: choose_shape
+module: M10
+topic: m10_repo
+difficulty: 1
+prompt: An engineer says 'the fetch module talks to the API and remind handles the email'. In the tree above, which
+  file would you look in to see how reminders are sent?
+choices:
+- invoices/fetch.py
+- invoices/remind.py
+- tests/test_remind.py
+answer: 1
+rubric: solo_justification
+model_answer: invoices/remind.py, because the engineer said remind handles the email and that file defines send_reminder;
+  the test file shows what is checked, not how it is done.
+hints:
+  conceptual: Module names usually match file names.
+  locational: Which file defines send_reminder?
+  specific: remind.py.
+questions:
+- ask: Which module handles the email?
+  accept:
+  - remind
+  - remind.py
+worked_example:
+  steps:
+  - code: invoices/remind.py
+    explain: The 'remind' module.

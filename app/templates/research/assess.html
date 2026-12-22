@@ -3,7 +3,8 @@
 {% block nav %}{% endblock %}
 {% block footer %}{% endblock %}
 {% block main %}
-<div class="loop-top"><div class="wrap"><span class="crumb">{{ title }}</span><span>question {{ pos }} of {{ n }}</span></div></div>
+<div class="loop-top"><div class="wrap bar"><span class="brand-sm">{% include "partials/logo.html" %}<span>Quilt</span></span><span class="crumb"><strong>{{ title }}</strong></span>
+  <div class="right"><span class="num">Question {{ pos }} of {{ n }}</span>{% if pet.species %}<span aria-label="{{ pet.name }} is waiting quietly">{{ pet_img(pet.species, "happy", 32) }}</span>{% endif %}</div></div></div>
 <div class="loop-main">
   {% if step %}<div class="stepper">Step 4 of 6</div>{% endif %}
   {% if pretest_note and pos == 1 %}<div class="intro-banner">This is meant to be hard. It only decides where you start. Do what you can and leave the rest blank.</div>{% endif %}
@@ -21,12 +22,11 @@
     <div class="actions"><input id="a-input" type="text" maxlength="500" aria-label="Ask the assistant" style="flex:1"><button class="btn secondary" id="a-send" type="button">Ask</button></div></div>
   {% endif %}
 </div>
-{% if pet.species %}<div class="pet-dock"><span class="pet-btn" style="display:inline-block"><span class="pet" data-state="idle" style="width:100%;height:100%" aria-label="{{ pet.name }} is waiting quietly">{{ pet_svg(pet.species) }}</span></span></div>{% endif %}
 <script id="page-data" type="application/json">{{ page|tojson }}</script>
 {% endblock %}
 {% block scripts %}
 <script type="module">
-import { $, api, collect, flush, page, runLocal, snapshot, testsList } from "/static/js/item.js";
+import { $, api, collect, flush, page, runLocal, snapshot, testsList } from "{{ asset('js/item.js') }}";
 const run = $("#run");
 if (run) run.addEventListener("click", async () => { const res = await runLocal(); const out = res.map(r => r.stdout || "").filter(Boolean).join("\n");
   $("#output").hidden = !out; $("#output-pre").textContent = out; $("#result").innerHTML = ""; $("#result").appendChild(testsList(res)); });

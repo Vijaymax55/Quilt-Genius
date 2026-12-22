@@ -1,0 +1,38 @@
+id: m7.api.08
+type: trace_state
+module: M7
+topic: m7_api
+difficulty: 3
+prompt: Fill in the values after the last line has run.
+code: |
+  pages = [{"items": [1, 2], "next": 2}, {"items": [3], "next": 3}, {"items": [4, 5], "next": None}]
+  got = []
+  page = 1
+  calls = 0
+  while page:
+      r = pages[page - 1]
+      calls += 1
+      got.extend(r["items"])
+      page = r["next"]
+  n = len(got)
+hints:
+  conceptual: Keep fetching while there is a next page.
+  locational: Each page gives a few items and the number of the next page.
+  specific: Three pages, five items.
+questions:
+- ask: How many pages are fetched?
+  accept:
+  - '3'
+- ask: How many items in total?
+  accept:
+  - '5'
+worked_example:
+  steps:
+  - code: page = r["next"]
+    explain: None stops the loop.
+trace:
+  after_line: 10
+  vars:
+    calls: '3'
+    n: '5'
+rubric: null

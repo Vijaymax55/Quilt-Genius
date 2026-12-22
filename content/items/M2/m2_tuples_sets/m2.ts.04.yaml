@@ -1,0 +1,30 @@
+id: m2.ts.04
+type: predict_output
+module: M2
+topic: m2_tuples_sets
+difficulty: 1
+prompt: What does this print?
+code: |
+  point = (3, 7)
+  x, y = point
+  print(x + y)
+  print(len(point), point[1])
+answer: |-
+  10
+  2 7
+hints:
+  conceptual: A tuple is an ordered, fixed group of values.
+  locational: x, y = point unpacks the two values.
+  specific: x is 3 and y is 7.
+questions:
+- ask: What is x?
+  accept:
+  - '3'
+- ask: What is point[1]?
+  accept:
+  - '7'
+worked_example:
+  steps:
+  - code: x, y = point
+    explain: x gets 3, y gets 7.
+rubric: null

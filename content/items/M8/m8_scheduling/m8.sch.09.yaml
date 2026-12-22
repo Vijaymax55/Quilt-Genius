@@ -1,0 +1,43 @@
+id: m8.sch.09
+type: write_code
+module: M8
+topic: m8_scheduling
+difficulty: 1
+prompt: '`sent` is a set of invoice ids already reminded. Write `to_remind(overdue, sent)` that returns the overdue
+  ids not yet reminded, in their original order.'
+starter: |
+  def to_remind(overdue, sent):
+      pass
+solution: |
+  def to_remind(overdue, sent):
+      return [i for i in overdue if i not in sent]
+tests:
+- name: t1
+  description: one already sent
+  setup: ''
+  check: to_remind(['A', 'B', 'C'], {'B'})
+  expect:
+  - A
+  - C
+- name: t2
+  description: all sent
+  setup: ''
+  check: to_remind(['A'], {'A'})
+  expect: []
+hints:
+  conceptual: Skip anything already in sent.
+  locational: Keep the order of overdue.
+  specific: A comprehension over overdue that keeps ids not in sent.
+questions:
+- ask: Which ids are kept?
+  accept:
+  - not in sent
+  - the ones not sent
+- ask: Does the order change?
+  accept:
+  - 'no'
+worked_example:
+  steps:
+  - code: if i not in sent
+    explain: Not reminded yet.
+rubric: null

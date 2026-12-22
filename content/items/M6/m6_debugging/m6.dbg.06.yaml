@@ -1,0 +1,32 @@
+id: m6.dbg.06
+type: predict_output
+module: M6
+topic: m6_debugging
+difficulty: 2
+prompt: What does this print?
+code: |
+  def discount(price, pct):
+      print("in:", price, pct)
+      result = price - price * pct
+      print("out:", result)
+      return result
+  discount(200, 10)
+answer: |-
+  in: 200 10
+  out: -1800
+hints:
+  conceptual: The prints show the value going in and coming out.
+  locational: pct is 10, not 0.1.
+  specific: 200 - 2000 gives a negative price.
+questions:
+- ask: What is the result?
+  accept:
+  - '-1800'
+- ask: What should pct have been?
+  accept:
+  - '0.1'
+worked_example:
+  steps:
+  - code: price * pct
+    explain: '200 * 10 = 2000: a sign pct should be 0.1.'
+rubric: null

@@ -1,0 +1,39 @@
+id: m1.var.11
+type: write_code
+module: M1
+topic: m1_variables
+difficulty: 1
+prompt: '`balance` holds an amount. Add 50 to it, then take off 20, so `balance` holds the result.'
+starter: |
+  # balance is already defined
+solution: |
+  balance = balance + 50
+  balance = balance - 20
+tests:
+- name: t1
+  description: 100 becomes 130
+  setup: balance = 100
+  check: balance
+  expect: 130
+- name: t2
+  description: 0 becomes 30
+  setup: balance = 0
+  check: balance
+  expect: 30
+hints:
+  conceptual: Use the current value on the right, and store the new one on the left.
+  locational: 'Two steps: one adds, one takes away.'
+  specific: Each step reads balance, changes it, and stores it back under the same name.
+questions:
+- ask: Which name is on both sides?
+  accept:
+  - balance
+- ask: What is the net change?
+  accept:
+  - '30'
+  - '+30'
+worked_example:
+  steps:
+  - code: balance = balance + 10
+    explain: Read, change, store back.
+rubric: null

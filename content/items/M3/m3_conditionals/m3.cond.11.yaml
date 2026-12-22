@@ -1,0 +1,28 @@
+id: m3.cond.11
+type: explain_plain
+module: M3
+topic: m3_conditionals
+difficulty: 2
+prompt: Explain what this code produces and how.
+code: |
+  if balance < 0:
+      status = "overdrawn"
+  elif balance < 100:
+      status = "low"
+  else:
+      status = "ok"
+rubric: solo_explain
+model_answer: 'It labels an account by its balance: below zero is overdrawn, from zero up to 99 is low, and 100
+  or more is ok, because the tests are checked in order and the first true one is used.'
+hints:
+  conceptual: Say what status means, then how the order of tests matters.
+  locational: What happens to a balance of 50?
+  specific: Because the first test catches negatives, the elif only sees balances of 0 or more.
+questions:
+- ask: What is the status for a balance of 50?
+  accept:
+  - low
+worked_example:
+  steps:
+  - code: 'elif balance < 100:'
+    explain: Only reached when balance >= 0.

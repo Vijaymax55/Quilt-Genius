@@ -1,0 +1,44 @@
+id: m5.csv.07
+type: write_code
+module: M5
+topic: m5_csv
+difficulty: 2
+prompt: Write `total_for(path, region)` that returns the sum of the `amount` column for rows whose `region` matches.
+starter: |
+  import csv
+
+  def total_for(path, region):
+      pass
+solution: |
+  import csv
+
+  def total_for(path, region):
+      with open(path, newline='') as f:
+          return sum(float(r['amount']) for r in csv.DictReader(f) if r['region'] == region)
+tests:
+- name: t1
+  description: North rows
+  setup: open('s.csv', 'w').write('region,amount\nNorth,10\nSouth,5\nNorth,2.5\n')
+  check: total_for('s.csv', 'North')
+  expect: 12.5
+- name: t2
+  description: no rows match
+  setup: open('s.csv', 'w').write('region,amount\nSouth,5\n')
+  check: total_for('s.csv', 'East')
+  expect: 0
+hints:
+  conceptual: DictReader gives each row as a dictionary.
+  locational: Keep rows whose region matches, then add up their amounts.
+  specific: Convert each amount with float before summing.
+questions:
+- ask: Which key holds the region?
+  accept:
+  - region
+- ask: What converts '2.5' to a number?
+  accept:
+  - float
+worked_example:
+  steps:
+  - code: float(r["amount"])
+    explain: Text to number.
+rubric: null

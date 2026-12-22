@@ -1,0 +1,36 @@
+id: m5.date.11
+type: review_generated
+module: M5
+topic: m5_dates
+difficulty: 3
+prompt: You asked an AI for code that flags invoices more than 30 days old. Which version should you refuse, and
+  why?
+variants:
+- |
+  from datetime import date
+  def overdue(issued, today):
+      return (today - issued).days > 30
+- |
+  from datetime import date
+  def overdue(issued, today):
+      return today.day - issued.day > 30
+- |
+  from datetime import date, timedelta
+  def overdue(issued, today):
+      return today - issued > timedelta(days=30)
+defective: 1
+rubric: solo_review
+model_answer: Version 2 subtracts only the day-of-month numbers, which ignores months and years, so an invoice from
+  1 January checked on 2 March gives 1 and is never flagged; whole dates must be subtracted.
+hints:
+  conceptual: Subtract whole dates, not their parts.
+  locational: What is .day for 2 March?
+  specific: Version 2 compares day numbers between 1 and 31 only.
+questions:
+- ask: Can today.day - issued.day ever be more than 30?
+  accept:
+  - 'no'
+worked_example:
+  steps:
+  - code: (today - issued).days
+    explain: Counts across months.

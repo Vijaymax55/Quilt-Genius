@@ -1,0 +1,27 @@
+id: m2.shape.07
+type: choose_shape
+module: M2
+topic: m2_shape
+difficulty: 2
+prompt: You need the total sales for each region, built up from thousands of individual sales. Which shape fits
+  best while you build it?
+choices:
+- A list of totals
+- A dictionary from region to running total
+- A tuple of regions
+answer: 1
+rubric: solo_justification
+model_answer: A dictionary from region to running total, because each sale adds to its region's total, and a dictionary
+  lets you find and update that region's value directly.
+hints:
+  conceptual: What do you group by?
+  locational: Each sale updates one region's total.
+  specific: Key by region, value is the total so far.
+questions:
+- ask: What is the key?
+  accept:
+  - region
+worked_example:
+  steps:
+  - code: totals[region] = totals.get(region, 0) + amount
+    explain: Update the region's total.

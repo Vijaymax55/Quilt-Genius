@@ -1,0 +1,28 @@
+id: m0.nb.07
+type: choose_shape
+module: M0
+topic: m0_scripts_notebooks
+difficulty: 2
+prompt: Every Monday you take last week's sales file, clean it the same way and email the result. Which fits best?
+choices:
+- A notebook you re-run cell by cell each week
+- A script you run in one go
+- Typing the steps into the Python prompt each Monday
+answer: 1
+rubric: solo_justification
+model_answer: A script, because the job is the same every week and a script runs end to end in one go, so nothing
+  is skipped or done out of order.
+hints:
+  conceptual: Notebooks suit exploring; scripts suit jobs you repeat.
+  locational: Is this exploration or a repeated job?
+  specific: The steps never change, so you want something that runs the same way every time without clicking through
+    cells.
+questions:
+- ask: Is the job repeated or exploratory?
+  accept:
+  - repeated
+  - repeat
+worked_example:
+  steps:
+  - code: Repeated, fixed steps
+    explain: A script

@@ -1,0 +1,39 @@
+id: m10.repo.05
+type: choose_shape
+module: M10
+topic: m10_repo
+difficulty: 1
+prompt: |
+  You need to change the wording of the reminder email. Where would you expect to make the change?
+
+  invoice-bot/
+    README.md            # what it does and how to run it
+    requirements.txt     # requests==2.32.0, python-dotenv==1.0.1
+    .env.example         # INVOICE_API_URL=, SMTP_HOST=
+    main.py              # if __name__ == "__main__": run()
+    invoices/
+      fetch.py           # get_unpaid(): calls the invoice API
+      remind.py          # send_reminder(inv): builds and sends the email
+      templates/reminder.txt
+    tests/
+      test_remind.py
+choices:
+- requirements.txt
+- invoices/templates/reminder.txt
+- main.py
+answer: 1
+rubric: solo_justification
+model_answer: invoices/templates/reminder.txt, because the email's wording lives in its template, so the change
+  is likely a text edit there with no code change at all.
+hints:
+  conceptual: Names of folders and files usually say what they hold.
+  locational: Wording is text, not logic.
+  specific: The templates folder holds the email text.
+questions:
+- ask: Which folder holds the email text?
+  accept:
+  - templates
+worked_example:
+  steps:
+  - code: templates/reminder.txt
+    explain: Wording, not code.

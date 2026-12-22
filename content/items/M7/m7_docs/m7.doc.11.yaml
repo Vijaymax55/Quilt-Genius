@@ -1,0 +1,27 @@
+id: m7.doc.11
+type: explain_plain
+module: M7
+topic: m7_docs
+difficulty: 2
+prompt: Explain what the documentation says and what the last line prints.
+code: |
+  help(str.replace)
+  # replace(self, old, new, count=-1, /)
+  #     Return a copy with all occurrences of substring old replaced by new.
+  #     If count is given, only the first count occurrences are replaced.
+  print("a-b-c".replace("-", "+", 1))
+rubric: solo_explain
+model_answer: The documentation says replace returns a copy with old swapped for new, and that count limits how
+  many are replaced, so the call prints a+b-c because only the first dash is replaced.
+hints:
+  conceptual: Say what the docs promise, then what the call prints.
+  locational: What does the count argument do?
+  specific: count=1 replaces only the first match.
+questions:
+- ask: What is printed?
+  accept:
+  - a+b-c
+worked_example:
+  steps:
+  - code: '"a-b-c".replace("-", "+", 1)'
+    explain: '''a+b-c'''

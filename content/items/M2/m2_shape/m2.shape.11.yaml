@@ -1,0 +1,30 @@
+id: m2.shape.11
+type: explain_plain
+module: M2
+topic: m2_shape
+difficulty: 3
+prompt: Explain what this code produces and how.
+code: |
+  seen = set()
+  dupes = []
+  for email in emails:
+      if email in seen:
+          dupes.append(email)
+      seen.add(email)
+rubric: solo_explain
+model_answer: 'It finds the emails that appear more than once: a set remembers every email seen so far, and any
+  email already in that set when it comes up again is added to the dupes list.'
+hints:
+  conceptual: Say what the result, dupes, contains, then how.
+  locational: What is seen used for?
+  specific: seen remembers; an email found in seen is a repeat.
+questions:
+- ask: What does dupes hold?
+  accept:
+  - repeats
+  - duplicates
+  - emails seen twice
+worked_example:
+  steps:
+  - code: 'if email in seen:'
+    explain: Already met, so it is a repeat.

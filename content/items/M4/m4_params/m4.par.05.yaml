@@ -1,0 +1,44 @@
+id: m4.par.05
+type: write_code
+module: M4
+topic: m4_params
+difficulty: 1
+prompt: Write `pay(hours, rate=15)` that returns hours times rate.
+starter: |
+  def pay(hours, rate=15):
+      pass
+solution: |
+  def pay(hours, rate=15):
+      return hours * rate
+tests:
+- name: t1
+  description: default rate
+  setup: ''
+  check: pay(10)
+  expect: 150
+- name: t2
+  description: given rate
+  setup: ''
+  check: pay(10, 20)
+  expect: 200
+- name: t3
+  description: named rate
+  setup: ''
+  check: pay(rate=12, hours=2)
+  expect: 24
+hints:
+  conceptual: Inside the function, use the parameter names.
+  locational: rate already has a default in the def line.
+  specific: Return hours multiplied by rate.
+questions:
+- ask: What is rate if not given?
+  accept:
+  - '15'
+- ask: What is pay(10, 20)?
+  accept:
+  - '200'
+worked_example:
+  steps:
+  - code: return hours * rate
+    explain: Works for any rate.
+rubric: null

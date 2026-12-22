@@ -1,0 +1,19 @@
+{% from "partials/icons.html" import icon %}
+<dialog class="palette glass" id="palette" aria-label="Command palette">
+  <div class="pal-search">{{ icon("search") }}<input type="text" placeholder="Search pages, modules and actions" aria-label="Search" role="combobox" aria-expanded="true" aria-controls="pal-list" autocomplete="off" spellcheck="false"><kbd>Esc</kbd></div>
+  <ul class="pal-list" id="pal-list" role="listbox"></ul>
+  <div class="pal-foot"><span><kbd>↑</kbd><kbd>↓</kbd> move</span><span><kbd>Enter</kbd> open</span><span><kbd>?</kbd> shortcuts</span></div>
+</dialog>
+<dialog class="shortcuts glass" id="shortcuts" aria-labelledby="sc-h">
+  <div class="sc-head"><h2 id="sc-h">{{ icon("keyboard") }} Keyboard shortcuts</h2><button class="icon-btn" type="button" data-close aria-label="Close">{{ icon("x") }}</button></div>
+  <dl class="sc-list">
+    <div><dt><kbd>Ctrl</kbd>/<kbd>⌘</kbd> <kbd>K</kbd></dt><dd>Command palette: jump to any page or module</dd></div>
+    <div><dt><kbd>Ctrl</kbd>/<kbd>⌘</kbd> <kbd>Enter</kbd></dt><dd>Check your answer, or go to the next question</dd></div>
+    <div><dt><kbd>Ctrl</kbd>/<kbd>⌘</kbd> <kbd>Shift</kbd> <kbd>Enter</kbd></dt><dd>Run your code</dd></div>
+    <div><dt><kbd>Ctrl</kbd>/<kbd>⌘</kbd> <kbd>.</kbd></dt><dd>Focus mode on the learning screen: just you and the question</dd></div>
+    <div><dt><kbd>Esc</kbd></dt><dd>Close the help panel or a dialog; leave focus mode</dd></div>
+    <div><dt><kbd>Enter</kbd> / <kbd>←</kbd> <kbd>→</kbd></dt><dd>With your companion focused: say hello, or walk it along its lane</dd></div>
+    <div><dt><kbd>?</kbd></dt><dd>Show this list</dd></div>
+  </dl>
+</dialog>
+<script id="palette-data" type="application/json">{{ palette_items(signed_in)|tojson }}</script>

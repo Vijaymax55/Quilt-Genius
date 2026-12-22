@@ -1,0 +1,30 @@
+id: m1.type.07
+type: predict_output
+module: M1
+topic: m1_types
+difficulty: 2
+prompt: What does this print?
+code: |
+  qty = int("3")
+  price = float("2.50")
+  print(qty * price)
+  print(int(7.9))
+answer: |-
+  7.5
+  7
+hints:
+  conceptual: int() and float() turn text into numbers; int() of a decimal cuts off the fraction.
+  locational: 3 times 2.5 is a float.
+  specific: int() of a decimal does not round; it simply drops everything after the point.
+questions:
+- ask: What is 3 * 2.5?
+  accept:
+  - '7.5'
+- ask: What is int(7.9)?
+  accept:
+  - '7'
+worked_example:
+  steps:
+  - code: int(7.9)
+    explain: '7: the fraction is dropped, not rounded.'
+rubric: null

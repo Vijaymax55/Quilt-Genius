@@ -2,7 +2,7 @@
 {% block title %}{{ module.title }}{% endblock %}
 {% block main %}
 <div class="narrow" style="padding-top:40px;text-align:center">
-  <div class="pet" data-state="idle" style="width:120px;height:120px">{{ pet_svg(pet.species) }}</div>
+  {{ pet_img(pet.species, "study", 120) }}
   <h1>{{ module.title }}</h1><p>{{ text }}</p>
   <p><a class="btn secondary" href="/map">See your map</a></p>
 </div>

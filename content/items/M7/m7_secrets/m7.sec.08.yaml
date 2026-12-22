@@ -1,0 +1,30 @@
+id: m7.sec.08
+type: predict_output
+module: M7
+topic: m7_secrets
+difficulty: 2
+prompt: What does this print?
+code: |
+  line = "DB_PASSWORD=hunter2"
+  name, _, value = line.partition("=")
+  print(name)
+  print("*" * len(value))
+answer: |-
+  DB_PASSWORD
+  *******
+hints:
+  conceptual: partition splits at the first =, into three parts.
+  locational: Show the name, hide the value.
+  specific: hunter2 has seven characters.
+questions:
+- ask: What is name?
+  accept:
+  - DB_PASSWORD
+- ask: How many stars?
+  accept:
+  - '7'
+worked_example:
+  steps:
+  - code: line.partition("=")
+    explain: ('DB_PASSWORD', '=', 'hunter2')
+rubric: null

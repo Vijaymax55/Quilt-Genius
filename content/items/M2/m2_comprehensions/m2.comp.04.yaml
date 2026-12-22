@@ -1,0 +1,31 @@
+id: m2.comp.04
+type: predict_output
+module: M2
+topic: m2_comprehensions
+difficulty: 2
+prompt: What does this print?
+code: |
+  stock = {"pens": 4, "pads": 0, "clips": 9}
+  out = [k for k, v in stock.items() if v == 0]
+  low = {k: v for k, v in stock.items() if v < 5}
+  print(out)
+  print(low)
+answer: |-
+  ['pads']
+  {'pens': 4, 'pads': 0}
+hints:
+  conceptual: 'Comprehensions work over items() too; { k: v ... } builds a dictionary.'
+  locational: First keep keys with 0, then pairs under 5.
+  specific: pads is out; pens and pads are low.
+questions:
+- ask: Which items are out?
+  accept:
+  - pads
+- ask: How many keys in low?
+  accept:
+  - '2'
+worked_example:
+  steps:
+  - code: '{k: v for k, v in stock.items() if v < 5}'
+    explain: A dictionary of the low ones.
+rubric: null

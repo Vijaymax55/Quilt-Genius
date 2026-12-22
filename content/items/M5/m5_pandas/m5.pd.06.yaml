@@ -1,0 +1,30 @@
+id: m5.pd.06
+type: predict_output
+module: M5
+topic: m5_pandas
+difficulty: 2
+prompt: What does this print?
+code: |
+  import pandas as pd
+  df = pd.DataFrame({"name": ["Ana", "Ben", "Cy"], "score": [70, None, 55]})
+  print(len(df.dropna()))
+  print(df["score"].mean())
+answer: |-
+  2
+  62.5
+hints:
+  conceptual: dropna removes rows with a missing value.
+  locational: mean ignores missing values.
+  specific: Two rows remain; the mean of 70 and 55.
+questions:
+- ask: How many rows after dropna?
+  accept:
+  - '2'
+- ask: What is the mean?
+  accept:
+  - '62.5'
+worked_example:
+  steps:
+  - code: df.dropna()
+    explain: Rows without gaps.
+rubric: null

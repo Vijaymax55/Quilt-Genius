@@ -1,0 +1,31 @@
+id: m8.csv.11
+type: explain_plain
+module: M8
+topic: m8_spreadsheets
+difficulty: 2
+prompt: Explain what this code produces and how.
+code: |
+  import csv
+  with open("expenses.csv", newline="") as f:
+      rows = [r for r in csv.DictReader(f) if r["approved"] == "yes"]
+  with open("to_pay.csv", "w", newline="") as f:
+      w = csv.DictWriter(f, fieldnames=["name", "amount"])
+      w.writeheader()
+      for r in rows:
+          w.writerow({"name": r["name"], "amount": r["amount"]})
+rubric: solo_explain
+model_answer: It reads the expenses spreadsheet, keeps only the approved claims, and writes a new spreadsheet, to_pay.csv,
+  listing just the name and amount for each one that should be paid.
+hints:
+  conceptual: Say what goes in, what is kept, and what comes out.
+  locational: Which rows survive the first block?
+  specific: The second block writes two columns per approved row.
+questions:
+- ask: Which rows are kept?
+  accept:
+  - approved
+  - approved ones
+worked_example:
+  steps:
+  - code: csv.DictWriter(f, fieldnames=[...])
+    explain: Chooses the output columns.

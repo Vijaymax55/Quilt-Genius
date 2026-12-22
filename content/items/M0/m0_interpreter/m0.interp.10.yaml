@@ -1,0 +1,36 @@
+id: m0.interp.10
+type: predict_output
+module: M0
+topic: m0_interpreter
+difficulty: 2
+prompt: What does this print?
+code: |
+  print(47 / 10)
+  print(47 // 10)
+  print(47 % 10)
+answer: |-
+  4.7
+  4
+  7
+hints:
+  conceptual: / always gives a decimal; // gives the whole part; % gives the remainder.
+  locational: Work out 47 divided by 10 three different ways.
+  specific: Count how many whole tens fit into 47, and what is left over; / keeps the fraction.
+questions:
+- ask: How many whole tens fit into 47?
+  accept:
+  - '4'
+  - four
+- ask: What is left over?
+  accept:
+  - '7'
+  - seven
+worked_example:
+  steps:
+  - code: 10 / 4
+    explain: '2.5: a decimal.'
+  - code: 10 // 4
+    explain: The whole number of times 4 fits into 10.
+  - code: 10 % 4
+    explain: What is left over after that.
+rubric: null

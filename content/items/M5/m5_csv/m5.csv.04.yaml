@@ -1,0 +1,32 @@
+id: m5.csv.04
+type: predict_output
+module: M5
+topic: m5_csv
+difficulty: 1
+prompt: What does this print?
+code: |
+  import csv, io
+  text = "name,amount\nAna,30\nBen,12\n"
+  rows = list(csv.DictReader(io.StringIO(text)))
+  print(rows[0]["name"], rows[1]["amount"])
+  print(type(rows[0]["amount"]).__name__)
+answer: |-
+  Ana 12
+  str
+hints:
+  conceptual: DictReader uses the header row as keys.
+  locational: Every value arrives as text.
+  specific: Row 0 is Ana; row 1's amount is '12'.
+questions:
+- ask: What are the keys?
+  accept:
+  - name and amount
+  - name, amount
+- ask: What type is amount?
+  accept:
+  - str
+worked_example:
+  steps:
+  - code: csv.DictReader(f)
+    explain: One dictionary per row.
+rubric: null

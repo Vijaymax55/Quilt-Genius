@@ -31,3 +31,49 @@ items:
       end = "2024-03-01"
     check: gap
     expect: 2
+- id: m7.gate.02
+  type: write_code
+  module: M7
+  topic: m7_secrets
+  difficulty: 3
+  prompt: '`reply` is an API reply dictionary. If `reply[''status'']` is 200, set `emails` to the list of `email`
+    values from `reply[''data'']`, skipping entries with no email. Otherwise set `emails` to an empty list.'
+  starter: |
+    # reply is already defined
+  solution: |
+    if reply['status'] == 200:
+        emails = [d['email'] for d in reply['data'] if d.get('email')]
+    else:
+        emails = []
+  tests:
+  - name: t1
+    description: success
+    setup: 'reply = {''status'': 200, ''data'': [{''email'': ''a@x.com''}, {''name'': ''no email''}, {''email'':
+      ''b@x.com''}]}'
+    check: emails
+    expect:
+    - a@x.com
+    - b@x.com
+  - name: t2
+    description: error
+    setup: 'reply = {''status'': 500, ''error'': ''down''}'
+    check: emails
+    expect: []
+  rubric: null
+- id: m7.gate.03
+  type: find_defect
+  module: M7
+  topic: m7_secrets
+  difficulty: 2
+  prompt: This runs, but it has a serious security problem. Which line is the main problem, and why?
+  code: |
+    import os
+    import json
+
+    KEY = "sk-live-91be0f22c4"
+    url = "https://api.example.com/v1/orders"
+    print("Calling", url, "with", KEY)
+  defect_line: 4
+  rubric: solo_reason
+  model_answer: Line 4 puts a live API key in the code and line 6 prints it, so the key leaks into the source and
+    the output; read it from os.environ instead, never print it, and rotate this key.

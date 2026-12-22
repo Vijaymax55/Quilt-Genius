@@ -1,0 +1,34 @@
+id: m2.ts.06
+type: predict_output
+module: M2
+topic: m2_tuples_sets
+difficulty: 2
+prompt: What does this print?
+code: |
+  team_a = {"Ana", "Ben", "Cy"}
+  team_b = {"Ben", "Dan"}
+  print(sorted(team_a & team_b))
+  print(sorted(team_a | team_b))
+  print(sorted(team_a - team_b))
+answer: |-
+  ['Ben']
+  ['Ana', 'Ben', 'Cy', 'Dan']
+  ['Ana', 'Cy']
+hints:
+  conceptual: '& is in both; the bar symbol is in either; - is in the first but not the second.'
+  locational: Compare the two sets name by name.
+  specific: Only Ben is in both.
+questions:
+- ask: Who is in both teams?
+  accept:
+  - Ben
+- ask: How many in either team?
+  accept:
+  - '4'
+worked_example:
+  steps:
+  - code: team_a & team_b
+    explain: In both.
+  - code: team_a - team_b
+    explain: In A only.
+rubric: null

@@ -1,0 +1,41 @@
+id: m0.err.10
+type: find_defect
+module: M0
+topic: m0_error_anatomy
+difficulty: 3
+prompt: This script stops with an error. Which line fails, and why?
+code: |
+  def share(total, people):
+      return total / people
+
+  bill = 120
+  print(share(bill, 0))
+traceback: |-
+  Traceback (most recent call last):
+    File "bill.py", line 5, in <module>
+      print(share(bill, 0))
+    File "bill.py", line 2, in share
+      return total / people
+  ZeroDivisionError: division by zero
+defect_line: 2
+rubric: solo_reason
+model_answer: The crash happens on line 2, inside share, because the call on line 5 passes 0 people and Python cannot
+  divide by zero; the real cause is the 0 passed on line 5.
+hints:
+  conceptual: A traceback lists the calls in order; the last File line is where it actually broke.
+  locational: 'Read both File lines: one is the call, one is inside the function.'
+  specific: The division on line 2 fails because people is 0, which came from line 5.
+questions:
+- ask: Which line actually raises the error?
+  accept:
+  - '2'
+- ask: Where did the 0 come from?
+  accept:
+  - '5'
+  - line 5
+worked_example:
+  steps:
+  - code: share(bill, 0)
+    explain: Passes 0 people.
+  - code: total / people
+    explain: 'Divides by 0: ZeroDivisionError.'

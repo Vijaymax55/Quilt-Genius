@@ -1,0 +1,31 @@
+id: m5.json.05
+type: predict_output
+module: M5
+topic: m5_json
+difficulty: 2
+prompt: What does this print?
+code: |
+  import json
+  data = {"id": 7, "tags": ("a", "b"), "ok": None}
+  text = json.dumps(data)
+  print(text)
+  print(type(text).__name__)
+answer: |-
+  {"id": 7, "tags": ["a", "b"], "ok": null}
+  str
+hints:
+  conceptual: json.dumps turns Python data into JSON text.
+  locational: Tuples become JSON lists; None becomes null.
+  specific: The result is a string.
+questions:
+- ask: What does None become?
+  accept:
+  - 'null'
+- ask: What type is text?
+  accept:
+  - str
+worked_example:
+  steps:
+  - code: json.dumps(d)
+    explain: Text you can save or send.
+rubric: null

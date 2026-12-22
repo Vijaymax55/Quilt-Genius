@@ -1,0 +1,26 @@
+id: m9.spec.11
+type: choose_shape
+module: M9
+topic: m9_spec
+difficulty: 2
+prompt: You need a function that parses dates from a supplier's file. Which part of a spec is most often forgotten?
+choices:
+- The function's name
+- The exact input format (e.g. 03/04/2026 means 3 April) and what to do with bad values
+- Which editor to use
+answer: 1
+rubric: solo_justification
+model_answer: The exact format and what to do with bad input, because 03/04/2026 is ambiguous and a model will pick
+  one reading silently; stating the format and the error behaviour removes the guess.
+hints:
+  conceptual: Ambiguous inputs lead to silently wrong code.
+  locational: Is 03/04 March or April?
+  specific: Say the format and the failure behaviour.
+questions:
+- ask: Is 03/04/2026 ambiguous?
+  accept:
+  - 'yes'
+worked_example:
+  steps:
+  - code: 'Input: DD/MM/YYYY; bad values raise ValueError'
+    explain: No guessing.

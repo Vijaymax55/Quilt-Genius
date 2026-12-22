@@ -1,0 +1,47 @@
+id: m5.file.10
+type: fix_defect
+module: M5
+topic: m5_files
+difficulty: 2
+prompt: '`read_ids(path)` should return the ids in the file as a list of whole numbers, but returns text with newlines.
+  Fix it.'
+starter: |
+  def read_ids(path):
+      with open(path) as f:
+          return f.readlines()
+solution: |
+  def read_ids(path):
+      with open(path) as f:
+          return [int(line) for line in f if line.strip()]
+tests:
+- name: t1
+  description: three ids
+  setup: open('ids.txt', 'w').write('4\n8\n15\n')
+  check: read_ids('ids.txt')
+  expect:
+  - 4
+  - 8
+  - 15
+- name: t2
+  description: trailing blank line
+  setup: open('ids2.txt', 'w').write('1\n\n')
+  check: read_ids('ids2.txt')
+  expect:
+  - 1
+hints:
+  conceptual: Lines from a file are always text.
+  locational: readlines keeps the newline on each line.
+  specific: Convert each non-blank line with int().
+questions:
+- ask: What type is each line?
+  accept:
+  - str
+  - text
+- ask: Which function makes a whole number?
+  accept:
+  - int
+worked_example:
+  steps:
+  - code: '[int(line) for line in f]'
+    explain: Numbers, not text.
+rubric: null

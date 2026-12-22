@@ -1,0 +1,36 @@
+id: m7.api.09
+type: find_defect
+module: M7
+topic: m7_api
+difficulty: 2
+prompt: This script stops with an error. Which line fails, and why?
+code: |
+  import json
+  body = '{"temp": "18.5", "unit": "C"}'
+  r = json.loads(body)
+  print(r["temp"] + 1)
+traceback: |-
+  Traceback (most recent call last):
+    File "weather.py", line 4, in <module>
+      print(r["temp"] + 1)
+  TypeError: can only concatenate str (not "int") to str
+defect_line: 4
+rubric: solo_reason
+model_answer: Line 4 adds 1 to r['temp'], but the API sent the temperature as text ('18.5'), so Python raises a
+  TypeError; convert it with float() first.
+hints:
+  conceptual: APIs sometimes send numbers as text.
+  locational: Look at the quotes around 18.5 in the body.
+  specific: Text plus a number fails.
+questions:
+- ask: What type is r['temp']?
+  accept:
+  - str
+  - text
+- ask: Which line fails?
+  accept:
+  - '4'
+worked_example:
+  steps:
+  - code: float(r["temp"]) + 1
+    explain: '19.5'

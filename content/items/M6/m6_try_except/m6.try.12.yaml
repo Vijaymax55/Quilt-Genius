@@ -1,0 +1,35 @@
+id: m6.try.12
+type: explain_plain
+module: M6
+topic: m6_try_except
+difficulty: 3
+prompt: Explain what this code produces and how.
+code: |
+  for attempt in range(3):
+      try:
+          data = fetch()
+          break
+      except TimeoutError:
+          print("retrying", attempt + 1)
+  else:
+      raise RuntimeError("gave up after 3 tries")
+rubric: solo_explain
+model_answer: It tries to fetch data up to three times, printing a retry message each time it times out; if a fetch
+  succeeds it stops early, and if all three time out it raises an error saying it gave up.
+hints:
+  conceptual: Say what happens on success and on repeated failure.
+  locational: What does break do here?
+  specific: The loop's else runs only if the loop never hit break.
+questions:
+- ask: How many tries at most?
+  accept:
+  - '3'
+  - three
+- ask: When does the RuntimeError happen?
+  accept:
+  - all three fail
+  - after 3 timeouts
+worked_example:
+  steps:
+  - code: 'for ... else:'
+    explain: else runs when there was no break.

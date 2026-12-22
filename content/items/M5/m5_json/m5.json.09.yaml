@@ -1,0 +1,34 @@
+id: m5.json.09
+type: find_defect
+module: M5
+topic: m5_json
+difficulty: 2
+prompt: This script stops with an error. Which line fails, and why?
+code: |
+  import json
+  data = json.loads('{"user": {"name": "Ana"}}')
+  print(data["name"])
+traceback: |-
+  Traceback (most recent call last):
+    File "user.py", line 3, in <module>
+      print(data["name"])
+  KeyError: 'name'
+defect_line: 3
+rubric: solo_reason
+model_answer: Line 3 looks for 'name' at the top level, but it is nested inside 'user', so Python raises a KeyError;
+  use data['user']['name'].
+hints:
+  conceptual: KeyError means the key is not in that dictionary.
+  locational: Which keys does the top level have?
+  specific: name lives inside user.
+questions:
+- ask: What is the only top-level key?
+  accept:
+  - user
+- ask: How do you reach the name?
+  accept:
+  - data['user']['name']
+worked_example:
+  steps:
+  - code: data["user"]["name"]
+    explain: Go one level down.

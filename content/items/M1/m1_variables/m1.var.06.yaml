@@ -1,0 +1,31 @@
+id: m1.var.06
+type: trace_state
+module: M1
+topic: m1_variables
+difficulty: 1
+prompt: Fill in the values after the last line has run.
+code: |
+  count = 0
+  count = count + 1
+  count = count + 1
+  count = count * 10
+hints:
+  conceptual: The right-hand side is worked out first, using the current value.
+  locational: Take it one line at a time.
+  specific: Add one twice, then multiply by ten.
+questions:
+- ask: What is count after line 3?
+  accept:
+  - '2'
+- ask: And after line 4?
+  accept:
+  - '20'
+worked_example:
+  steps:
+  - code: count = count + 1
+    explain: Read the old value, add one, store it.
+trace:
+  after_line: 4
+  vars:
+    count: '20'
+rubric: null

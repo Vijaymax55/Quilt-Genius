@@ -1,0 +1,28 @@
+id: m10.hand.06
+type: choose_shape
+module: M10
+topic: m10_handoff
+difficulty: 2
+prompt: An engineer says a fix will 'probably' be ready Thursday. What is the most helpful follow-up?
+choices:
+- Demand a guarantee
+- Ask what could make it slip and when you will know for sure
+- Tell everyone it is Thursday
+answer: 1
+rubric: solo_justification
+model_answer: Ask what could delay it and when it will be certain, because that tells you how much to rely on Thursday
+  and when to update others, without pressuring for false certainty.
+hints:
+  conceptual: Estimates come with uncertainty.
+  locational: What would make it later?
+  specific: When will they know?
+questions:
+- ask: What should you ask?
+  accept:
+  - what could make it slip
+  - risks
+  - what could delay it
+worked_example:
+  steps:
+  - code: What, when, example, expected
+    explain: A request someone can act on.

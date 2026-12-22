@@ -1,5 +1,7 @@
 """Validate the content tree: schema for every item, every reference solution passes its tests,
 no authored hint leaks the solution, and every module with content has at least the item floor.
+Shortfalls against the manifest's per-topic item_target and per-module gate_variants are WARNINGS (printed as a
+table), never failures, so content can grow towards the targets without blocking a release.
 
 Exit status 1 on any failure (CI gate).  Usage: python scripts/check_content.py [content_dir]
 """
@@ -44,6 +46,31 @@ def check(root: Path) -> list[str]:
     return errs
 
 
+def shortfall(c: Content) -> tuple[list[tuple], list[str]]:
+    """Rows (module, topic, have, target, short) plus warning lines, for item_target and gate_variants."""
+    rows, warns = [], []
+    for m in c.modules:
+        for t in m["topics"]:
+            target = int(t.get("item_target") or 0)
+            have = len(c.practice_items(t["id"]))
+            rows.append((m["id"], t["id"], have, target, max(0, target - have)))
+            if have < target:
+                warns.append(f"{m['id']}/{t['id']}: {have} of {target} practice items")
+        want, got = int(m.get("gate_variants") or 0), len(c.gates.get(m["id"], []))
+        rows.append((m["id"], "(gate variants)", got, want, max(0, want - got)))
+        if got < want:
+            warns.append(f"{m['id']}: {got} of {want} gate variants")
+    return rows, warns
+
+
+def print_shortfall(rows: list[tuple]) -> None:
+    print(f"{'module':<7}{'topic':<22}{'have':>5}{'target':>7}{'short':>6}")
+    for r in rows:
+        print(f"{r[0]:<7}{r[1]:<22}{r[2]:>5}{r[3]:>7}{r[4]:>6}")
+    tot = [sum(r[i] for r in rows if r[1] != "(gate variants)") for i in (2, 3, 4)]
+    print(f"{'total':<29}{tot[0]:>5}{tot[1]:>7}{tot[2]:>6}  (practice items)")
+
+
 def main() -> int:
     root = Path(sys.argv[1]) if len(sys.argv) > 1 else Path(__file__).resolve().parent.parent / "content"
     errs = check(root)
@@ -53,6 +80,11 @@ def main() -> int:
     if errs:
         print(f"{len(errs)} problem(s)")
         return 1
+    rows, warns = shortfall(c)
+    if warns:
+        for w in warns:
+            print("WARN", w)
+        print_shortfall([r for r in rows if r[4]] or rows)
     print(f"content OK  version {c.hash[:12]}  {c.summary()}")
     return 0
 

@@ -1,0 +1,32 @@
+id: m7.sec.05
+type: find_defect
+module: M7
+topic: m7_secrets
+difficulty: 1
+prompt: This works, but it has a serious security problem. Which line is it, and why?
+code: |
+  import requests
+  API_KEY = "sk-live-4f9a2c71e0"
+  r = requests.get("https://api.example.com/rates", headers={"Authorization": API_KEY})
+  print(r.json())
+defect_line: 2
+rubric: solo_reason
+model_answer: Line 2 writes the live API key straight into the code, so anyone who sees the script, its history
+  or a pasted copy can use it; read it from an environment variable instead and rotate this key.
+hints:
+  conceptual: 'Not every bug is a crash: some are leaks.'
+  locational: Which line contains something secret?
+  specific: A key in the code travels wherever the code goes.
+questions:
+- ask: Which line is the problem?
+  accept:
+  - '2'
+- ask: What should you do with a key that leaked?
+  accept:
+  - rotate it
+  - revoke it
+  - replace it
+worked_example:
+  steps:
+  - code: os.environ["API_KEY"]
+    explain: Kept out of the code.

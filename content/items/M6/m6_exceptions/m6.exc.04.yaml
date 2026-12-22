@@ -1,0 +1,27 @@
+id: m6.exc.04
+type: predict_output
+module: M6
+topic: m6_exceptions
+difficulty: 1
+prompt: What does this print? (It prints the name of the error that happens.)
+code: |
+  try:
+      int("12.5")
+  except Exception as e:
+      print(type(e).__name__)
+answer: ValueError
+hints:
+  conceptual: int() cannot read text that is not a whole number.
+  locational: The text has a decimal point.
+  specific: The type is right (text), but the value cannot be read as a whole number.
+questions:
+- ask: Which error is raised?
+  accept:
+  - ValueError
+worked_example:
+  steps:
+  - code: 'except Exception as e:'
+    explain: Catches it so we can see its name.
+  - code: type(e).__name__
+    explain: The error's name.
+rubric: null

@@ -1,29 +1,58 @@
 {% extends "layout.html" %}
+{% from "partials/perch.html" import perch %}
 {% from "partials/icons.html" import icon %}
-{% block title %}Profile &amp; progress{% endblock %}
+{% block title %}Progress{% endblock %}
 {% block bodyclass %}page-me{% endblock %}
 {% block main %}
-{% if done or programme_done %}<div class="wrap"><div class="done-banner"><span class="ico">{{ icon("trophy") }}</span><div><strong>Course complete!</strong> You finished every module and your final project. Amazing work.</div></div></div>{% endif %}
-<header class="page-head profile-head">
-  <div class="account-card">
-    <img class="avatar-lg" src="{{ avatar_url(me) }}" alt="Your profile picture" width="112" height="112">
-    <div>
-      <span class="kicker">{{ icon("solo") }} Profile</span>
-      <h1>{{ display_name(me) }}</h1>
-      <dl class="acct">
-        <div><dt>First name</dt><dd>{{ me.first_name or "—" }}</dd></div>
-        <div><dt>Last name</dt><dd>{{ me.last_name or "—" }}</dd></div>
-        <div><dt>Email</dt><dd>{{ me.email }}</dd></div>
-        <div><dt>Password</dt><dd>•••••••••• <a href="/settings#password">Change</a></dd></div>
-        <div><dt>Member since</dt><dd>{{ me.created_at.strftime("%d %b %Y") }}</dd></div>
-        <div><dt>Companion</dt><dd>{{ pet.name }} <a href="/pet">Change</a></dd></div>
-      </dl>
-      <a class="btn secondary" href="/settings">{{ icon("key") }} Edit profile</a>
-    </div>
+{% if done or programme_done %}<div class="wrap"><div class="done-banner"><span class="ico">{{ icon("trophy") }}</span><div><strong>Course complete.</strong> You finished every module and your final project. Excellent work.</div></div></div>{% endif %}
+{% set nxt = quilt|selectattr("current")|rejectattr("passed")|first %}
+{% set gpct = [((today.done / today.goal * 100) if today.goal else 0)|round|int, 100]|min %}
+<header class="page-head dash-head">
+  <div>
+    <span class="kicker">{{ icon("chart") }} Progress</span>
+    <h1>{% if me.first_name %}Hi {{ me.first_name }}, here's{% else %}Here's{% endif %} your learning</h1>
+    <p>What to do today, what's due for review, and how your quilt is coming along.</p>
   </div>
+  <a class="dash-me" href="#account"><img class="avatar-sm" src="{{ avatar_url(me) }}" alt="" width="40" height="40"><span>{{ display_name(me) }}<small>Your account</small></span></a>
 </header>
 <div class="band">
-  <h2>Your progress</h2>
+
+  <section class="today" aria-label="Today">
+    <div class="t-card t-goal">
+      <span class="t-ring{% if today.done >= today.goal %} met{% endif %}" style="--p:{{ gpct }}" role="img" aria-label="{{ today.done }} of {{ today.goal }} questions today"><b>{{ today.done }}</b><small>/{{ today.goal }}</small></span>
+      <div>
+        <h2>Today</h2>
+        <p>{% if today.done >= today.goal %}Daily goal reached. Anything more is a bonus.{% elif today.done %}{{ today.goal - today.done }} more question{{ "" if today.goal - today.done == 1 else "s" }} to reach today's goal.{% else %}Answer {{ today.goal }} questions to reach today's goal.{% endif %}</p>
+        <a class="btn" href="/learn">{{ icon("play") }} {% if attempted %}Continue{% else %}Start{% endif %}{% if nxt %}: {{ nxt.title }}{% endif %}</a>
+      </div>
+    </div>
+    <div class="t-card t-due">
+      <h2>{{ icon("refresh") }} Due for review</h2>
+      {% if today.due %}
+        <p>{{ today.due|length }} topic{{ "" if today.due|length == 1 else "s" }} will come back as quick warm-ups, so they stay fresh.</p>
+        <ul class="due-list">{% for d in today.due[:4] %}<li>{{ d.title }}</li>{% endfor %}{% if today.due|length > 4 %}<li class="muted">and {{ today.due|length - 4 }} more</li>{% endif %}</ul>
+      {% else %}
+        <p>Nothing due right now. Topics you've learned come back here when it's time to review them.</p>
+      {% endif %}
+    </div>
+    <div class="t-card t-pet">
+      {{ perch(pet, vitals.mood if attempted else "wave",
+               "Answer your first question and I'll keep track with you." if attempted == 0 else (correct ~ " of " ~ attempted ~ " answers correct so far."), "perch-inline") }}
+      <p class="t-streak"><b>{{ today.day_streak }}</b> day{{ "" if today.day_streak == 1 else "s" }} in a row · <b>{{ today.active_days }}</b> active day{{ "" if today.active_days == 1 else "s" }} in {{ today.weeks }} weeks</p>
+    </div>
+  </section>
+
+  <section class="activity" aria-labelledby="act-h">
+    <div class="sec-head"><h2 id="act-h">Activity</h2><span class="muted small cal-range"><span class="wide-only">Last {{ today.weeks }} weeks</span><span class="narrow-only">Last 13 weeks</span></span></div>
+    <div class="cal-wrap">
+      <div class="cal-days" aria-hidden="true"><span>Mon</span><span></span><span>Wed</span><span></span><span>Fri</span><span></span><span></span></div>
+      <div class="cal" role="img" aria-label="{{ today.active_days }} active days in the last {{ today.weeks }} weeks">
+        {% for col in today.calendar %}<div class="cal-col">{% for d in col %}<span class="cal-d l{{ d.level }}{% if d.future %} future{% endif %}" title="{{ d.date.strftime('%a %d %b') }}: {{ d.n }} answer{{ '' if d.n == 1 else 's' }}"></span>{% endfor %}</div>{% endfor %}
+      </div>
+    </div>
+    <p class="cal-key" aria-hidden="true">Less <span class="cal-d l0"></span><span class="cal-d l1"></span><span class="cal-d l2"></span><span class="cal-d l3"></span><span class="cal-d l4"></span> More</p>
+  </section>
+
   <div class="statgrid">
     <div class="s"><span class="ico">{{ icon("play") }}</span><div><b>{{ attempted }}</b><small>questions attempted</small></div></div>
     <div class="s"><span class="ico">{{ icon("check") }}</span><div><b>{{ correct }}</b><small>correct</small></div></div>
@@ -32,13 +61,47 @@
     <div class="s"><span class="ico">{{ icon("lock") }}</span><div><b>{{ gates|length }}</b><small>checkpoint{{ "" if gates|length == 1 else "s" }} passed</small></div></div>
   </div>
 
+  {% set earned = milestones|selectattr("earned")|list %}
+  <section class="milestones" aria-labelledby="ms-h">
+    <div class="sec-head"><h2 id="ms-h">Milestones</h2><span class="muted small">{{ earned|length }} of {{ milestones|length }} earned</span></div>
+    <ul class="ms-grid">
+    {% for b in milestones %}
+      <li class="ms{% if b.earned %} earned{% endif %}" style="--k:{{ loop.index0 }}">
+        <span class="ms-ico" aria-hidden="true">{{ icon(b.icon) }}</span>
+        <div><strong>{{ b.title }}</strong><small>{{ b.desc }}</small>
+          {% if not b.earned and b.need > 1 %}<span class="ms-bar" role="img" aria-label="{{ b.have }} of {{ b.need }}"><i style="width:{{ (b.have * 100 / b.need)|round|int }}%"></i></span>{% endif %}
+          <span class="sr-only">{{ "Earned" if b.earned else "Not yet earned" }}</span></div>
+      </li>
+    {% endfor %}
+    </ul>
+  </section>
+
+  <section class="my-quilt" aria-labelledby="quilt-h">
+    <h2 id="quilt-h">Your quilt</h2>
+    <p class="sub">Each patch is a topic. It fills as the topic sticks, and a module's row is complete when you pass its checkpoint.</p>
+    <div class="tq">
+    {% for m in quilt %}
+      <div class="tq-row{% if m.current and not m.passed %} current{% endif %}">
+        <a class="tq-label" href="/map#{{ m.id }}"><span>Module {{ m.id[1:] }}</span>{{ m.title }}</a>
+        <div class="tq-patches">
+        {% for tp in m.topics_view %}{% set pct = 100 if m.passed else (tp.mastery * 100)|round|int %}
+          <span class="patch sm{% if m.passed %} passed{% elif not tp.attempts %} empty{% endif %}" style="--fill:{{ pct if tp.attempts or m.passed else 0 }};--i:{{ loop.index0 }}"
+                title="{{ tp.title }} · {% if tp.attempts or m.passed %}{{ pct }}% stitched{% else %}not started{% endif %}"
+                role="img" aria-label="{{ tp.title }}: {% if m.passed %}complete{% elif tp.attempts %}{{ pct }} percent{% else %}not started{% endif %}"></span>
+        {% endfor %}
+        </div>
+      </div>
+    {% endfor %}
+    </div>
+  </section>
+
   <h2 style="margin-top:34px">Modules</h2>
   <div class="mods">
   {% for p in progress %}
     <div class="mod {% if p.passed %}passed{% endif %}"><span class="num">{{ p.id[1:] }}</span>
       <h3 style="margin-top:0">{{ p.title }}</h3>
-      {% if p.passed %}<span class="badge ok">{{ icon("check") }} complete</span>{% else %}{% set pct = ((p.count / p.floor * 100) if p.floor else 0)|round|int %}
-        <div class="meter" style="height:8px;border-radius:99px;background:var(--surface-2);overflow:hidden;margin:6px 0"><i style="display:block;height:100%;width:{{ [pct, 100]|min }}%;background:var(--accent)"></i></div>
+      {% if p.passed %}<span class="badge ok">{{ icon("check") }}Completed</span>{% else %}{% set pct = ((p.count / p.floor * 100) if p.floor else 0)|round|int %}
+        <div class="meter"><i style="width:{{ [pct, 100]|min }}%"></i></div>
         <span class="small muted">{{ p.count }} question{{ "" if p.count == 1 else "s" }} practised</span>{% endif %}
     </div>
   {% endfor %}
@@ -49,6 +112,20 @@
     <div class="tile"><span class="ico">{{ icon("target") }}</span><h3>Worth another pass</h3>{% if growth %}<ul>{% for g in growth %}<li>{{ g }}</li>{% endfor %}</ul>{% else %}<p>After a few more questions per topic.</p>{% endif %}</div>
     <div class="tile"><span class="ico">{{ icon("lock") }}</span><h3>Checkpoints passed</h3>{% if gates %}<ul>{% for g in gates %}<li>{{ g.module }}: {{ g.date.strftime("%d %b") }}</li>{% endfor %}</ul>{% else %}<p>None yet.</p>{% endif %}</div>
   </div>
-  <p style="margin-top:20px" class="chips"><a class="chip" href="/learn">{{ icon("play") }} Keep learning</a><a class="chip" href="/map">{{ icon("map") }} Learning map</a>{% if in_study %}<a class="chip" href="/assess/home">{{ icon("flask") }} Study check-ins</a>{% endif %}</p>
+
+  <section class="account-card" id="account" aria-labelledby="acct-h">
+    <img class="avatar-lg" src="{{ avatar_url(me) }}" alt="Your profile picture" width="88" height="88">
+    <div>
+      <h2 id="acct-h">Your account</h2>
+      <dl class="acct">
+        <div><dt>Name</dt><dd>{{ display_name(me) }}</dd></div>
+        <div><dt>Email</dt><dd>{{ me.email }}</dd></div>
+        <div><dt>Password</dt><dd>•••••••••• <a href="/settings#password">Change</a></dd></div>
+        <div><dt>Member since</dt><dd>{{ me.created_at.strftime("%d %b %Y") }}</dd></div>
+        <div><dt>Companion</dt><dd>{{ pet.name }} <a href="/pet">Change</a></dd></div>
+      </dl>
+      <a class="btn secondary" href="/settings">{{ icon("key") }} Account settings</a>
+    </div>
+  </section>
 </div>
 {% endblock %}

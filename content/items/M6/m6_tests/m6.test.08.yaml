@@ -1,0 +1,26 @@
+id: m6.test.08
+type: choose_shape
+module: M6
+topic: m6_tests
+difficulty: 2
+prompt: 'You wrote `fee(amount)`: 2% with a minimum of £1. Which set of asserts gives the most confidence?'
+choices:
+- assert fee(100) == 2
+- assert fee(100) == 2; assert fee(10) == 1; assert fee(50) == 1
+- assert fee(100) > 0
+answer: 1
+rubric: solo_justification
+model_answer: The three asserts, because they cover a normal amount, a small amount where the minimum applies, and
+  the exact boundary where 2% equals £1, which is where mistakes hide.
+hints:
+  conceptual: Good tests cover normal, edge and boundary cases.
+  locational: Where does the minimum start to apply?
+  specific: 2% of 50 is exactly 1.
+questions:
+- ask: What is 2% of 50?
+  accept:
+  - '1'
+worked_example:
+  steps:
+  - code: assert fee(50) == 1
+    explain: The boundary case.

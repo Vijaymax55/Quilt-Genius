@@ -1,0 +1,33 @@
+id: m8.sch.07
+type: trace_state
+module: M8
+topic: m8_scheduling
+difficulty: 2
+prompt: Fill in the values after the last line has run.
+code: |
+  from datetime import date, timedelta
+  start = date(2026, 6, 1)
+  runs = [start + timedelta(days=7 * i) for i in range(4)]
+  last_day = runs[-1].day
+  same_weekday = len({r.weekday() for r in runs})
+hints:
+  conceptual: Adding 7 days keeps the same weekday.
+  locational: Count the runs, a week apart, starting on 1 June.
+  specific: All four share one weekday.
+questions:
+- ask: What day of the month is the last run?
+  accept:
+  - '22'
+- ask: How many different weekdays?
+  accept:
+  - '1'
+worked_example:
+  steps:
+  - code: timedelta(days=7)
+    explain: One week later.
+trace:
+  after_line: 5
+  vars:
+    last_day: '22'
+    same_weekday: '1'
+rubric: null

@@ -1,0 +1,26 @@
+id: m2.comp.cg
+type: explain_plain
+module: M2
+topic: m2_comprehensions
+difficulty: 3
+prompt: Explain what this code produces and how.
+comprehension_gate: true
+code: |
+  totals = {r: sum(s["amount"] for s in sales if s["region"] == r)
+            for r in {s["region"] for s in sales}}
+rubric: solo_explain
+model_answer: 'It builds a dictionary of total sales per region: the inner set gives each region once, and for each
+  region it adds up the amounts of the sales in that region.'
+hints:
+  conceptual: Say what the dictionary maps from and to.
+  locational: 'Start with the set in the second line: what does it give?'
+  specific: For each region, the sum adds the amounts of that region's sales.
+questions:
+- ask: What are the keys of totals?
+  accept:
+  - regions
+  - region
+worked_example:
+  steps:
+  - code: '{s[''region''] for s in sales}'
+    explain: Each region once.

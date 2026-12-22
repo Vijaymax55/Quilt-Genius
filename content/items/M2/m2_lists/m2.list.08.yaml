@@ -1,0 +1,31 @@
+id: m2.list.08
+type: predict_output
+module: M2
+topic: m2_lists
+difficulty: 3
+prompt: What does this print?
+code: |
+  names = ["Zoe", "adam", "Bea"]
+  print(sorted(names))
+  print(sorted(names, key=str.lower))
+  print(names)
+answer: |-
+  ['Bea', 'Zoe', 'adam']
+  ['adam', 'Bea', 'Zoe']
+  ['Zoe', 'adam', 'Bea']
+hints:
+  conceptual: Upper-case letters sort before lower-case ones.
+  locational: sorted returns a new list and leaves the original alone.
+  specific: key=str.lower compares the names ignoring case.
+questions:
+- ask: Does sorted change names?
+  accept:
+  - 'no'
+- ask: Which comes first ignoring case?
+  accept:
+  - adam
+worked_example:
+  steps:
+  - code: sorted(names, key=str.lower)
+    explain: Compares 'zoe', 'adam', 'bea'.
+rubric: null

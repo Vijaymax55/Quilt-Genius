@@ -1,0 +1,187 @@
+/* Quilt: liquid glass, ambient light, the lunar-eclipse theme switch, the command palette and the daily goal.
+   Glass = a translucent surface that blurs and saturates what is behind it, with a bright top edge and a soft light
+   that follows the pointer. Each page has its own faint ambient light behind the glass so the material reads. Text sits
+   on surfaces that stay at least 70% opaque, so contrast holds (WCAG AA). */
+
+:root {
+  --glass-bg: color-mix(in srgb, var(--surface) 70%, transparent);
+  --glass-bg-strong: color-mix(in srgb, var(--surface) 84%, transparent);
+  --glass-border: rgba(255, 255, 255, .7);
+  --glass-line: rgba(16, 24, 40, .08);
+  --glass-edge: inset 0 1px 0 rgba(255, 255, 255, .85), inset 0 -1px 0 rgba(255, 255, 255, .25);
+  --glass-spec: rgba(255, 255, 255, .55);
+  --glass-filter: saturate(1.8) blur(18px);
+  --amb-1: rgba(46, 58, 158, .07); --amb-2: rgba(8, 145, 178, .06); --amb-3: rgba(245, 158, 11, .05);
+}
+:root[data-theme="dark"] {
+  --glass-bg: color-mix(in srgb, var(--surface) 66%, transparent);
+  --glass-bg-strong: color-mix(in srgb, var(--surface) 82%, transparent);
+  --glass-border: rgba(255, 255, 255, .09); --glass-line: rgba(255, 255, 255, .06);
+  --glass-edge: inset 0 1px 0 rgba(255, 255, 255, .09), inset 0 -1px 0 rgba(0, 0, 0, .25);
+  --glass-spec: rgba(124, 140, 248, .16);
+  --amb-1: rgba(124, 140, 248, .20); --amb-2: rgba(34, 184, 207, .13); --amb-3: rgba(253, 186, 59, .06);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --glass-bg: color-mix(in srgb, var(--surface) 66%, transparent);
+    --glass-bg-strong: color-mix(in srgb, var(--surface) 82%, transparent);
+    --glass-border: rgba(255, 255, 255, .09); --glass-line: rgba(255, 255, 255, .06);
+    --glass-edge: inset 0 1px 0 rgba(255, 255, 255, .09), inset 0 -1px 0 rgba(0, 0, 0, .25);
+    --glass-spec: rgba(124, 140, 248, .16);
+    --amb-1: rgba(124, 140, 248, .20); --amb-2: rgba(34, 184, 207, .13); --amb-3: rgba(253, 186, 59, .06);
+  }
+}
+
+/* ------------------------------------------------------------ ambient light, a little different on every page --- */
+body::before {
+  content: ""; position: fixed; inset: -12vmax; z-index: -1; pointer-events: none;
+  background:
+    radial-gradient(38vmax 30vmax at var(--a1, 14% 10%), var(--amb-1), transparent 70%),
+    radial-gradient(34vmax 28vmax at var(--a2, 88% 24%), var(--amb-2), transparent 70%),
+    radial-gradient(30vmax 26vmax at var(--a3, 62% 96%), var(--amb-3), transparent 70%);
+}
+.page-landing   { --a1: 10% 6%;  --a2: 92% 18%; --a3: 50% 70%; }
+.page-learn::before, .page-research::before { display: none; }      /* nothing decorative behind the work */
+.pet-lane .icon-btn { background: var(--surface); box-shadow: var(--shadow); }
+.page-map       { --a1: 86% 4%;  --a2: 8% 40%;  --a3: 70% 92%; }
+.page-pet       { --a1: 20% 88%; --a2: 84% 12%; --a3: 10% 20%; }
+.page-me        { --a1: 70% 8%;  --a2: 6% 70%;  --a3: 96% 90%; }
+.page-auth      { --a1: 0% 50%;  --a2: 60% 0%;  --a3: 100% 100%; }
+.page-about, .page-journey, .page-curriculum { --a1: 90% 0%; --a2: 0% 30%; --a3: 40% 100%; }
+.page-research  { --amb-1: transparent; --amb-2: transparent; --amb-3: transparent; }   /* assessments stay neutral */
+
+/* ------------------------------------------------------------ glass: only the bars that float over content --- */
+/* The header, the learning top bar and the mobile tab bar are frosted so content can scroll under them. Every other
+   surface (cards, tiles, menus, the help panel, bubbles) is solid: calmer to read, and glass stays special. */
+.site-head, .loop-top, .tabbar {
+  background: var(--glass-bg-strong);
+  -webkit-backdrop-filter: var(--glass-filter); backdrop-filter: var(--glass-filter);
+}
+.site-head, .loop-top { border-bottom-color: var(--glass-line); box-shadow: inset 0 -1px 0 var(--glass-line); }
+.tabbar { border-top-color: var(--glass-line); box-shadow: var(--glass-edge); }
+.pm-pop, .panel { background: var(--surface); box-shadow: var(--shadow-pop); }
+.qc-bubble { background: var(--surface); box-shadow: var(--shadow-pop); }
+.mod.current { border-color: var(--primary); }
+
+/* ------------------------------------------------------------ water glass (Chromium) --- */
+/* The frosted bars bend what scrolls beneath them like water (frosting and bending happen in one SVG filter in
+   layout.html); other browsers keep plain frosted glass. */
+.water .site-head, .water .loop-top, .water .tabbar {
+  -webkit-backdrop-filter: url(#water-glass) saturate(1.8); backdrop-filter: url(#water-glass) saturate(1.8);
+  background: color-mix(in srgb, var(--surface) 70%, transparent);
+}
+
+/* a fine bright edge and a soft shadow under the frosted bars */
+.site-head, .loop-top { box-shadow: inset 0 -1px 0 color-mix(in srgb, #fff 55%, transparent), 0 1px 0 var(--glass-line), 0 8px 24px -18px rgba(15, 23, 42, .35); border-bottom-color: transparent; }
+.tabbar { box-shadow: inset 0 1px 0 color-mix(in srgb, #fff 55%, transparent), 0 -1px 0 var(--glass-line); }
+:root[data-theme="dark"] .site-head, :root[data-theme="dark"] .loop-top { box-shadow: inset 0 -1px 0 rgba(255, 255, 255, .06), 0 1px 0 var(--glass-line), 0 8px 24px -18px rgba(0, 0, 0, .8); }
+:root[data-theme="dark"] .tabbar { box-shadow: inset 0 1px 0 rgba(255, 255, 255, .06), 0 -1px 0 var(--glass-line); }
+
+/* ------------------------------------------------------------ the eclipse switch --- */
+.eclipse { position: relative; width: 58px; height: 32px; padding: 0; border: 1px solid var(--glass-border); border-radius: 999px; cursor: pointer;
+  background: none; box-shadow: var(--glass-edge), var(--shadow); flex: none; -webkit-tap-highlight-color: transparent; }
+.eclipse:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.ec-sky { position: absolute; inset: 0; border-radius: inherit; overflow: hidden;
+  background: linear-gradient(180deg, #CFE6FA, #EEF4FB); transition: background 600ms var(--ease); }
+.ec-stars { position: absolute; inset: 0; opacity: 0; transition: opacity 500ms var(--ease) 250ms;
+  background:
+    radial-gradient(1px 1px at 18% 30%, #fff, transparent), radial-gradient(1px 1px at 34% 70%, #fff, transparent),
+    radial-gradient(1.2px 1.2px at 52% 22%, #fff, transparent), radial-gradient(1px 1px at 12% 76%, #fff, transparent),
+    radial-gradient(1px 1px at 44% 48%, #dfe6ff, transparent); }
+.ec-orb { position: absolute; top: 5px; left: 5px; width: 20px; height: 20px; border-radius: 50%;
+  transform: translateX(0); transition: transform 520ms cubic-bezier(.45, 0, .2, 1); }
+.ec-sun { position: absolute; inset: 0; border-radius: 50%; background: radial-gradient(circle at 40% 38%, #FFE7A3, #F59E0B 70%);
+  box-shadow: 0 0 0 3px rgba(245, 158, 11, .18), 0 0 12px 2px rgba(245, 158, 11, .45); transition: box-shadow 500ms var(--ease) 200ms; }
+.ec-moon { position: absolute; inset: -1px; border-radius: 50%; background: radial-gradient(circle at 38% 36%, #3A4566, #1B2238 72%);
+  transform: translateX(-26px); transition: transform 700ms cubic-bezier(.45, 0, .2, 1) 80ms, background 400ms var(--ease) 500ms; }
+/* night: the moon has covered the sun; only the corona shows around it */
+.eclipse[aria-checked="true"] .ec-sky { background: linear-gradient(180deg, #0B1430, #1D2C58); }
+.eclipse[aria-checked="true"] .ec-stars { opacity: 1; }
+.eclipse[aria-checked="true"] .ec-orb { transform: translateX(26px); }
+.eclipse[aria-checked="true"] .ec-moon { transform: translateX(0); }
+.eclipse[aria-checked="true"] .ec-sun { box-shadow: 0 0 0 1.5px rgba(255, 214, 150, .9), 0 0 10px 3px rgba(255, 170, 90, .55), 0 0 18px 6px rgba(124, 140, 248, .25); }
+/* during the switch, totality turns the moon copper for a moment (a "blood moon") */
+.eclipse.ec-run[aria-checked="true"] .ec-moon { animation: blood-moon 900ms var(--ease) 1; }
+@keyframes blood-moon { 0%, 30% { background: radial-gradient(circle at 38% 36%, #3A4566, #1B2238 72%); }
+  55% { background: radial-gradient(circle at 38% 36%, #B5552B, #5A2314 75%); } 100% { background: radial-gradient(circle at 38% 36%, #3A4566, #1B2238 72%); } }
+
+/* the page: night spreads from the switch like the moon's shadow (circular view transition) */
+html.ec-transition::view-transition-old(root), html.ec-transition::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
+html.ec-transition::view-transition-new(root) { z-index: 2; }
+
+/* ------------------------------------------------------------ command palette + shortcuts --- */
+.pal-btn { display: inline-flex; align-items: center; gap: 8px; height: 32px; padding: 0 8px 0 10px; border-radius: var(--radius-btn);
+  border: 1px solid var(--glass-border); background: var(--glass-bg); color: var(--text-3); font: 400 .8125rem var(--font-sans); cursor: pointer;
+  box-shadow: var(--glass-edge); transition: color var(--t-fast) var(--ease); }
+.pal-btn:hover { color: var(--text); }
+.pal-btn .ic { width: 16px; height: 16px; }
+.pal-btn.icon-only { width: 32px; padding: 0; justify-content: center; }
+kbd { font: 500 .6875rem var(--font-sans); padding: 1px 5px; border-radius: 4px; border: 1px solid var(--border); background: var(--surface-2); color: var(--text-2); }
+@media (max-width: 900px) { .pal-btn:not(.icon-only) kbd { display: none; } .pal-btn:not(.icon-only) span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; } .pal-btn:not(.icon-only) { width: 32px; padding: 0; justify-content: center; } }
+
+dialog.palette, dialog.shortcuts { padding: 0; border: 1px solid var(--border); border-radius: 14px; color: var(--text);
+  box-shadow: var(--glass-edge), 0 24px 64px -12px rgba(16, 24, 40, .35); }
+dialog.palette { width: min(620px, calc(100vw - 32px)); margin-top: 12vh; background: var(--surface); }
+dialog.shortcuts { width: min(520px, calc(100vw - 32px)); background: var(--surface); }
+dialog::backdrop { background: rgba(11, 18, 32, .32); -webkit-backdrop-filter: blur(3px); backdrop-filter: blur(3px); }
+dialog[open] { animation: pop-in 180ms var(--ease); }
+@keyframes pop-in { from { opacity: 0; transform: translateY(6px) scale(.985); } }
+.pal-search { display: flex; align-items: center; gap: 10px; padding: 14px 16px; border-bottom: 1px solid var(--glass-line); }
+.pal-search .ic { width: 18px; height: 18px; color: var(--text-3); flex: none; }
+.pal-search input { flex: 1; border: 0; outline: 0; background: transparent; font: 400 1rem var(--font-sans); color: var(--text); padding: 0; height: auto; box-shadow: none; }
+.pal-list { list-style: none; margin: 0; padding: 6px; max-height: min(420px, 56vh); overflow: auto; }
+.pal-group { padding: 10px 10px 4px; font-size: .6875rem; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--text-3); }
+.pal-item { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 9px 10px; border-radius: 8px; cursor: pointer; font-size: .9375rem; }
+.pal-item[aria-selected="true"] { background: var(--primary-tint); color: var(--primary); }
+.pal-item small { color: var(--text-3); }
+.pal-empty { padding: 18px 10px; color: var(--text-3); font-size: .875rem; }
+.pal-foot { display: flex; gap: 16px; padding: 10px 16px; border-top: 1px solid var(--glass-line); font-size: .75rem; color: var(--text-3); }
+.sc-head { display: flex; align-items: center; justify-content: space-between; padding: 14px 16px; border-bottom: 1px solid var(--glass-line); }
+.sc-head h2 { display: flex; align-items: center; gap: 8px; margin: 0; font-size: 1rem; }
+.sc-head h2 .ic { width: 18px; height: 18px; }
+.sc-list { margin: 0; padding: 8px 16px 16px; }
+.sc-list div { display: grid; grid-template-columns: 200px 1fr; gap: 12px; padding: 9px 0; border-bottom: 1px solid var(--glass-line); font-size: .875rem; }
+.sc-list div:last-child { border-bottom: 0; }
+.sc-list dt { white-space: nowrap; } .sc-list dd { margin: 0; color: var(--text-2); }
+@media (max-width: 560px) { .sc-list div { grid-template-columns: 1fr; gap: 4px; } }
+
+/* ------------------------------------------------------------ daily goal ring (learning screen) --- */
+.goal { display: inline-flex; align-items: center; gap: 8px; font-size: .8125rem; color: var(--text-2); white-space: nowrap; }
+.goal-ring { --p: 0; width: 22px; height: 22px; border-radius: 50%; flex: none;
+  background: conic-gradient(var(--teal) calc(var(--p) * 1%), var(--surface-2) 0);
+  -webkit-mask: radial-gradient(circle, transparent 6.5px, #000 7px); mask: radial-gradient(circle, transparent 6.5px, #000 7px);
+  transition: background var(--t-slow) var(--ease); }
+.goal b { color: var(--text); font-weight: 600; }
+.goal.goal-met .goal-ring { background: conic-gradient(var(--success) 100%, var(--surface-2) 0); }
+@media (max-width: 760px) { .goal-txt { display: none; } }
+
+@media (prefers-reduced-motion: reduce) {
+  body::before { animation: none; }
+  .ec-orb, .ec-moon, .ec-sun, .ec-sky, .ec-stars { transition: none; }
+  .eclipse.ec-run .ec-moon { animation: none; }
+}
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  :root { --glass-bg: var(--surface); --glass-bg-strong: var(--surface); }
+}
+
+/* ------------------------------------------------------------ touch and press: everything answers the pointer --- */
+.btn, .icon-btn, .pal-btn, .tabbar a, .site-nav .links > a, .chip, .sp-tab {
+  transition: transform 160ms var(--ease-out), background var(--t-fast) var(--ease), border-color var(--t-fast) var(--ease), color var(--t-fast) var(--ease), box-shadow var(--t-fast) var(--ease); }
+.btn:active, .icon-btn:active, .pal-btn:active, .chip:active, .sp-tab:active { transform: scale(.96); }
+.tabbar a:active, .site-nav .links > a:active { transform: scale(.94); }
+.eclipse:active { scale: .95; }
+.icon-btn:hover, .pal-btn:hover { transform: translateY(-1px); }
+/* a ripple of light from the point you press */
+.btn, .icon-btn, .pal-btn { position: relative; overflow: hidden; isolation: isolate; }
+.press-ripple { position: absolute; border-radius: 50%; pointer-events: none; z-index: -1; transform: translate(-50%, -50%) scale(0);
+  width: var(--r); height: var(--r); background: radial-gradient(circle, rgba(255, 255, 255, .55), rgba(255, 255, 255, 0) 70%);
+  animation: press-ripple 520ms cubic-bezier(.2, .7, .3, 1) forwards; }
+.btn.secondary .press-ripple, .btn.quiet .press-ripple, .btn.ghost .press-ripple, .icon-btn .press-ripple, .pal-btn .press-ripple {
+  background: radial-gradient(circle, color-mix(in srgb, var(--primary) 22%, transparent), transparent 70%); }
+@keyframes press-ripple { to { transform: translate(-50%, -50%) scale(1); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) {
+  .btn, .icon-btn, .pal-btn, .tabbar a, .site-nav .links > a { transition: none; }
+  .eclipse:active { scale: none; }
+  .btn:active, .icon-btn:active, .pal-btn:active, .tabbar a:active, .site-nav .links > a:active, .icon-btn:hover, .pal-btn:hover { transform: none; }
+  .press-ripple { display: none; }
+}

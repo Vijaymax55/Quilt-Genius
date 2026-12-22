@@ -1,0 +1,27 @@
+id: m9.spec.09
+type: choose_shape
+module: M9
+topic: m9_spec
+difficulty: 2
+prompt: An AI's answer to your spec 'return the top 3 customers by spend' returns 3 customers sorted by name. What
+  went wrong?
+choices:
+- Nothing; it returned 3 customers
+- The code does not meet the 'by spend' rule; check each part of the spec, not just the count
+- The AI needs more examples of names
+answer: 1
+rubric: solo_justification
+model_answer: It ignored the 'by spend' rule, so the result looks right in shape but is wrong; reviewing means checking
+  every part of the spec against the output, not just that it returned three items.
+hints:
+  conceptual: Check every part of the spec, not just the shape of the answer.
+  locational: Which part of the spec is ignored?
+  specific: Sorted by name is not sorted by spend.
+questions:
+- ask: What should the customers be sorted by?
+  accept:
+  - spend
+worked_example:
+  steps:
+  - code: sorted(c, key=spend, reverse=True)[:3]
+    explain: The rule you asked for.

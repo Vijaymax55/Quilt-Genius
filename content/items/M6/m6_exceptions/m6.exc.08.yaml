@@ -1,0 +1,27 @@
+id: m6.exc.08
+type: choose_shape
+module: M6
+topic: m6_exceptions
+difficulty: 2
+prompt: 'A script reads `amount = float(row[''amount''])` and stops with `ValueError: could not convert string to
+  float: ''N/A''`. What does the error tell you?'
+choices:
+- The row has no 'amount' key
+- The amount column contains text that is not a number, like 'N/A'
+- float is misspelled
+answer: 1
+rubric: solo_justification
+model_answer: The column has a value, 'N/A', that cannot be read as a number; a missing key would be a KeyError
+  and a misspelling would be a NameError, so the error name points straight at the data.
+hints:
+  conceptual: Each error name points to a different kind of problem.
+  locational: ValueError is about the value, not the key or the name.
+  specific: 'The message even shows the bad value: ''N/A''.'
+questions:
+- ask: What value could not be converted?
+  accept:
+  - N/A
+worked_example:
+  steps:
+  - code: ValueError
+    explain: The value is the problem.

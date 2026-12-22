@@ -1,0 +1,29 @@
+id: m10.scope.cg
+type: explain_plain
+module: M10
+topic: m10_scope
+difficulty: 2
+prompt: Explain why this estimate is only about three days and what each step is for.
+comprehension_gate: true
+code: |
+  Estimate for "show overdue totals per region on the dashboard"
+  - Region is already stored on each invoice      : 0 days
+  - Add a query for overdue totals by region       : 1 day
+  - Add a chart to the dashboard                   : 1 day
+  - Check numbers against finance's spreadsheet    : 1 day
+rubric: solo_explain
+model_answer: The estimate is about three days because the region data already exists; the work is one query, one
+  chart and a day checking the numbers against finance's own figures so the dashboard can be trusted.
+hints:
+  conceptual: Say what makes this cheap and where the time goes.
+  locational: Why is the first line 0 days?
+  specific: Checking against finance is part of the work.
+questions:
+- ask: Why is the first step free?
+  accept:
+  - region is already stored
+  - the data exists
+worked_example:
+  steps:
+  - code: Existing data
+    explain: Cheaper change.

@@ -1,0 +1,35 @@
+id: m8.tog.08
+type: find_defect
+module: M8
+topic: m8_together
+difficulty: 3
+prompt: This gives the right final number, but it is doing something wasteful. Which line is the problem, and why?
+code: |
+  import csv
+  total = 0
+  with open("sales.csv", newline="") as f:
+      for row in csv.DictReader(f):
+          total += float(row["amount"])
+          with open("total.txt", "w") as out:
+              out.write(str(total))
+  print("saved")
+defect_line: 6
+rubric: solo_reason
+model_answer: Line 6 opens total.txt for writing inside the loop, so the file is rewritten for every row; it works
+  but is slow and briefly shows wrong totals. Move the write after the loop so it happens once with the final total.
+hints:
+  conceptual: Look at what happens on every pass of the loop.
+  locational: Which block is indented inside the for?
+  specific: Writing the result belongs after all rows are added.
+questions:
+- ask: How many times is the file written?
+  accept:
+  - once per row
+  - every row
+- ask: Where should the write go?
+  accept:
+  - after the loop
+worked_example:
+  steps:
+  - code: Write once, after the loop
+    explain: Final total only.

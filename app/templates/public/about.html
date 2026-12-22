@@ -28,7 +28,7 @@
     <div class="tile reveal"><span class="ico">{{ icon("heart") }}</span><h3>Never alone</h3><p>Your companion nudges you toward the answer, and never just hands it over.</p></div>
     <div class="tile reveal"><span class="ico">{{ icon("refresh") }}</span><h3>Remembers for you</h3><p>Quick warm-ups bring back earlier topics right before you'd forget them.</p></div>
     <div class="tile reveal"><span class="ico">{{ icon("rocket") }}</span><h3>Real-world skills</h3><p>Files, spreadsheets, automation and checking AI-written code: things you'll actually use.</p></div>
-    <div class="tile reveal"><span class="ico">{{ icon("trophy") }}</span><h3>Fun to keep going</h3><p>Coins, streaks, sparkles and a companion who's proud of you.</p></div>
+    <div class="tile reveal"><span class="ico">{{ icon("trophy") }}</span><h3>Motivating</h3><p>Coins, streaks and a companion who notices your progress.</p></div>
   </div>
 </section>
 
@@ -40,6 +40,6 @@
   </div>
 </section>
 
-<section class="cta reveal"><h2>Ready to start?</h2><a class="btn" href="/signup">Start learning free</a></section>
+<section class="cta reveal"><h2>Ready to start?</h2><p>Free to start. Learn at your own pace.</p><a class="btn lg" href="/signup">Start learning</a></section>
 {% endblock %}
-{% block scripts %}<script src="/static/js/reveal.js" defer></script>{% endblock %}
+{% block scripts %}<script src="{{ asset('js/reveal.js') }}" defer></script>{% endblock %}

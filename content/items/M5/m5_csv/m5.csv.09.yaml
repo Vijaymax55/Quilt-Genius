@@ -1,0 +1,35 @@
+id: m5.csv.09
+type: trace_state
+module: M5
+topic: m5_csv
+difficulty: 2
+prompt: Fill in the values after the last line has run.
+code: |
+  import csv, io
+  text = "a,b\n1,2\n3,\n5,6\n"
+  rows = list(csv.DictReader(io.StringIO(text)))
+  n = len(rows)
+  blanks = sum(1 for r in rows if r["b"] == "")
+  total_b = sum(int(r["b"]) for r in rows if r["b"])
+hints:
+  conceptual: A missing value in a CSV arrives as an empty string.
+  locational: Row 2 has no b.
+  specific: 'Add only the b values that are present: 2 + 6.'
+questions:
+- ask: How many data rows?
+  accept:
+  - '3'
+- ask: How many blanks?
+  accept:
+  - '1'
+worked_example:
+  steps:
+  - code: if r["b"]
+    explain: Skips the empty one.
+trace:
+  after_line: 6
+  vars:
+    n: '3'
+    blanks: '1'
+    total_b: '8'
+rubric: null

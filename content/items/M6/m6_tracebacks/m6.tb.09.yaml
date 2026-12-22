@@ -1,0 +1,42 @@
+id: m6.tb.09
+type: fix_defect
+module: M6
+topic: m6_tracebacks
+difficulty: 2
+prompt: 'This crashes with `ValueError: invalid literal for int() with base 10: '' 7 kg''`. The weights look like
+  `'' 7 kg''`. Fix `kg(text)` so it returns the number.'
+starter: |
+  def kg(text):
+      return int(text)
+solution: |
+  def kg(text):
+      return int(text.strip().split()[0])
+tests:
+- name: t1
+  description: 7 kg
+  setup: ''
+  check: kg(' 7 kg')
+  expect: 7
+- name: t2
+  description: 12kg with space
+  setup: ''
+  check: kg('12 kg')
+  expect: 12
+hints:
+  conceptual: The message shows the exact text that could not be read.
+  locational: There is extra text around the number.
+  specific: Remove the spaces, split off the unit, then convert.
+questions:
+- ask: What extra text is there?
+  accept:
+  - kg
+  - the unit
+  - ''' kg'''
+- ask: Which method splits on spaces?
+  accept:
+  - split
+worked_example:
+  steps:
+  - code: '" 7 kg".strip().split()[0]'
+    explain: '''7'''
+rubric: null

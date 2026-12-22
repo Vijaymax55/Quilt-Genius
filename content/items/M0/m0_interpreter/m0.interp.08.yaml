@@ -1,0 +1,33 @@
+id: m0.interp.08
+type: write_code
+module: M0
+topic: m0_interpreter
+difficulty: 1
+prompt: 'Write a program that prints `Total: 12`, working out 12 from `5 + 7` (not typing 12).'
+starter: |
+  # your code here
+solution: |
+  print("Total:", 5 + 7)
+tests:
+- name: t1
+  description: 'prints Total: 12'
+  setup: ''
+  check: __stdout__.strip()
+  expect: 'Total: 12'
+hints:
+  conceptual: print can show several things separated by commas; it puts a space between them.
+  locational: Put the label in quotes and the sum outside the quotes.
+  specific: 'Two arguments: the text ''Total:'' and the expression 5 + 7.'
+questions:
+- ask: What goes inside quotes?
+  accept:
+  - 'Total:'
+  - '''Total:'''
+- ask: What does 5 + 7 give?
+  accept:
+  - '12'
+worked_example:
+  steps:
+  - code: print("Total:", 99)
+    explain: A label and a value, separated by a comma.
+rubric: null

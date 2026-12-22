@@ -1,0 +1,34 @@
+id: m6.test.05
+type: predict_output
+module: M6
+topic: m6_tests
+difficulty: 2
+prompt: What does this print?
+code: |
+  def initials(name):
+      return "".join(w[0] for w in name.split())
+  print(initials("Ada Lovelace"))
+  try:
+      assert initials("grace hopper") == "GH"
+      print("ok")
+  except AssertionError:
+      print("test failed")
+answer: |-
+  AL
+  test failed
+hints:
+  conceptual: A failing assert raises AssertionError.
+  locational: initials does not change the letter case.
+  specific: '''grace hopper'' gives ''gh'', not ''GH''.'
+questions:
+- ask: What does initials('grace hopper') return?
+  accept:
+  - gh
+- ask: Which message prints?
+  accept:
+  - test failed
+worked_example:
+  steps:
+  - code: assert x == y
+    explain: Raises AssertionError if not equal.
+rubric: null

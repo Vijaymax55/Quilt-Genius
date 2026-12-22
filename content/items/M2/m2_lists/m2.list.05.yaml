@@ -1,0 +1,34 @@
+id: m2.list.05
+type: predict_output
+module: M2
+topic: m2_lists
+difficulty: 1
+prompt: What does this print?
+code: |
+  tasks = ["email", "report"]
+  tasks.append("call")
+  tasks.insert(0, "coffee")
+  print(tasks)
+  print(len(tasks))
+answer: |-
+  ['coffee', 'email', 'report', 'call']
+  4
+hints:
+  conceptual: append adds at the end; insert(0, x) adds at the front.
+  locational: Apply the two changes in order.
+  specific: 'coffee goes first, call goes last: four items.'
+questions:
+- ask: Where does append add?
+  accept:
+  - end
+  - the end
+- ask: How many items at the end?
+  accept:
+  - '4'
+worked_example:
+  steps:
+  - code: tasks.append("call")
+    explain: Added at the end.
+  - code: tasks.insert(0, "coffee")
+    explain: Added at position 0.
+rubric: null

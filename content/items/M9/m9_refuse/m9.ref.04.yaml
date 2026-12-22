@@ -1,0 +1,27 @@
+id: m9.ref.04
+type: choose_shape
+module: M9
+topic: m9_refuse
+difficulty: 2
+prompt: An AI's script includes `os.system('rm -rf ' + folder)` where `folder` comes from user input. What should
+  you do?
+choices:
+- Use it; it is shorter
+- 'Refuse it: it deletes irreversibly, and user input could make it delete the wrong place'
+- Use it but run it as administrator
+answer: 1
+rubric: solo_justification
+model_answer: Refuse it, because it permanently deletes whatever folder the text names, and text a user types could
+  point it at the wrong place; irreversible actions on untrusted input are never worth the risk.
+hints:
+  conceptual: Irreversible actions deserve the most suspicion.
+  locational: Who controls the folder name?
+  specific: A space or ../ in the input changes what is deleted.
+questions:
+- ask: Can rm -rf be undone?
+  accept:
+  - 'no'
+worked_example:
+  steps:
+  - code: Refuse
+    explain: Ask for a safe, reviewed approach.

@@ -1,0 +1,29 @@
+id: m9.own.11
+type: choose_shape
+module: M9
+topic: m9_tests_ownership
+difficulty: 1
+prompt: An AI rewrote your function to be 'faster'. What is the most reliable way to know it still does the same
+  job?
+choices:
+- Read it carefully once
+- Run your existing tests against the new version
+- Ask the AI whether it changed behaviour
+answer: 1
+rubric: solo_justification
+model_answer: Run your existing tests, because they describe the behaviour you need, so if they still pass the rewrite
+  does the same job; reading or asking cannot prove it.
+hints:
+  conceptual: Tests you wrote are your record of what the code must do.
+  locational: Which option actually checks behaviour?
+  specific: Run the same tests on the new code.
+questions:
+- ask: What do your tests describe?
+  accept:
+  - the behaviour
+  - what the code must do
+  - the requirement
+worked_example:
+  steps:
+  - code: pytest
+    explain: Same tests, new code.

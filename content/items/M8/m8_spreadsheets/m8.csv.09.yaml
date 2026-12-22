@@ -1,0 +1,27 @@
+id: m8.csv.09
+type: choose_shape
+module: M8
+topic: m8_spreadsheets
+difficulty: 2
+prompt: A finance spreadsheet has 'Amount' values like '£1,200.50'. You need to add them up in Python. What should
+  you do first?
+choices:
+- Call float() on each value
+- Remove the £ sign and commas, then convert with float()
+- Add them as text
+answer: 1
+rubric: solo_justification
+model_answer: Remove the £ and the commas first, because float('£1,200.50') raises a ValueError; once only digits
+  and the decimal point are left, float converts it correctly.
+hints:
+  conceptual: Will float accept a pound sign or a comma?
+  locational: Clean the text before converting.
+  specific: replace('£', '') and replace(',', '').
+questions:
+- ask: Will float('£1,200.50') work?
+  accept:
+  - 'no'
+worked_example:
+  steps:
+  - code: float(s.replace("£", "").replace(",", ""))
+    explain: '1200.5'

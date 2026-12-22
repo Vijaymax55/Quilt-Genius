@@ -1,0 +1,47 @@
+id: m2.list.10
+type: fix_defect
+module: M2
+topic: m2_lists
+difficulty: 2
+prompt: '`last_three(items)` should return the last three items, but it returns the first three. Fix it.'
+starter: |
+  def last_three(items):
+      return items[:3]
+solution: |
+  def last_three(items):
+      return items[-3:]
+tests:
+- name: t1
+  description: five items
+  setup: ''
+  check: last_three([1, 2, 3, 4, 5])
+  expect:
+  - 3
+  - 4
+  - 5
+- name: t2
+  description: exactly three
+  setup: ''
+  check: last_three(['a', 'b', 'c'])
+  expect:
+  - a
+  - b
+  - c
+hints:
+  conceptual: Negative positions count from the end.
+  locational: '[:3] means from the start up to position 3.'
+  specific: Start three from the end and go to the end.
+questions:
+- ask: Which slice starts three from the end?
+  accept:
+  - '[-3:]'
+  - '-3:'
+- ask: What does [:3] give?
+  accept:
+  - first three
+  - the first three
+worked_example:
+  steps:
+  - code: items[-3:]
+    explain: From the third-last to the end.
+rubric: null

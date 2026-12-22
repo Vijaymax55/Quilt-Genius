@@ -1,0 +1,29 @@
+id: m10.vcs.10
+type: explain_plain
+module: M10
+topic: m10_vcs
+difficulty: 2
+prompt: Explain what this commit history tells you about the project.
+code: |
+  * 4e1f2a9 Fix reminder threshold (7 days, not 70)
+  * 9b03c11 Add Slack notification for failed sends
+  * 1d77e0a Merge pull request #12 from feature/templates
+  * c2a8f44 Initial invoice bot
+rubric: solo_explain
+model_answer: 'It is the project''s history, newest first: it started with the initial bot, a templates branch was
+  merged through pull request 12, then Slack alerts for failed sends were added, and the latest commit fixes the
+  reminder threshold back to 7 days.'
+hints:
+  conceptual: 'Each line is one commit: an id and a message.'
+  locational: Which is the oldest, and which the newest?
+  specific: Read it from the bottom up to tell the story.
+questions:
+- ask: Which commit is the newest?
+  accept:
+  - 4e1f2a9
+  - the top
+  - Fix reminder threshold
+worked_example:
+  steps:
+  - code: git log
+    explain: History, newest first.

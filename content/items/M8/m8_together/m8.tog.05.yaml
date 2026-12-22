@@ -1,0 +1,48 @@
+id: m8.tog.05
+type: write_code
+module: M8
+topic: m8_together
+difficulty: 3
+prompt: Write `summarise(path)` for a CSV with columns `team,hours`. Return a dictionary from team to total hours,
+  skipping rows where hours is blank.
+starter: |
+  import csv
+
+  def summarise(path):
+      pass
+solution: |
+  import csv
+
+  def summarise(path):
+      out = {}
+      with open(path, newline='') as f:
+          for r in csv.DictReader(f):
+              if r['hours'].strip():
+                  out[r['team']] = out.get(r['team'], 0) + float(r['hours'])
+      return out
+tests:
+- name: t1
+  description: two teams and a blank
+  setup: open('h.csv', 'w').write('team,hours\nops,3\nit,2.5\nops,\nops,1\n')
+  check: summarise('h.csv')
+  expect:
+    ops: 4.0
+    it: 2.5
+hints:
+  conceptual: Read, skip blanks, convert, total by team.
+  locational: A blank hours value is empty text.
+  specific: Use a dictionary with get(team, 0) to add up.
+questions:
+- ask: Which rows are skipped?
+  accept:
+  - blank hours
+  - blanks
+- ask: What is ops' total?
+  accept:
+  - '4'
+  - '4.0'
+worked_example:
+  steps:
+  - code: out[t] = out.get(t, 0) + h
+    explain: Total per team.
+rubric: null

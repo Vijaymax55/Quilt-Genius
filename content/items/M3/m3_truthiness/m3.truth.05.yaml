@@ -1,0 +1,30 @@
+id: m3.truth.05
+type: predict_output
+module: M3
+topic: m3_truthiness
+difficulty: 1
+prompt: What does this print?
+code: |
+  items = []
+  if items:
+      print("process", len(items))
+  else:
+      print("nothing to do")
+answer: nothing to do
+hints:
+  conceptual: An empty list counts as False in an if.
+  locational: items has no elements.
+  specific: So the else branch runs.
+questions:
+- ask: Is an empty list true?
+  accept:
+  - 'no'
+  - 'False'
+- ask: Which branch runs?
+  accept:
+  - else
+worked_example:
+  steps:
+  - code: 'if items:'
+    explain: 'Same as: if the list is not empty.'
+rubric: null

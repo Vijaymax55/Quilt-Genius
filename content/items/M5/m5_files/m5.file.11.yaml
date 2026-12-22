@@ -1,0 +1,27 @@
+id: m5.file.11
+type: explain_plain
+module: M5
+topic: m5_files
+difficulty: 2
+prompt: Explain what this code produces and how.
+code: |
+  from pathlib import Path
+  for p in sorted(Path("reports").glob("*.csv")):
+      print(p.name, p.stat().st_size)
+rubric: solo_explain
+model_answer: It lists every CSV file in the reports folder, in name order, printing each file's name and its size
+  in bytes, using glob to match the .csv files.
+hints:
+  conceptual: Say what is printed for each file.
+  locational: What does glob('*.csv') find?
+  specific: It finds the CSV files; the loop prints each one's name and size.
+questions:
+- ask: Which files are listed?
+  accept:
+  - csv files
+  - .csv
+  - csv
+worked_example:
+  steps:
+  - code: Path("reports").glob("*.csv")
+    explain: Every .csv in that folder.

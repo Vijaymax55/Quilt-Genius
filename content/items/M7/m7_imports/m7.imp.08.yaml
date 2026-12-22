@@ -1,0 +1,36 @@
+id: m7.imp.08
+type: fix_defect
+module: M7
+topic: m7_imports
+difficulty: 1
+prompt: This should print today's ISO week number with `isocalendar`, but crashes with a NameError. Fix the import.
+starter: |
+  from datetime import datetime
+  d = date(2026, 1, 15)
+  week = d.isocalendar()[1]
+solution: |
+  from datetime import date
+  d = date(2026, 1, 15)
+  week = d.isocalendar()[1]
+tests:
+- name: t1
+  description: week 3
+  setup: ''
+  check: week
+  expect: 3
+hints:
+  conceptual: A name only exists if you import it.
+  locational: The code uses date, but imports datetime.
+  specific: Import date from datetime instead.
+questions:
+- ask: Which name does the code use?
+  accept:
+  - date
+- ask: Which module does it come from?
+  accept:
+  - datetime
+worked_example:
+  steps:
+  - code: from datetime import date
+    explain: Brings in date.
+rubric: null

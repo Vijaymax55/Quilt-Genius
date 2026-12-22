@@ -1,0 +1,32 @@
+id: m7.obj.04
+type: predict_output
+module: M7
+topic: m7_objects
+difficulty: 2
+prompt: What does this print?
+code: |
+  from datetime import date
+  d = date(2026, 7, 4)
+  print(d.year)
+  print(d.replace(day=1))
+  print(d)
+answer: |-
+  2026
+  2026-07-01
+  2026-07-04
+hints:
+  conceptual: d.year is an attribute (no brackets); d.replace() is a method (brackets).
+  locational: replace returns a new date; it does not change d.
+  specific: d is still 4 July.
+questions:
+- ask: Is year a method or an attribute?
+  accept:
+  - attribute
+- ask: Does replace change d?
+  accept:
+  - 'no'
+worked_example:
+  steps:
+  - code: d.replace(day=1)
+    explain: A new date object.
+rubric: null

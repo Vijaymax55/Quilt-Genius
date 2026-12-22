@@ -1,0 +1,30 @@
+id: m2.dict.10
+type: predict_output
+module: M2
+topic: m2_dicts
+difficulty: 2
+prompt: What does this print?
+code: |
+  config = {"user": "ana", "debug": False}
+  config.update({"debug": True, "theme": "dark"})
+  del config["user"]
+  print(sorted(config))
+answer: '[''debug'', ''theme'']'
+hints:
+  conceptual: update adds new keys and replaces existing ones.
+  locational: del removes a key completely.
+  specific: sorted on a dictionary gives its keys in order.
+questions:
+- ask: Is user still a key?
+  accept:
+  - 'no'
+- ask: What is debug now?
+  accept:
+  - 'True'
+worked_example:
+  steps:
+  - code: config.update({...})
+    explain: debug replaced, theme added.
+  - code: del config["user"]
+    explain: user removed.
+rubric: null

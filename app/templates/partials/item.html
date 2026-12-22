@@ -1,16 +1,21 @@
-{# One question. Renders by item type. Shared by /learn and /assess. Never includes answers or solutions. #}
+{# One question. Renders by item type. Shared by /learn and /assess. Never includes answers or solutions.
+   item_part: "brief" (the question and any code to read), "work" (where the answer goes) or unset for both. #}
 {% set it = page.item %}
+{% set part = item_part|default("all") %}
+{% if part in ("all", "brief") %}
 <h1 class="sr-only">Question</h1>
 <div class="prompt">{{ it.prompt|md }}</div>
 {% if it.code and it.type not in ("write_code", "fix_defect") %}
 <div class="code-view"><pre aria-label="Code to read" id="code-view">{% for ln in it.code.rstrip("\n").split("\n") %}<span class="ln">{{ ln }}</span>{% endfor %}</pre></div>
 {% endif %}
 {% if it.traceback %}<p class="small muted">What Python printed:</p><pre aria-label="Error message">{{ it.traceback }}</pre>{% endif %}
+{% endif %}
+{% if part in ("all", "work") %}
 
 {% if it.type in ("write_code", "fix_defect") %}
   <label for="editor" class="sr-only">Your code</label>
   <div class="editor" id="editor"></div>
-  <p class="small muted" style="margin-top:6px">Run checks your code here. {{ "Check" if not kind else "Submit" }} sends it to be marked.</p>
+  <p class="small muted" style="margin-top:8px">Run tries your code in this browser. {{ "Check" if not kind else "Submit" }} sends it to be marked.</p>
 {% elif it.type == "predict_output" %}
   <label for="answer">What does it print? Type it exactly.</label>
   <textarea id="answer" class="answer-box" spellcheck="false" autocomplete="off"></textarea>
@@ -37,4 +42,5 @@
 {% elif it.type == "write_spec" %}
   <label for="answer">Your specification</label>
   <textarea id="answer" placeholder="Describe precisely what the code must do."></textarea>
+{% endif %}
 {% endif %}

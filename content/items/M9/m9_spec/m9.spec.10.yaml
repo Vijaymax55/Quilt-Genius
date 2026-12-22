@@ -1,0 +1,45 @@
+id: m9.spec.10
+type: write_code
+module: M9
+topic: m9_spec
+difficulty: 3
+prompt: 'Write `check_spec(fn)` that returns True if `fn` meets this spec: `fn(text)` returns the number of words
+  in `text`, where words are separated by any amount of whitespace, and an empty string gives 0.'
+starter: |
+  def check_spec(fn):
+      pass
+solution: |
+  def check_spec(fn):
+      cases = [('one two', 2), ('  a   b  c ', 3), ('', 0), ('word', 1)]
+      return all(fn(t) == n for t, n in cases)
+tests:
+- name: t1
+  description: a correct function
+  setup: |-
+    def good(t):
+        return len(t.split())
+  check: check_spec(good)
+  expect: true
+- name: t2
+  description: a wrong function
+  setup: |-
+    def bad(t):
+        return len(t.split(' '))
+  check: check_spec(bad)
+  expect: false
+hints:
+  conceptual: Turn each rule in the spec into a case with a known answer.
+  locational: Include extra spaces and the empty string.
+  specific: Return True only if every case matches.
+questions:
+- ask: What should '' give?
+  accept:
+  - '0'
+- ask: Which built-in checks every case?
+  accept:
+  - all
+worked_example:
+  steps:
+  - code: all(fn(t) == n for t, n in cases)
+    explain: Every case must pass.
+rubric: null

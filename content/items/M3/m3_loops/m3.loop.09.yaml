@@ -1,0 +1,39 @@
+id: m3.loop.09
+type: fix_defect
+module: M3
+topic: m3_loops
+difficulty: 1
+prompt: This should print each name with its position starting at 1 (`1 Ana`, `2 Ben`), but it starts at 0. Fix
+  it.
+starter: |
+  names = ['Ana', 'Ben']
+  for i, n in enumerate(names):
+      print(i, n)
+solution: |
+  names = ['Ana', 'Ben']
+  for i, n in enumerate(names, 1):
+      print(i, n)
+tests:
+- name: t1
+  description: numbers from 1
+  setup: ''
+  check: __stdout__.strip()
+  expect: |-
+    1 Ana
+    2 Ben
+hints:
+  conceptual: enumerate counts from 0 unless told otherwise.
+  locational: The numbering comes from enumerate.
+  specific: Give enumerate a starting number.
+questions:
+- ask: Where does enumerate start by default?
+  accept:
+  - '0'
+- ask: What should it start at?
+  accept:
+  - '1'
+worked_example:
+  steps:
+  - code: enumerate(names, 1)
+    explain: Counts from 1.
+rubric: null

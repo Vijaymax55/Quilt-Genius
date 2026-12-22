@@ -1,0 +1,31 @@
+id: m9.pl.05
+type: find_defect
+module: M9
+topic: m9_plausible
+difficulty: 2
+prompt: This runs and prints 50.0. Which line is wrong, and why?
+code: |
+  def growth(old, new):
+      return (new - old) / new * 100
+
+  print(growth(50, 100))
+defect_line: 2
+rubric: solo_reason
+model_answer: Line 2 divides by new instead of old, so the growth from 50 to 100 comes out as 50% instead of 100%;
+  percentage change is measured against the old value.
+hints:
+  conceptual: It runs and gives a plausible number, which is the danger.
+  locational: 'Check it on a case you know: 50 to 100 is doubling.'
+  specific: Doubling is 100%; what is it dividing by?
+questions:
+- ask: What should growth(50, 100) be?
+  accept:
+  - '100'
+  - 100%
+- ask: Which line is wrong?
+  accept:
+  - '2'
+worked_example:
+  steps:
+  - code: (new - old) / old * 100
+    explain: Against the starting value.

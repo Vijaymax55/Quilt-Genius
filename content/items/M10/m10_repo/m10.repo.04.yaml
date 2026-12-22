@@ -1,0 +1,40 @@
+id: m10.repo.04
+type: choose_shape
+module: M10
+topic: m10_repo
+difficulty: 1
+prompt: |
+  In this project, where does execution start when someone runs it?
+
+  invoice-bot/
+    README.md            # what it does and how to run it
+    requirements.txt     # requests==2.32.0, python-dotenv==1.0.1
+    .env.example         # INVOICE_API_URL=, SMTP_HOST=
+    main.py              # if __name__ == "__main__": run()
+    invoices/
+      fetch.py           # get_unpaid(): calls the invoice API
+      remind.py          # send_reminder(inv): builds and sends the email
+      templates/reminder.txt
+    tests/
+      test_remind.py
+choices:
+- requirements.txt
+- main.py, in the if __name__ == '__main__' block
+- invoices/remind.py
+answer: 1
+rubric: solo_justification
+model_answer: main.py, because its __main__ block calls run(), which is what happens when someone types python main.py;
+  the other files are imported by it.
+hints:
+  conceptual: Look for the file with the __main__ check.
+  locational: Which file calls run()?
+  specific: That block is the entry point.
+questions:
+- ask: Which file is the entry point?
+  accept:
+  - main.py
+  - main
+worked_example:
+  steps:
+  - code: 'if __name__ == "__main__": run()'
+    explain: Where it starts.

@@ -1,0 +1,47 @@
+id: m8.csv.05
+type: write_code
+module: M8
+topic: m8_spreadsheets
+difficulty: 2
+prompt: '`path` is a CSV with columns `name,email`. Write `bad_emails(path)` that returns the names of rows whose
+  email has no `@`.'
+starter: |
+  import csv
+
+  def bad_emails(path):
+      pass
+solution: |
+  import csv
+
+  def bad_emails(path):
+      with open(path, newline='') as f:
+          return [r['name'] for r in csv.DictReader(f) if '@' not in r['email']]
+tests:
+- name: t1
+  description: one bad
+  setup: open('c.csv', 'w').write('name,email\nAna,ana@x.com\nBen,ben.x.com\n')
+  check: bad_emails('c.csv')
+  expect:
+  - Ben
+- name: t2
+  description: blank email
+  setup: open('c.csv', 'w').write('name,email\nCy,\n')
+  check: bad_emails('c.csv')
+  expect:
+  - Cy
+hints:
+  conceptual: Read rows as dictionaries, check each email.
+  locational: An empty email has no @ either.
+  specific: Keep the name when '@' is not in the email.
+questions:
+- ask: Which character must an email contain?
+  accept:
+  - '@'
+- ask: Does an empty email count as bad?
+  accept:
+  - 'yes'
+worked_example:
+  steps:
+  - code: '''@'' not in r[''email'']'
+    explain: A bad address.
+rubric: null

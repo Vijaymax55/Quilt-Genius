@@ -1,0 +1,31 @@
+id: m4.scope.11
+type: explain_plain
+module: M4
+topic: m4_scope
+difficulty: 2
+prompt: Explain what this code produces and how.
+code: |
+  def load(path):
+      return [line.strip() for line in open(path)]
+
+  def count_errors(lines):
+      return sum(1 for ln in lines if "ERROR" in ln)
+
+  print(count_errors(load("app.log")))
+rubric: solo_explain
+model_answer: 'It counts the lines in app.log that contain ERROR: load reads the file into a list of lines, count_errors
+  counts the matching ones, and the result of one is passed straight into the other.'
+hints:
+  conceptual: Say what is printed, then each function's part.
+  locational: What does load give back, and who uses it?
+  specific: The list from load becomes the lines parameter of count_errors.
+questions:
+- ask: What is counted?
+  accept:
+  - error lines
+  - lines with ERROR
+  - errors
+worked_example:
+  steps:
+  - code: count_errors(load(p))
+    explain: Output of one is input to the next.

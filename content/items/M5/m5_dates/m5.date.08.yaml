@@ -1,0 +1,40 @@
+id: m5.date.08
+type: fix_defect
+module: M5
+topic: m5_dates
+difficulty: 2
+prompt: '`month_key(d)` should give text like `''2026-03''` so months sort correctly, but March comes out as `''2026-3''`.
+  Fix it.'
+starter: |
+  def month_key(d):
+      return f"{d.year}-{d.month}"
+solution: |
+  def month_key(d):
+      return d.strftime('%Y-%m')
+tests:
+- name: t1
+  description: March
+  setup: from datetime import date
+  check: month_key(date(2026, 3, 9))
+  expect: 2026-03
+- name: t2
+  description: November
+  setup: from datetime import date
+  check: month_key(date(2026, 11, 1))
+  expect: 2026-11
+hints:
+  conceptual: Text sorts character by character, so '2026-10' comes before '2026-3'.
+  locational: The month needs a leading zero.
+  specific: strftime('%Y-%m') always gives two digits.
+questions:
+- ask: Does '2026-10' sort before '2026-3'?
+  accept:
+  - 'yes'
+- ask: Which code gives a two-digit month?
+  accept:
+  - '%m'
+worked_example:
+  steps:
+  - code: d.strftime("%Y-%m")
+    explain: '''2026-03'''
+rubric: null

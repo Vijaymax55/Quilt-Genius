@@ -1,0 +1,27 @@
+id: m5.pd.11
+type: explain_plain
+module: M5
+topic: m5_pandas
+difficulty: 3
+prompt: Explain what this code produces and how.
+code: |
+  import pandas as pd
+  df = pd.read_csv("sales.csv")
+  df = df.dropna(subset=["amount"])
+  summary = df.groupby("region")["amount"].agg(["count", "sum"])
+rubric: solo_explain
+model_answer: It loads sales.csv, drops the rows that have no amount, and builds a table showing, for each region,
+  how many sales there were and their total amount.
+hints:
+  conceptual: Say what summary contains.
+  locational: Why is dropna used before grouping?
+  specific: agg(['count', 'sum']) gives two numbers per region.
+questions:
+- ask: What two numbers does summary hold per region?
+  accept:
+  - count and sum
+  - count, sum
+worked_example:
+  steps:
+  - code: dropna(subset=["amount"])
+    explain: Only rows with an amount.

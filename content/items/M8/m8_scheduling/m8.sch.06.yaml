@@ -1,0 +1,44 @@
+id: m8.sch.06
+type: fix_defect
+module: M8
+topic: m8_scheduling
+difficulty: 1
+prompt: A script should only send the report on weekdays. `should_run(d)` returns True on Sundays. Fix it.
+starter: |
+  def should_run(d):
+      return d.weekday() < 6
+solution: |
+  def should_run(d):
+      return d.weekday() < 5
+tests:
+- name: t1
+  description: Friday
+  setup: from datetime import date
+  check: should_run(date(2026, 5, 29))
+  expect: true
+- name: t2
+  description: Saturday
+  setup: from datetime import date
+  check: should_run(date(2026, 5, 30))
+  expect: false
+- name: t3
+  description: Sunday
+  setup: from datetime import date
+  check: should_run(date(2026, 5, 31))
+  expect: false
+hints:
+  conceptual: weekday() counts Monday as 0.
+  locational: What number is Saturday?
+  specific: Weekdays are 0 to 4, so the test is < 5.
+questions:
+- ask: What number is Saturday?
+  accept:
+  - '5'
+- ask: What number is Friday?
+  accept:
+  - '4'
+worked_example:
+  steps:
+  - code: d.weekday() < 5
+    explain: Monday to Friday.
+rubric: null

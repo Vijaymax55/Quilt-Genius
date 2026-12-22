@@ -1,0 +1,27 @@
+id: m7.pip.09
+type: choose_shape
+module: M7
+topic: m7_pip_venv
+difficulty: 2
+prompt: Your script works today. In a year, someone will run it again. What helps most to make sure it still works?
+choices:
+- A requirements.txt with exact versions (pandas==2.2.1)
+- A requirements.txt with just names (pandas)
+- No file; they can install whatever is newest
+answer: 0
+rubric: solo_justification
+model_answer: Exact versions, because libraries change, and pinning pandas==2.2.1 means the same versions you tested
+  with are installed later instead of a newer one that might behave differently.
+hints:
+  conceptual: Libraries change over time.
+  locational: What happens if only the name is listed?
+  specific: == pins the exact version you tested.
+questions:
+- ask: What does == pin?
+  accept:
+  - exact version
+  - the version
+worked_example:
+  steps:
+  - code: pandas==2.2.1
+    explain: Same version every time.

@@ -1,0 +1,31 @@
+id: m3.loop.05
+type: predict_output
+module: M3
+topic: m3_loops
+difficulty: 1
+prompt: What does this print?
+code: |
+  for i in range(3):
+      print(i)
+  print("done")
+answer: |-
+  0
+  1
+  2
+  done
+hints:
+  conceptual: range(n) starts at 0 and stops just before n.
+  locational: The loop body runs once per number.
+  specific: After the loop, done is printed once.
+questions:
+- ask: What is the last number?
+  accept:
+  - '2'
+- ask: How many times does the body run?
+  accept:
+  - '3'
+worked_example:
+  steps:
+  - code: range(3)
+    explain: 0, 1, 2
+rubric: null

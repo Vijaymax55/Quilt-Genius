@@ -1,0 +1,35 @@
+id: m4.ret.09
+type: find_defect
+module: M4
+topic: m4_return_print
+difficulty: 2
+prompt: This script stops with an error. Which line fails, and why?
+code: |
+  def tax(amount):
+      print(amount * 0.2)
+
+  total = 100 + tax(100)
+traceback: |-
+  Traceback (most recent call last):
+    File "tax.py", line 4, in <module>
+      total = 100 + tax(100)
+  TypeError: unsupported operand type(s) for +: 'int' and 'NoneType'
+defect_line: 4
+rubric: solo_reason
+model_answer: Line 4 adds 100 to the result of tax(100), but tax only prints and returns None, so Python raises
+  a TypeError adding a number and None; tax should return the value.
+hints:
+  conceptual: A function without return gives back None.
+  locational: What is tax(100) used for on line 4?
+  specific: Adding None to a number fails.
+questions:
+- ask: What does tax(100) return?
+  accept:
+  - None
+- ask: Which line fails?
+  accept:
+  - '4'
+worked_example:
+  steps:
+  - code: return amount * 0.2
+    explain: Makes tax usable in sums.

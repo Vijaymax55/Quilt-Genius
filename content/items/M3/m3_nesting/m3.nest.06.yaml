@@ -1,0 +1,35 @@
+id: m3.nest.06
+type: predict_output
+module: M3
+topic: m3_nesting
+difficulty: 2
+prompt: What does this print?
+code: |
+  orders = [["pen", "pad"], [], ["ink"]]
+  for i, order in enumerate(orders):
+      if not order:
+          print(i, "empty")
+          continue
+      for item in order:
+          print(i, item)
+answer: |-
+  0 pen
+  0 pad
+  1 empty
+  2 ink
+hints:
+  conceptual: continue skips the rest of this outer pass, including the inner loop.
+  locational: Order 1 is empty.
+  specific: Print the position with each item, and the word empty for the empty order.
+questions:
+- ask: Which order is empty?
+  accept:
+  - '1'
+- ask: How many lines are printed?
+  accept:
+  - '4'
+worked_example:
+  steps:
+  - code: 'if not order:'
+    explain: True for an empty list.
+rubric: null

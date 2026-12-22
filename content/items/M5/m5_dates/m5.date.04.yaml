@@ -1,0 +1,34 @@
+id: m5.date.04
+type: trace_state
+module: M5
+topic: m5_dates
+difficulty: 2
+prompt: Fill in the values after the last line has run.
+code: |
+  from datetime import date
+  a = date(2026, 12, 25)
+  b = date(2026, 12, 1)
+  gap = (a - b).days
+  same_year = a.year == b.year
+  weekday = a.weekday()
+hints:
+  conceptual: Subtracting dates gives a timedelta; .days is the number of days.
+  locational: weekday() counts Monday as 0.
+  specific: 25 December 2026 is a Friday.
+questions:
+- ask: How many days apart?
+  accept:
+  - '24'
+- ask: What number is Friday?
+  accept:
+  - '4'
+worked_example:
+  steps:
+  - code: (a - b).days
+    explain: '24'
+trace:
+  after_line: 6
+  vars:
+    gap: '24'
+    weekday: '4'
+rubric: null

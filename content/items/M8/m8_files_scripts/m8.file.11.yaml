@@ -1,0 +1,30 @@
+id: m8.file.11
+type: explain_plain
+module: M8
+topic: m8_files_scripts
+difficulty: 2
+prompt: Explain what this code produces and how.
+code: |
+  from pathlib import Path
+  from datetime import date
+  archive = Path("archive") / date.today().isoformat()
+  archive.mkdir(parents=True, exist_ok=True)
+  for p in Path("reports").glob("*.pdf"):
+      p.rename(archive / p.name)
+rubric: solo_explain
+model_answer: It moves every PDF from the reports folder into an archive folder named after today's date, creating
+  that folder if needed, so each day's reports end up filed together.
+hints:
+  conceptual: Say where the files end up and how that folder is named.
+  locational: What does exist_ok=True prevent?
+  specific: rename moves each PDF into the dated folder.
+questions:
+- ask: What is the folder named after?
+  accept:
+  - today's date
+  - the date
+  - today
+worked_example:
+  steps:
+  - code: p.rename(archive / p.name)
+    explain: Moves the file.

@@ -1,0 +1,39 @@
+id: m1.type.05
+type: predict_output
+module: M1
+topic: m1_types
+difficulty: 1
+prompt: What does this print?
+code: |
+  print(type(7).__name__)
+  print(type(7.0).__name__)
+  print(type("7").__name__)
+  print(type(7 > 3).__name__)
+answer: |-
+  int
+  float
+  str
+  bool
+hints:
+  conceptual: Whole numbers, decimals, text and True/False are different types.
+  locational: Look for a decimal point and for quotes.
+  specific: Whole numbers, decimals, quoted text and comparisons each have their own type name.
+questions:
+- ask: What type is "7"?
+  accept:
+  - str
+  - string
+- ask: What type is 7 > 3?
+  accept:
+  - bool
+worked_example:
+  steps:
+  - code: '7'
+    explain: int
+  - code: '7.0'
+    explain: float
+  - code: '"7"'
+    explain: str
+  - code: 7 > 3
+    explain: bool
+rubric: null

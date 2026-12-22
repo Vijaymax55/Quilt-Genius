@@ -1,0 +1,26 @@
+id: m7.imp.04
+type: predict_output
+module: M7
+topic: m7_imports
+difficulty: 1
+prompt: What does this print?
+code: |
+  import math
+  print(math.sqrt(49), math.ceil(2.1), math.floor(2.9))
+answer: 7.0 3 2
+hints:
+  conceptual: import math brings in the module; you use its tools as math.name.
+  locational: ceil rounds up, floor rounds down.
+  specific: sqrt(49) is 7.0.
+questions:
+- ask: What does math.ceil(2.1) give?
+  accept:
+  - '3'
+- ask: What does math.floor(2.9) give?
+  accept:
+  - '2'
+worked_example:
+  steps:
+  - code: math.sqrt(49)
+    explain: '7.0'
+rubric: null

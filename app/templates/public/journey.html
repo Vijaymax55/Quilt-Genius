@@ -10,10 +10,10 @@
     <p>Lots of help early. Less as you show you can manage. By the end it's mostly you.</p>
   </div>
   <div class="art" aria-hidden="true">
-    <svg viewBox="-12 -14 324 230">
-      <path d="M20 180C70 180 70 120 120 120S170 60 220 60s40-30 60-36" fill="none" stroke="var(--tint)" stroke-width="5" stroke-linecap="round" stroke-dasharray="2 12"/>
-      {% for x, y, r in [(20,180,16),(120,120,12),(220,60,8),(280,24,4)] %}<circle cx="{{ x }}" cy="{{ y }}" r="{{ r + 8 }}" fill="var(--surface)" stroke="var(--tint-mid)" stroke-width="3"/><circle cx="{{ x }}" cy="{{ y }}" r="{{ r }}" fill="var(--accent)" opacity=".85"/>{% endfor %}
-      <path d="M272 8v16l10-4z" fill="var(--tint)"/><path d="M272 8v26" stroke="var(--tint)" stroke-width="2.5"/>
+    <svg viewBox="0 0 300 200">
+      <path d="M20 170C70 170 80 120 130 115S190 60 280 30" fill="none" stroke="var(--border-strong)" stroke-width="2" stroke-dasharray="3 7" stroke-linecap="round"/>
+      {% for x, y in [(20,170),(130,115),(210,70),(280,30)] %}<circle cx="{{ x }}" cy="{{ y }}" r="11" fill="var(--surface)" stroke="var(--primary)" stroke-width="2"/>{% endfor %}
+      <circle cx="280" cy="30" r="5" fill="var(--amber)"/>
     </svg>
   </div>
 </header>
@@ -30,10 +30,8 @@
   <ol class="tl">
     {% for when, what, help, ic in rows %}
     <li class="reveal">
-      <span class="node" title="{{ help }}% help available"><svg viewBox="0 0 58 58"><circle class="bg" cx="29" cy="29" r="24"/>
-        <circle class="fg" cx="29" cy="29" r="24" stroke-dasharray="{{ (150.8 * help / 100)|round(1) }} 151"/></svg></span>
-      <div class="card2"><strong>{{ icon(ic) }} {{ when }}</strong>{{ what }}</div>
-      <span class="pct">{{ help }}% help</span>
+      <span class="node">{{ icon(ic) }}</span>
+      <div class="card2"><strong>{{ when }}</strong>{{ what }}</div>
     </li>
     {% endfor %}
   </ol>
@@ -62,6 +60,6 @@
     <div class="tile reveal"><span class="ico">{{ icon("shield") }}</span><h3>Capstone and defence</h3><p>Build a small project with help available. Then show it's yours: explain a function we point at, and fix a bug we slip into your code.</p></div>
   </div>
 </section>
-<section class="cta reveal"><h2>Ready for your first challenge?</h2><a class="btn" href="/signup">Create account</a></section>
+<section class="cta reveal"><h2>Ready for your first challenge?</h2><p>It takes about two minutes.</p><a class="btn lg" href="/signup">Start learning</a></section>
 {% endblock %}
-{% block scripts %}<script src="/static/js/reveal.js" defer></script>{% endblock %}
+{% block scripts %}<script src="{{ asset('js/reveal.js') }}" defer></script>{% endblock %}

@@ -1,0 +1,37 @@
+id: m2.list.11
+type: write_code
+module: M2
+topic: m2_lists
+difficulty: 1
+prompt: '`readings` is a list of numbers. Set `spread` to the largest minus the smallest.'
+starter: |
+  # readings is already defined
+solution: |
+  spread = max(readings) - min(readings)
+tests:
+- name: t1
+  description: from 3 to 10
+  setup: readings = [5, 3, 10, 7]
+  check: spread
+  expect: 7
+- name: t2
+  description: all the same
+  setup: readings = [4, 4]
+  check: spread
+  expect: 0
+hints:
+  conceptual: Python has built-in functions for the largest and smallest item.
+  locational: You need two values and one subtraction.
+  specific: max gives the largest, min the smallest.
+questions:
+- ask: Which function gives the largest?
+  accept:
+  - max
+- ask: What is the spread of [3, 10]?
+  accept:
+  - '7'
+worked_example:
+  steps:
+  - code: max([3, 10])
+    explain: '10'
+rubric: null

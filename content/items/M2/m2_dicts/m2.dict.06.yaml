@@ -1,0 +1,31 @@
+id: m2.dict.06
+type: predict_output
+module: M2
+topic: m2_dicts
+difficulty: 2
+prompt: What does this print?
+code: |
+  stock = {"pens": 4, "pads": 0, "clips": 9}
+  for item, n in stock.items():
+      if n == 0:
+          print("Reorder", item)
+  print(sum(stock.values()))
+answer: |-
+  Reorder pads
+  13
+hints:
+  conceptual: items() gives each key with its value.
+  locational: Only one item has a count of 0.
+  specific: 'values() gives just the counts: 4, 0 and 9.'
+questions:
+- ask: Which item is reordered?
+  accept:
+  - pads
+- ask: What is the sum of the values?
+  accept:
+  - '13'
+worked_example:
+  steps:
+  - code: 'for item, n in stock.items():'
+    explain: Each key and its value together.
+rubric: null

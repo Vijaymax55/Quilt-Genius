@@ -1,0 +1,41 @@
+id: m2.comp.10
+type: fix_defect
+module: M2
+topic: m2_comprehensions
+difficulty: 2
+prompt: This should give the prices with 20% VAT added, but it gives True and False values. Fix it.
+starter: |
+  prices = [10, 20]
+  with_vat = [p > 0 for p in prices]
+  print(with_vat)
+solution: |
+  prices = [10, 20]
+  with_vat = [p * 1.2 for p in prices]
+  print(with_vat)
+tests:
+- name: t1
+  description: 10 and 20 plus VAT
+  setup: ''
+  check: with_vat
+  expect:
+  - 12.0
+  - 24.0
+hints:
+  conceptual: The expression at the front is what goes into the new list.
+  locational: p > 0 is a test, so it gives True or False.
+  specific: Put the calculation, not a test, at the front.
+questions:
+- ask: What does p > 0 produce?
+  accept:
+  - 'True'
+  - True or False
+  - bool
+- ask: What multiplies by 20% extra?
+  accept:
+  - '1.2'
+  - '* 1.2'
+worked_example:
+  steps:
+  - code: '[p * 1.2 for p in prices]'
+    explain: The new value for each price.
+rubric: null

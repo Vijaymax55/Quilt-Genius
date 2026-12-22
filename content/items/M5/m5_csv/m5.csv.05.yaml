@@ -1,0 +1,32 @@
+id: m5.csv.05
+type: predict_output
+module: M5
+topic: m5_csv
+difficulty: 1
+prompt: What does this print?
+code: |
+  import csv, io
+  text = "item,qty\npen,3\npad,2\n"
+  total = 0
+  for row in csv.DictReader(io.StringIO(text)):
+      total += int(row["qty"])
+  print(total)
+answer: '5'
+hints:
+  conceptual: Convert each value before doing maths.
+  locational: int(row['qty']) turns '3' into 3.
+  specific: 3 + 2.
+questions:
+- ask: Why is int() needed?
+  accept:
+  - text
+  - values are text
+  - strings
+- ask: What is printed?
+  accept:
+  - '5'
+worked_example:
+  steps:
+  - code: int(row["qty"])
+    explain: Text to number.
+rubric: null

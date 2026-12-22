@@ -1,0 +1,28 @@
+id: m9.spec.05
+type: choose_shape
+module: M9
+topic: m9_spec
+difficulty: 2
+prompt: You ask an AI for `late_fee(days)`. Which detail matters most to add to the request?
+choices:
+- That it should be fast
+- 'What happens at the boundaries: 0 days, exactly 30 days, and negative input'
+- That it should use a for loop
+answer: 1
+rubric: solo_justification
+model_answer: The boundary cases, because they are exactly where a plausible answer is most likely to be wrong,
+  and saying what 0, 30 and negative days should give lets you check the code.
+hints:
+  conceptual: Edge cases are where generated code usually fails.
+  locational: Which detail could change the answer for some inputs?
+  specific: Boundaries like exactly 30 days.
+questions:
+- ask: Where do plausible-but-wrong answers usually hide?
+  accept:
+  - edge cases
+  - boundaries
+  - edges
+worked_example:
+  steps:
+  - code: late_fee(30) == ?
+    explain: Say it.

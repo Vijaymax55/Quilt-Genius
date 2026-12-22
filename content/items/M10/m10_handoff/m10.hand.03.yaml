@@ -1,0 +1,27 @@
+id: m10.hand.03
+type: choose_shape
+module: M10
+topic: m10_handoff
+difficulty: 2
+prompt: You are reviewing finished work. What is the most useful thing to check?
+choices:
+- That the code looks neat
+- That it meets each part of the original request, including the edge cases you listed
+- How many files changed
+answer: 1
+rubric: solo_justification
+model_answer: Check it against every part of the request, including the edge cases, because the point of the work
+  is the outcome you asked for, not how the code looks.
+hints:
+  conceptual: Review against the request, not the style.
+  locational: Go through the request line by line.
+  specific: Edge cases are where gaps hide.
+questions:
+- ask: What do you check the work against?
+  accept:
+  - the request
+  - the original request
+worked_example:
+  steps:
+  - code: What, when, example, expected
+    explain: A request someone can act on.

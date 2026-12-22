@@ -1,0 +1,32 @@
+id: m2.mut.04
+type: predict_output
+module: M2
+topic: m2_mutability
+difficulty: 2
+prompt: What does this print?
+code: |
+  def add_tax(prices):
+      for i in range(len(prices)):
+          prices[i] = prices[i] * 2
+      return prices
+
+  mine = [1, 5]
+  doubled = add_tax(mine)
+  print(mine)
+answer: '[2, 10]'
+hints:
+  conceptual: A list passed to a function is the same list, not a copy.
+  locational: The function changes the items in place.
+  specific: mine itself now holds the doubled values.
+questions:
+- ask: Is prices a copy of mine?
+  accept:
+  - 'no'
+- ask: What is mine after the call?
+  accept:
+  - '[2, 10]'
+worked_example:
+  steps:
+  - code: prices[i] = ...
+    explain: Changes the caller's list.
+rubric: null

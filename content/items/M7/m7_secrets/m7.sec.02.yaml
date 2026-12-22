@@ -1,0 +1,29 @@
+id: m7.sec.02
+type: predict_output
+module: M7
+topic: m7_secrets
+difficulty: 1
+prompt: What does this print?
+code: |
+  import os
+  os.environ["REPORT_KEY"] = "abc123"
+  key = os.environ.get("REPORT_KEY")
+  missing = os.environ.get("OTHER_KEY", "not set")
+  print(len(key), missing)
+answer: 6 not set
+hints:
+  conceptual: os.environ holds environment variables as text.
+  locational: get returns a default when the variable is missing.
+  specific: The key has six characters; OTHER_KEY is not set.
+questions:
+- ask: What does get return for a missing variable here?
+  accept:
+  - not set
+- ask: How long is the key?
+  accept:
+  - '6'
+worked_example:
+  steps:
+  - code: os.environ.get("X", "not set")
+    explain: Default if missing.
+rubric: null

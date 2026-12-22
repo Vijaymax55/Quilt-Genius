@@ -1,0 +1,48 @@
+id: m2.ts.09
+type: write_code
+module: M2
+topic: m2_tuples_sets
+difficulty: 2
+prompt: '`old` and `new` are lists of customer ids. Make `gone` a sorted list of ids that are in `old` but not in
+  `new`.'
+starter: |
+  # old and new are already defined
+solution: |
+  gone = sorted(set(old) - set(new))
+tests:
+- name: t1
+  description: one left
+  setup: old = [1, 2, 3]; new = [2, 3, 4]
+  check: gone
+  expect:
+  - 1
+- name: t2
+  description: none left
+  setup: old = [5]; new = [5, 6]
+  check: gone
+  expect: []
+- name: t3
+  description: two left
+  setup: old = [9, 8, 7]; new = []
+  check: gone
+  expect:
+  - 7
+  - 8
+  - 9
+hints:
+  conceptual: Set difference keeps what is in the first set but not the second.
+  locational: Make both lists into sets.
+  specific: Subtract new from old, then sort the result.
+questions:
+- ask: Which set operator means 'in A but not B'?
+  accept:
+  - '-'
+  - minus
+- ask: What gives a sorted list?
+  accept:
+  - sorted
+worked_example:
+  steps:
+  - code: set(old) - set(new)
+    explain: In old only.
+rubric: null

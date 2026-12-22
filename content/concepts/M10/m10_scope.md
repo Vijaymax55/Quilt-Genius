@@ -1,0 +1,1 @@
+Cost comes from **reach and risk**, not lines of code. A change is cheap when it reuses what exists (a template, data already stored) and expensive when it needs new data, new services, touches money or customers, or must work everywhere. When something is too big, ask for a **smaller first version** and what it leaves out.

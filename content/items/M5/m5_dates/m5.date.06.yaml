@@ -1,0 +1,50 @@
+id: m5.date.06
+type: write_code
+module: M5
+topic: m5_dates
+difficulty: 1
+prompt: Write `days_until(today, deadline)` where both are `date` objects. Return how many days are left (negative
+  if the deadline has passed).
+starter: |
+  from datetime import date
+
+  def days_until(today, deadline):
+      pass
+solution: |
+  from datetime import date
+
+  def days_until(today, deadline):
+      return (deadline - today).days
+tests:
+- name: t1
+  description: ten days
+  setup: from datetime import date
+  check: days_until(date(2026, 5, 1), date(2026, 5, 11))
+  expect: 10
+- name: t2
+  description: already passed
+  setup: from datetime import date
+  check: days_until(date(2026, 5, 11), date(2026, 5, 1))
+  expect: -10
+- name: t3
+  description: today
+  setup: from datetime import date
+  check: days_until(date(2026, 5, 1), date(2026, 5, 1))
+  expect: 0
+hints:
+  conceptual: Subtracting two dates gives a timedelta.
+  locational: Take the later date minus the earlier one.
+  specific: .days on the difference gives a whole number.
+questions:
+- ask: What does subtracting dates give?
+  accept:
+  - timedelta
+- ask: Which attribute gives the number of days?
+  accept:
+  - days
+  - .days
+worked_example:
+  steps:
+  - code: (deadline - today).days
+    explain: Days left.
+rubric: null

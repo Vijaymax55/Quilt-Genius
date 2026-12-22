@@ -1,0 +1,32 @@
+id: m0.interp.06
+type: predict_output
+module: M0
+topic: m0_interpreter
+difficulty: 1
+prompt: What does this print?
+code: |
+  total = 10
+  print(total)
+  total = 25
+  print(total)
+answer: |-
+  10
+  25
+hints:
+  conceptual: Python runs lines from the top down, one at a time.
+  locational: Each print shows the value total has at that moment.
+  specific: The first print happens before line 3 changes total.
+questions:
+- ask: What is total at the first print?
+  accept:
+  - '10'
+- ask: And at the second?
+  accept:
+  - '25'
+worked_example:
+  steps:
+  - code: total = 10
+    explain: total starts at 10.
+  - code: total = 25
+    explain: Later lines see the new value.
+rubric: null

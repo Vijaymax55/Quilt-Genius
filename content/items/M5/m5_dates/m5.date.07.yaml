@@ -1,0 +1,43 @@
+id: m5.date.07
+type: write_code
+module: M5
+topic: m5_dates
+difficulty: 2
+prompt: Write `parse_uk(text)` that turns text like `'25/12/2026'` (day/month/year) into a `date`.
+starter: |
+  from datetime import datetime
+
+  def parse_uk(text):
+      pass
+solution: |
+  from datetime import datetime
+
+  def parse_uk(text):
+      return datetime.strptime(text, '%d/%m/%Y').date()
+tests:
+- name: t1
+  description: Christmas
+  setup: ''
+  check: parse_uk('25/12/2026').isoformat()
+  expect: '2026-12-25'
+- name: t2
+  description: day before month
+  setup: ''
+  check: parse_uk('03/04/2026').month
+  expect: 4
+hints:
+  conceptual: strptime reads text using a pattern.
+  locational: The day comes first, then the month, then a four-digit year.
+  specific: Use the pattern %d/%m/%Y and take .date().
+questions:
+- ask: Which code is a four-digit year?
+  accept:
+  - '%Y'
+- ask: Which comes first in UK dates?
+  accept:
+  - day
+worked_example:
+  steps:
+  - code: datetime.strptime(s, pattern).date()
+    explain: A date object.
+rubric: null

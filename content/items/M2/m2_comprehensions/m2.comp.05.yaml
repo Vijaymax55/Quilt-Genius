@@ -1,0 +1,29 @@
+id: m2.comp.05
+type: predict_output
+module: M2
+topic: m2_comprehensions
+difficulty: 2
+prompt: What does this print?
+code: |
+  words = ["data", "ai", "code", "py"]
+  print({w: len(w) for w in words})
+  print(sum(len(w) for w in words))
+answer: |-
+  {'data': 4, 'ai': 2, 'code': 4, 'py': 2}
+  12
+hints:
+  conceptual: '{w: len(w) ...} maps each word to its length.'
+  locational: sum( ... for ... ) adds up a value per item.
+  specific: 4 + 2 + 4 + 2.
+questions:
+- ask: What is the length of 'ai'?
+  accept:
+  - '2'
+- ask: What is the total?
+  accept:
+  - '12'
+worked_example:
+  steps:
+  - code: sum(len(w) for w in words)
+    explain: Adds each length.
+rubric: null

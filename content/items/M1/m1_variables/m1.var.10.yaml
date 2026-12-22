@@ -1,0 +1,40 @@
+id: m1.var.10
+type: fix_defect
+module: M1
+topic: m1_variables
+difficulty: 2
+prompt: This should add the week's three sales into `total` and print 60, but it prints 30. Fix it.
+starter: |
+  total = 0
+  for sale in [10, 20, 30]:
+      total = sale
+  print(total)
+solution: |
+  total = 0
+  for sale in [10, 20, 30]:
+      total = total + sale
+  print(total)
+tests:
+- name: t1
+  description: prints 60
+  setup: ''
+  check: __stdout__.strip()
+  expect: '60'
+hints:
+  conceptual: Assigning replaces the old value; it does not add to it.
+  locational: Line 3 throws away the running total each time.
+  specific: Each sale must be added on top of what total already holds.
+questions:
+- ask: What does total = sale do to the old total?
+  accept:
+  - replaces
+  - throws away
+  - loses
+- ask: What should total become each time?
+  accept:
+  - total + sale
+worked_example:
+  steps:
+  - code: total = total + 10
+    explain: Keeps what was there and adds.
+rubric: null

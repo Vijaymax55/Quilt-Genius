@@ -1,0 +1,27 @@
+id: m9.ref.05
+type: choose_shape
+module: M9
+topic: m9_refuse
+difficulty: 2
+prompt: An AI's code uses `pandas.read_excel_smart()`. You cannot find it in the pandas documentation. What should
+  you do?
+choices:
+- Assume it exists in a newer version
+- 'Treat it as invented: refuse that part and ask for a documented function'
+- Install a package with that name
+answer: 1
+rubric: solo_justification
+model_answer: Treat it as invented and refuse that part, because models sometimes make up plausible function names;
+  only documented functions can be relied on, and installing a random package of that name is a security risk.
+hints:
+  conceptual: If it is not in the docs, it probably does not exist.
+  locational: What could installing an unknown package do?
+  specific: Ask for the documented read_excel instead.
+questions:
+- ask: Is it in the documentation?
+  accept:
+  - 'no'
+worked_example:
+  steps:
+  - code: pandas.read_excel
+    explain: The documented function.

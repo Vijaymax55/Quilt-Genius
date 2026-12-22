@@ -1,0 +1,37 @@
+id: m2.ts.08
+type: write_code
+module: M2
+topic: m2_tuples_sets
+difficulty: 1
+prompt: '`emails` is a list that may contain repeats. Set `unique` to how many different emails there are.'
+starter: |
+  # emails is already defined
+solution: |
+  unique = len(set(emails))
+tests:
+- name: t1
+  description: one repeat
+  setup: emails = ['a@x.com', 'b@x.com', 'a@x.com']
+  check: unique
+  expect: 2
+- name: t2
+  description: empty
+  setup: emails = []
+  check: unique
+  expect: 0
+hints:
+  conceptual: A set keeps one copy of each value.
+  locational: Turn the list into a set, then count.
+  specific: set( ) removes repeats; len( ) counts.
+questions:
+- ask: Which shape drops repeats?
+  accept:
+  - set
+- ask: How many unique in [a, b, a]?
+  accept:
+  - '2'
+worked_example:
+  steps:
+  - code: set(["a", "a"])
+    explain: '{''a''}'
+rubric: null

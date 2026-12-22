@@ -1,0 +1,40 @@
+id: m6.test.07
+type: fix_defect
+module: M6
+topic: m6_tests
+difficulty: 2
+prompt: 'This test fails: `assert pct_change(50, 75) == 50.0`. Fix the function so the test passes.'
+starter: |
+  def pct_change(old, new):
+      return (new - old) / new * 100
+solution: |
+  def pct_change(old, new):
+      return (new - old) / old * 100
+tests:
+- name: t1
+  description: 50 to 75 is +50%
+  setup: ''
+  check: pct_change(50, 75)
+  expect: 50.0
+- name: t2
+  description: 100 to 80 is -20%
+  setup: ''
+  check: pct_change(100, 80)
+  expect: -20.0
+hints:
+  conceptual: A percentage change is measured against the starting value.
+  locational: What is being divided by?
+  specific: Divide by old, not new.
+questions:
+- ask: What should you divide by?
+  accept:
+  - old
+- ask: What is the change from 50 to 75?
+  accept:
+  - '50'
+  - 50%
+worked_example:
+  steps:
+  - code: (75 - 50) / 50 * 100
+    explain: '50.0'
+rubric: null

@@ -1,0 +1,27 @@
+id: m7.pip.11
+type: choose_shape
+module: M7
+topic: m7_pip_venv
+difficulty: 2
+prompt: After activating your project's venv, `pip list` shows only a few libraries, but your system Python has
+  many. Is something wrong?
+choices:
+- Yes, the venv is broken
+- No, a venv starts almost empty and only has what you install into it
+- Yes, you must copy the system libraries in
+answer: 1
+rubric: solo_justification
+model_answer: 'Nothing is wrong: a new venv deliberately starts with almost nothing, so it only contains what this
+  project installs, which keeps projects from affecting each other.'
+hints:
+  conceptual: What is a venv for?
+  locational: It is meant to be separate from the system Python.
+  specific: Starting nearly empty is the point.
+questions:
+- ask: Does a new venv start nearly empty?
+  accept:
+  - 'yes'
+worked_example:
+  steps:
+  - code: pip list
+    explain: Only this environment's libraries.

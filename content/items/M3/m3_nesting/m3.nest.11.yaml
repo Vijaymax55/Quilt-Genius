@@ -1,0 +1,28 @@
+id: m3.nest.11
+type: explain_plain
+module: M3
+topic: m3_nesting
+difficulty: 2
+prompt: Explain what this code produces and how.
+code: |
+  for r, row in enumerate(rows):
+      for c, cell in enumerate(row):
+          if cell == "":
+              print(f"empty cell at row {r}, column {c}")
+rubric: solo_explain
+model_answer: It checks every cell of a table and reports the row and column number of each empty one, using the
+  outer loop for rows and the inner loop for the cells in each row.
+hints:
+  conceptual: Say what it reports and how it finds it.
+  locational: What do r and c count?
+  specific: The outer loop numbers rows, the inner one numbers the cells within a row.
+questions:
+- ask: What does it report?
+  accept:
+  - empty cells
+  - empty
+  - blanks
+worked_example:
+  steps:
+  - code: enumerate(row)
+    explain: Each cell with its column number.

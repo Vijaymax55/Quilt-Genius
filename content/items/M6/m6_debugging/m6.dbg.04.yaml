@@ -1,0 +1,34 @@
+id: m6.dbg.04
+type: predict_output
+module: M6
+topic: m6_debugging
+difficulty: 1
+prompt: What does this print?
+code: |
+  total = 0
+  for price in [10, 20, 30]:
+      total = price
+      print("DEBUG price", price, "total", total)
+  print(total)
+answer: |-
+  DEBUG price 10 total 10
+  DEBUG price 20 total 20
+  DEBUG price 30 total 30
+  30
+hints:
+  conceptual: The debug line shows the values on every pass.
+  locational: Watch how total changes.
+  specific: total is replaced, not added to, so it ends at 30.
+questions:
+- ask: What is total after the second pass?
+  accept:
+  - '20'
+- ask: What is the bug?
+  accept:
+  - total = price
+  - replaces instead of adds
+worked_example:
+  steps:
+  - code: print("DEBUG", ...)
+    explain: See each step.
+rubric: null

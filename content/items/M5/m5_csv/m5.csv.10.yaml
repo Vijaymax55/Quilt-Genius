@@ -1,0 +1,43 @@
+id: m5.csv.10
+type: fix_defect
+module: M5
+topic: m5_csv
+difficulty: 2
+prompt: '`names(path)` should return the names from the CSV''s `name` column, but it returns the header too. Fix
+  it.'
+starter: |
+  import csv
+
+  def names(path):
+      with open(path, newline='') as f:
+          return [row[0] for row in csv.reader(f)]
+solution: |
+  import csv
+
+  def names(path):
+      with open(path, newline='') as f:
+          return [row['name'] for row in csv.DictReader(f)]
+tests:
+- name: t1
+  description: two people
+  setup: open('p.csv', 'w').write('name,age\nAna,31\nBen,27\n')
+  check: names('p.csv')
+  expect:
+  - Ana
+  - Ben
+hints:
+  conceptual: csv.reader treats the header as just another row.
+  locational: DictReader uses the header for keys and skips it as data.
+  specific: Switch to DictReader and pick the 'name' key.
+questions:
+- ask: Does csv.reader skip the header?
+  accept:
+  - 'no'
+- ask: Which reader uses the header as keys?
+  accept:
+  - DictReader
+worked_example:
+  steps:
+  - code: csv.DictReader(f)
+    explain: Header becomes the keys.
+rubric: null

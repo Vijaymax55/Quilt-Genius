@@ -1,0 +1,34 @@
+id: m1.str.11
+type: trace_state
+module: M1
+topic: m1_strings
+difficulty: 3
+prompt: Fill in the values after the last line has run.
+code: |
+  s = "quarterly report"
+  n = len(s)
+  words = len(s.split())
+  has_q = "q" in s
+  cap = s.upper().count("R")
+hints:
+  conceptual: len counts characters, including spaces.
+  locational: split() makes a list of words; count counts matches.
+  specific: Count every character including the space, then count words, then count capital R's.
+questions:
+- ask: How many words?
+  accept:
+  - '2'
+- ask: How many characters?
+  accept:
+  - '16'
+worked_example:
+  steps:
+  - code: s.split()
+    explain: '[''quarterly'', ''report'']'
+trace:
+  after_line: 5
+  vars:
+    n: '16'
+    words: '2'
+    cap: '4'
+rubric: null

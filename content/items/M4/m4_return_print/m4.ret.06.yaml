@@ -1,0 +1,38 @@
+id: m4.ret.06
+type: fix_defect
+module: M4
+topic: m4_return_print
+difficulty: 1
+prompt: '`average(nums)` should give back the average so `avg` can be used, but `avg` is None. Fix it.'
+starter: |
+  def average(nums):
+      print(sum(nums) / len(nums))
+
+  avg = average([2, 4])
+solution: |
+  def average(nums):
+      return sum(nums) / len(nums)
+
+  avg = average([2, 4])
+tests:
+- name: t1
+  description: avg is 3
+  setup: ''
+  check: avg
+  expect: 3.0
+hints:
+  conceptual: print shows a value; return hands it back.
+  locational: avg gets whatever average returns.
+  specific: Replace print with return.
+questions:
+- ask: What does a function without return give back?
+  accept:
+  - None
+- ask: Which keyword hands the value back?
+  accept:
+  - return
+worked_example:
+  steps:
+  - code: return sum(nums) / len(nums)
+    explain: The caller gets it.
+rubric: null

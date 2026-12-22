@@ -1,0 +1,7 @@
+{
+  "name": "quilt-pet-stills",
+  "private": true,
+  "type": "module",
+  "description": "Renders companion thumbnails from the 3D pet engine",
+  "dependencies": { "playwright-core": "^1.50.0" }
+}

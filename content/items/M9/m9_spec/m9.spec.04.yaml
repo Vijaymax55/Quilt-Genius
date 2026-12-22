@@ -1,0 +1,28 @@
+id: m9.spec.04
+type: choose_shape
+module: M9
+topic: m9_spec
+difficulty: 1
+prompt: Which request to an AI is more likely to produce code you can check?
+choices:
+- Write code to clean up the customer list
+- 'Write clean_names(names) that returns a new list with spaces trimmed and each name in title case; an empty list
+  returns []; example: ['' ana ''] -> [''Ana'']'
+answer: 1
+rubric: solo_justification
+model_answer: The second, because it names the function, its input and output, the rules and an edge case, and gives
+  an example you can test the result against.
+hints:
+  conceptual: A good spec names the function, inputs, output, rules, edge cases and examples.
+  locational: Which one could you test the answer against?
+  specific: The first leaves 'clean up' to guesswork.
+questions:
+- ask: Which one has an example you can check?
+  accept:
+  - the second
+  - second
+  - '2'
+worked_example:
+  steps:
+  - code: clean_names([" ana "]) == ["Ana"]
+    explain: A checkable example.

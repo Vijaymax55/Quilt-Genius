@@ -1,0 +1,29 @@
+id: m9.spec.07
+type: explain_plain
+module: M9
+topic: m9_spec
+difficulty: 2
+prompt: Explain what this specification asks for and why it has two examples.
+code: |
+  # Spec: due_date(issued, terms)
+  # issued: a date. terms: whole number of days, 0 or more.
+  # Returns issued + terms days. If the result falls on a Saturday or Sunday,
+  # move it to the following Monday.
+  # Examples: due_date(2026-05-27, 2) -> 2026-05-29 (Fri)
+  #           due_date(2026-05-27, 3) -> 2026-06-01 (Sat -> Mon)
+rubric: solo_explain
+model_answer: It asks for a function that adds the payment terms to the issue date and, if that lands on a weekend,
+  moves it to the next Monday; the two examples show a normal case and a weekend case so the result can be checked.
+hints:
+  conceptual: Say what the function must do, then what the examples are for.
+  locational: What happens when the date is a Saturday?
+  specific: One example tests the normal path, one tests the weekend rule.
+questions:
+- ask: What happens to a Saturday due date?
+  accept:
+  - moves to Monday
+  - Monday
+worked_example:
+  steps:
+  - code: Examples
+    explain: Checks you can run against the answer.

@@ -1,0 +1,27 @@
+id: m4.bi.11
+type: choose_shape
+module: M4
+topic: m4_builtins
+difficulty: 1
+prompt: You have two lists, `products` and `prices`, in the same order, and need to print each product with its
+  price. Which is clearest?
+choices:
+- 'for i in range(len(products)): print(products[i], prices[i])'
+- 'for p, c in zip(products, prices): print(p, c)'
+- Join both lists into one string and split it again
+answer: 1
+rubric: solo_justification
+model_answer: zip, because it pairs each product with its price directly, so there are no index numbers to get wrong,
+  and the loop reads as what it does.
+hints:
+  conceptual: Both of the first two work; which is easier to read and harder to get wrong?
+  locational: Index-based loops can mix positions up.
+  specific: zip hands you each pair directly.
+questions:
+- ask: Which built-in pairs two lists?
+  accept:
+  - zip
+worked_example:
+  steps:
+  - code: 'for p, c in zip(a, b):'
+    explain: Pairs without indexes.

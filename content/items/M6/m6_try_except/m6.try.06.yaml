@@ -1,0 +1,49 @@
+id: m6.try.06
+type: write_code
+module: M6
+topic: m6_try_except
+difficulty: 1
+prompt: Write `to_number(text)` that returns `float(text)`, or `None` if the text is not a number.
+starter: |
+  def to_number(text):
+      pass
+solution: |
+  def to_number(text):
+      try:
+          return float(text)
+      except ValueError:
+          return None
+tests:
+- name: t1
+  description: a number
+  setup: ''
+  check: to_number('3.5')
+  expect: 3.5
+- name: t2
+  description: not a number
+  setup: ''
+  check: to_number('n/a')
+  expect: null
+- name: t3
+  description: empty
+  setup: ''
+  check: to_number('')
+  expect: null
+hints:
+  conceptual: Try the conversion and catch the error it raises when it fails.
+  locational: float raises ValueError for text that is not a number.
+  specific: Return None from the except block.
+questions:
+- ask: Which error does float raise for 'n/a'?
+  accept:
+  - ValueError
+- ask: What should be returned then?
+  accept:
+  - None
+worked_example:
+  steps:
+  - code: 'try: n = int(t)'
+    explain: The conversion that might fail.
+  - code: 'except ValueError: n = 0'
+    explain: A fallback only for that error.
+rubric: null

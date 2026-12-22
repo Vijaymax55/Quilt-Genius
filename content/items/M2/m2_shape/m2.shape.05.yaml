@@ -1,0 +1,29 @@
+id: m2.shape.05
+type: choose_shape
+module: M2
+topic: m2_shape
+difficulty: 2
+prompt: For each employee you store their name, team, start date and salary, and you look employees up by staff
+  number. Which fits best?
+choices:
+- A list of salaries
+- A dictionary from staff number to a dictionary of that person's details
+- A set of names
+answer: 1
+rubric: solo_justification
+model_answer: A dictionary keyed by staff number, holding a dictionary of details, because you look people up by
+  number and each person has several named fields.
+hints:
+  conceptual: 'Two questions: how do you find a record, and what is inside it?'
+  locational: You find people by staff number.
+  specific: Each record has named parts, so a dictionary inside a dictionary.
+questions:
+- ask: What do you look people up by?
+  accept:
+  - staff number
+  - number
+  - id
+worked_example:
+  steps:
+  - code: staff["E104"]["team"]
+    explain: Look up the person, then the field.

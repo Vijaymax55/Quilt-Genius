@@ -1,0 +1,28 @@
+id: m6.tb.06
+type: choose_shape
+module: M6
+topic: m6_tracebacks
+difficulty: 2
+prompt: A traceback is 40 lines long and mostly shows files inside a library you did not write. Where should you
+  look first?
+choices:
+- The very first line
+- The last line, then the last File line that points at your own code
+- Any line with the word Error
+answer: 1
+rubric: solo_justification
+model_answer: The last line says what went wrong; then the last File line in your own code shows where your code
+  handed the library something it could not use, which is where you can fix it.
+hints:
+  conceptual: The bottom of a traceback is the most recent step.
+  locational: Library frames show where it broke, not usually why.
+  specific: Find the last line that is in your file.
+questions:
+- ask: Which line says what went wrong?
+  accept:
+  - last
+  - the last line
+worked_example:
+  steps:
+  - code: File "my_script.py", line 12
+    explain: Your code's part in it.

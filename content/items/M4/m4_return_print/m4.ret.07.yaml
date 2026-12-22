@@ -1,0 +1,36 @@
+id: m4.ret.07
+type: trace_state
+module: M4
+topic: m4_return_print
+difficulty: 2
+prompt: Fill in the values after the last line has run.
+code: |
+  def first_negative(xs):
+      for x in xs:
+          if x < 0:
+              return x
+      return 0
+
+  a = first_negative([3, -2, -7])
+  b = first_negative([1, 2])
+hints:
+  conceptual: return inside a loop stops the whole function.
+  locational: -2 is the first negative.
+  specific: With no negatives the loop ends and 0 is returned.
+questions:
+- ask: What is a?
+  accept:
+  - '-2'
+- ask: What is b?
+  accept:
+  - '0'
+worked_example:
+  steps:
+  - code: return x
+    explain: Stops at the first match.
+trace:
+  after_line: 8
+  vars:
+    a: '-2'
+    b: '0'
+rubric: null

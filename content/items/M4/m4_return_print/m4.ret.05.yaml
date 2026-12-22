@@ -1,0 +1,31 @@
+id: m4.ret.05
+type: predict_output
+module: M4
+topic: m4_return_print
+difficulty: 2
+prompt: What does this print?
+code: |
+  def check(n):
+      if n > 10:
+          return "big"
+      return "small"
+      print("never")
+
+  print(check(20), check(3))
+answer: big small
+hints:
+  conceptual: return ends the function straight away.
+  locational: The print after the last return never runs.
+  specific: 20 is big, 3 is small.
+questions:
+- ask: Does 'never' print?
+  accept:
+  - 'no'
+- ask: What does check(3) return?
+  accept:
+  - small
+worked_example:
+  steps:
+  - code: return "big"
+    explain: Leaves the function here.
+rubric: null

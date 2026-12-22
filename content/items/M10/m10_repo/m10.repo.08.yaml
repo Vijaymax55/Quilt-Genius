@@ -1,0 +1,41 @@
+id: m10.repo.08
+type: trace_state
+module: M10
+topic: m10_repo
+difficulty: 2
+prompt: Fill in the values after the last line has run.
+code: |
+  files = {
+      "main.py": 'from invoices import fetch\nif __name__ == "__main__":\n    fetch.run()\n',
+      "invoices/fetch.py": "def run():\n    pass\n",
+      "tests/test_fetch.py": "def test_run():\n    pass\n",
+      "README.md": "# Invoice bot\n",
+  }
+  py = [f for f in files if f.endswith(".py")]
+  entry = [f for f in py if '__name__ == "__main__"' in files[f]]
+  tests = [f for f in py if f.startswith("tests/")]
+  n_py = len(py)
+  n_entry = len(entry)
+  n_tests = len(tests)
+hints:
+  conceptual: 'Sort the files by role: code, entry point, tests.'
+  locational: Only one file has the __main__ check.
+  specific: Three .py files, one of them in tests/.
+questions:
+- ask: How many .py files?
+  accept:
+  - '3'
+- ask: How many entry points?
+  accept:
+  - '1'
+worked_example:
+  steps:
+  - code: '''__name__ == "__main__"'' in text'
+    explain: Marks an entry point.
+trace:
+  after_line: 12
+  vars:
+    n_py: '3'
+    n_entry: '1'
+    n_tests: '1'
+rubric: null

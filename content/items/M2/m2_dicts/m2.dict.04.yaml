@@ -1,0 +1,33 @@
+id: m2.dict.04
+type: predict_output
+module: M2
+topic: m2_dicts
+difficulty: 1
+prompt: What does this print?
+code: |
+  ages = {"Ana": 31, "Ben": 27}
+  ages["Cy"] = 40
+  ages["Ana"] = 32
+  print(ages["Ana"], len(ages))
+  print("Ben" in ages, "Dan" in ages)
+answer: |-
+  32 3
+  True False
+hints:
+  conceptual: Assigning to a key adds it or replaces its value.
+  locational: Ana already exists; Cy is new.
+  specific: in checks the keys.
+questions:
+- ask: What is Ana's age after line 3?
+  accept:
+  - '32'
+- ask: How many keys?
+  accept:
+  - '3'
+worked_example:
+  steps:
+  - code: ages["Ana"] = 32
+    explain: Replaces 31.
+  - code: '"Dan" in ages'
+    explain: 'False: not a key.'
+rubric: null

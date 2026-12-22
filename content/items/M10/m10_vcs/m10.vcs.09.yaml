@@ -1,0 +1,34 @@
+id: m10.vcs.09
+type: find_defect
+module: M10
+topic: m10_vcs
+difficulty: 2
+prompt: You are reviewing this pull request. Which line should block it from being merged, and why?
+code: |
+  --- a/main.py
+  +++ b/main.py
+  @@ def run():
+       invoices = fetch.get_unpaid()
+  +    invoices = invoices[:10]  # TODO remove, testing
+       for inv in invoices:
+           remind.send_reminder(inv)
+defect_line: 5
+rubric: solo_reason
+model_answer: Line 5 adds a testing shortcut that only processes the first 10 invoices and is marked TODO remove;
+  if merged, most customers would never get a reminder, so the PR should not be approved until it is removed.
+hints:
+  conceptual: Look for leftovers from testing in a diff.
+  locational: Which added line limits the data?
+  specific: '[:10] keeps only ten invoices.'
+questions:
+- ask: How many invoices would be processed?
+  accept:
+  - '10'
+  - ten
+- ask: Which line should be removed?
+  accept:
+  - '5'
+worked_example:
+  steps:
+  - code: TODO remove
+    explain: A sign it was not meant to ship.

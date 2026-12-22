@@ -1,0 +1,35 @@
+id: m0.err.09
+type: find_defect
+module: M0
+topic: m0_error_anatomy
+difficulty: 2
+prompt: This script stops with an error. Which line fails, and why?
+code: |
+  prices = {"tea": 2.5, "coffee": 3.0}
+  order = "cocoa"
+  cost = prices[order]
+  print("Cost:", cost)
+traceback: |-
+  Traceback (most recent call last):
+    File "till.py", line 3, in <module>
+      cost = prices[order]
+  KeyError: 'cocoa'
+defect_line: 3
+rubric: solo_reason
+model_answer: Line 3 looks up 'cocoa' in the prices dictionary, but it only has tea and coffee, so Python raises
+  a KeyError.
+hints:
+  conceptual: KeyError means a dictionary was asked for a key it does not have.
+  locational: The last line of the traceback shows the missing key.
+  specific: Check which keys the dictionary on line 1 has.
+questions:
+- ask: Which key is missing?
+  accept:
+  - cocoa
+- ask: Which line fails?
+  accept:
+  - '3'
+worked_example:
+  steps:
+  - code: prices[order]
+    explain: order is 'cocoa', which is not a key.

@@ -1,0 +1,28 @@
+id: m4.def.11
+type: explain_plain
+module: M4
+topic: m4_define_call
+difficulty: 2
+prompt: Explain what this code produces and how.
+code: |
+  def is_overdue(days_late, grace=3):
+      return days_late > grace
+
+  late = [n for n in [1, 5, 3, 9] if is_overdue(n)]
+rubric: solo_explain
+model_answer: It keeps the lateness values that are past a three-day grace period, so late ends up as [5, 9], because
+  is_overdue returns True only when days_late is more than the grace allowed.
+hints:
+  conceptual: Say what late holds, then how the function decides.
+  locational: What does the function return for 3?
+  specific: Only values greater than 3 make it return True.
+questions:
+- ask: What does late end up as?
+  accept:
+  - '[5, 9]'
+  - 5 and 9
+  - 5, 9
+worked_example:
+  steps:
+  - code: is_overdue(3)
+    explain: 3 > 3 is False.

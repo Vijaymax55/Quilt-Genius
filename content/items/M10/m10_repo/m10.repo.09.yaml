@@ -1,0 +1,45 @@
+id: m10.repo.09
+type: write_code
+module: M10
+topic: m10_repo
+difficulty: 2
+prompt: '`files` is a dictionary from file path to its text. Write `entry_points(files)` that returns the sorted
+  paths of `.py` files containing `__name__ == "__main__"`.'
+starter: |
+  def entry_points(files):
+      pass
+solution: |
+  def entry_points(files):
+      return sorted(p for p, t in files.items() if p.endswith('.py') and '__name__ == "__main__"' in t)
+tests:
+- name: t1
+  description: one entry point
+  setup: ''
+  check: 'entry_points({''main.py'': ''if __name__ == "__main__":\n    run()'', ''lib.py'': ''def run(): pass'',
+    ''README.md'': ''__name__ == "__main__"''})'
+  expect:
+  - main.py
+- name: t2
+  description: two scripts
+  setup: ''
+  check: 'entry_points({''b.py'': ''if __name__ == "__main__": go()'', ''a.py'': ''if __name__ == "__main__": go()''})'
+  expect:
+  - a.py
+  - b.py
+hints:
+  conceptual: An entry point is a .py file with the __main__ check.
+  locational: Check both the extension and the text.
+  specific: Keep matching paths and sort them.
+questions:
+- ask: Does a README count?
+  accept:
+  - 'no'
+- ask: Which text marks an entry point?
+  accept:
+  - __name__ == "__main__"
+  - __main__
+worked_example:
+  steps:
+  - code: p.endswith(".py") and "__main__" in t
+    explain: Both conditions.
+rubric: null

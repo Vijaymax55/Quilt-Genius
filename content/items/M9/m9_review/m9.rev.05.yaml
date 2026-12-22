@@ -1,0 +1,30 @@
+id: m9.rev.05
+type: review_generated
+module: M9
+topic: m9_review
+difficulty: 1
+prompt: You asked for the names of staff who have **not** completed training. Which version should you refuse?
+variants:
+- |
+  todo = [s['name'] for s in staff if not s['trained']]
+- |
+  todo = [s['name'] for s in staff if s['trained'] == False]
+- |
+  todo = [s['name'] for s in staff if s['trained']]
+defective: 2
+rubric: solo_review
+model_answer: Version 3 keeps the staff who have trained, the opposite of what was asked, so it would chase exactly
+  the wrong people.
+hints:
+  conceptual: Read each condition aloud.
+  locational: Which one keeps trained people?
+  specific: The third is missing not.
+questions:
+- ask: Which version keeps trained staff?
+  accept:
+  - '3'
+  - the third
+worked_example:
+  steps:
+  - code: if not s['trained']
+    explain: The untrained ones.

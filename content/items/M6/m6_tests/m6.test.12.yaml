@@ -1,0 +1,27 @@
+id: m6.test.12
+type: explain_plain
+module: M6
+topic: m6_tests
+difficulty: 2
+prompt: Explain what this code produces and how.
+code: |
+  def test_parse_amount():
+      assert parse_amount("£1,200.50") == 1200.5
+      assert parse_amount("0") == 0
+      assert parse_amount(" 12 ") == 12
+rubric: solo_explain
+model_answer: 'It checks parse_amount on three kinds of input: a normal amount with a pound sign and comma, zero,
+  and a number with spaces around it, so a mistake in any of those cases is caught.'
+hints:
+  conceptual: Say what each assert covers.
+  locational: Why three cases rather than one?
+  specific: Each one targets a different way the input can look.
+questions:
+- ask: How many cases are checked?
+  accept:
+  - '3'
+  - three
+worked_example:
+  steps:
+  - code: assert f(x) == y
+    explain: One expectation each.

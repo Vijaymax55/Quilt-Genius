@@ -1,0 +1,27 @@
+id: m10.hand.11
+type: choose_shape
+module: M10
+topic: m10_handoff
+difficulty: 2
+prompt: A contractor delivers the reminder change and says 'all done, tested on my machine'. What should you ask
+  for before accepting it?
+choices:
+- Nothing; they tested it
+- The pull request and the test results, plus a run against a few real overdue invoices in a safe test setup
+- A discount
+answer: 1
+rubric: solo_justification
+model_answer: Ask for the pull request, the tests and a trial run on real-looking cases, because 'tested on my machine'
+  does not show it works with the real data and settings, and you need evidence that it meets the request.
+hints:
+  conceptual: Accept work on evidence, not assurance.
+  locational: What would show it works beyond their machine?
+  specific: Tests, a review, and a safe trial.
+questions:
+- ask: Is 'tested on my machine' enough?
+  accept:
+  - 'no'
+worked_example:
+  steps:
+  - code: PR + tests + trial run
+    explain: Evidence to accept.

@@ -1,0 +1,31 @@
+id: m3.truth.07
+type: predict_output
+module: M3
+topic: m3_truthiness
+difficulty: 2
+prompt: What does this print?
+code: |
+  name = ""
+  shown = name or "Guest"
+  print(shown)
+  count = 0
+  print(count or "none")
+answer: |-
+  Guest
+  none
+hints:
+  conceptual: x or y gives x if x is true, otherwise y.
+  locational: An empty name and a count of 0 both count as false.
+  specific: So both lines fall back to the second value.
+questions:
+- ask: What does "" or "Guest" give?
+  accept:
+  - Guest
+- ask: What does 0 or "none" give?
+  accept:
+  - none
+worked_example:
+  steps:
+  - code: name or "Guest"
+    explain: A default for an empty name.
+rubric: null

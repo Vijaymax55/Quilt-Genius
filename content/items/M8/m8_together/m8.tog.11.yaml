@@ -1,0 +1,35 @@
+id: m8.tog.11
+type: explain_plain
+module: M8
+topic: m8_together
+difficulty: 2
+prompt: Explain what this script does from start to finish.
+code: |
+  def main():
+      rows = load("timesheets.csv")
+      rows, bad = clean(rows)
+      totals = total_by_person(rows)
+      save("hours.csv", totals)
+      if bad:
+          print(f"{len(bad)} rows skipped: {bad}")
+
+  if __name__ == "__main__":
+      main()
+rubric: solo_explain
+model_answer: 'It is the main step of an automation: it loads the timesheets, cleans them while setting aside bad
+  rows, totals hours per person, saves the totals to hours.csv, and reports how many rows were skipped and which,
+  so nothing is dropped silently.'
+hints:
+  conceptual: Say what goes in, what comes out, and what happens to bad rows.
+  locational: Each line calls one small function.
+  specific: The final if makes skipped rows visible.
+questions:
+- ask: What happens to bad rows?
+  accept:
+  - reported
+  - skipped and reported
+  - printed
+worked_example:
+  steps:
+  - code: main()
+    explain: The steps in order.

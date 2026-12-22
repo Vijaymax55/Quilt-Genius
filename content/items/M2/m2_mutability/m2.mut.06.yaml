@@ -1,0 +1,33 @@
+id: m2.mut.06
+type: predict_output
+module: M2
+topic: m2_mutability
+difficulty: 2
+prompt: What does this print?
+code: |
+  x = 10
+  y = x
+  y = y + 5
+  nums = [10]
+  alias = nums
+  alias[0] = alias[0] + 5
+  print(x, nums)
+answer: 10 [15]
+hints:
+  conceptual: Numbers are replaced, lists are changed in place.
+  locational: y = y + 5 makes y a new number; x keeps 10.
+  specific: alias[0] = ... changes the shared list.
+questions:
+- ask: Does x change?
+  accept:
+  - 'no'
+- ask: What is nums?
+  accept:
+  - '[15]'
+worked_example:
+  steps:
+  - code: y = y + 5
+    explain: New number for y only.
+  - code: alias[0] = ...
+    explain: Changes the one list.
+rubric: null

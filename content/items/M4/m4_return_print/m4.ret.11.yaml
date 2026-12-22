@@ -1,0 +1,30 @@
+id: m4.ret.11
+type: explain_plain
+module: M4
+topic: m4_return_print
+difficulty: 2
+prompt: Explain what this code produces and how.
+code: |
+  def describe(n):
+      print("checking", n)
+      return n % 2 == 0
+
+  evens = [n for n in [1, 2, 3, 4] if describe(n)]
+rubric: solo_explain
+model_answer: It prints a 'checking' line for each of the four numbers as a side effect, and builds evens from the
+  ones where describe returns True, so evens is [2, 4].
+hints:
+  conceptual: Separate what is shown from what is given back.
+  locational: The print happens every call; the return decides what is kept.
+  specific: Only even numbers return True.
+questions:
+- ask: How many 'checking' lines?
+  accept:
+  - '4'
+- ask: What is evens?
+  accept:
+  - '[2, 4]'
+worked_example:
+  steps:
+  - code: return n % 2 == 0
+    explain: True for even numbers.

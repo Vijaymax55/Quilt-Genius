@@ -1,0 +1,35 @@
+id: m9.rev.04
+type: review_generated
+module: M9
+topic: m9_review
+difficulty: 2
+prompt: You asked for a function that returns the average order value, or 0 if there are no orders. Which version
+  should you not accept?
+variants:
+- |
+  def avg(orders):
+      return sum(orders) / len(orders) if orders else 0
+- |
+  def avg(orders):
+      return sum(orders) / len(orders)
+- |
+  def avg(orders):
+      if not orders:
+          return 0
+      return sum(orders) / len(orders)
+defective: 1
+rubric: solo_review
+model_answer: Version 2 has no check for an empty list, so with no orders it divides by zero and crashes instead
+  of returning 0 as the requirement says.
+hints:
+  conceptual: Try each version on the unusual input in the requirement.
+  locational: What happens with an empty list?
+  specific: One version has no empty check.
+questions:
+- ask: What should avg([]) return?
+  accept:
+  - '0'
+worked_example:
+  steps:
+  - code: 'if not orders: return 0'
+    explain: Handles the empty case.

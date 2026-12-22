@@ -15,3 +15,32 @@ items:
   rubric: solo_justification
   model_answer: A set, because each person appears once, order does not matter, and the main operation is checking
     membership, which a set does directly.
+- id: m2.gate.02
+  type: predict_output
+  module: M2
+  topic: m2_mutability
+  difficulty: 3
+  prompt: What does this print?
+  code: |
+    orders = {"Ana": [3, 5], "Ben": [2]}
+    orders["Ben"].append(4)
+    copy = orders["Ana"]
+    copy.append(1)
+    print(sorted((k, sum(v)) for k, v in orders.items()))
+  answer: '[(''Ana'', 9), (''Ben'', 6)]'
+  rubric: null
+- id: m2.gate.03
+  type: choose_shape
+  module: M2
+  topic: m2_shape
+  difficulty: 2
+  prompt: You receive a daily file of customer ids and must report how many distinct customers bought anything this
+    week, and whether customer 'C77' bought anything. Which shape fits best for the week's ids?
+  choices:
+  - A list of every id in the order they appear
+  - A set of ids
+  - A dictionary from id to the day of their first purchase
+  answer: 1
+  rubric: solo_justification
+  model_answer: A set of ids, because each customer should count once however many times they buy, order does not
+    matter, and checking whether C77 is in it is a membership test a set answers directly.

@@ -1,0 +1,42 @@
+id: m5.file.07
+type: write_code
+module: M5
+topic: m5_files
+difficulty: 2
+prompt: Write `count_lines(path)` that returns how many non-empty lines the file at `path` has.
+starter: |
+  def count_lines(path):
+      pass
+solution: |
+  def count_lines(path):
+      with open(path) as f:
+          return sum(1 for line in f if line.strip())
+tests:
+- name: t1
+  description: two lines and a blank
+  setup: open('a.txt', 'w').write('x\n\ny\n')
+  check: count_lines('a.txt')
+  expect: 2
+- name: t2
+  description: empty file
+  setup: open('e.txt', 'w').write('')
+  check: count_lines('e.txt')
+  expect: 0
+hints:
+  conceptual: Open the file with with, then look at each line.
+  locational: A blank line is just a newline, which strip turns into ''.
+  specific: Count lines whose stripped text is not empty.
+questions:
+- ask: What does strip() turn a blank line into?
+  accept:
+  - ''''''
+  - empty
+  - empty string
+- ask: Which statement closes the file for you?
+  accept:
+  - with
+worked_example:
+  steps:
+  - code: 'if line.strip():'
+    explain: Skips blank lines.
+rubric: null

@@ -1,0 +1,29 @@
+id: m10.hand.05
+type: choose_shape
+module: M10
+topic: m10_handoff
+difficulty: 1
+prompt: You need a quick answer from an engineer in chat. Which message is best?
+choices:
+- hi
+- 'Hi, quick one: does the reminder bot skip invoices with no email address, or does it fail? I need to tell finance
+  by 3pm.'
+- URGENT call me
+answer: 1
+rubric: solo_justification
+model_answer: The second, because it asks one clear question with the context and the deadline in a single message,
+  so the engineer can answer straight away without a back-and-forth.
+hints:
+  conceptual: Put the question, context and deadline in one message.
+  locational: '''hi'' alone makes them wait for the real question.'
+  specific: Be specific and say why it matters.
+questions:
+- ask: Which message includes the deadline?
+  accept:
+  - the second
+  - second
+  - '2'
+worked_example:
+  steps:
+  - code: What, when, example, expected
+    explain: A request someone can act on.

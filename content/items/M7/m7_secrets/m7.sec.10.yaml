@@ -1,0 +1,26 @@
+id: m7.sec.10
+type: choose_shape
+module: M7
+topic: m7_secrets
+difficulty: 2
+prompt: You notice your API key was committed to a shared repository last week. What should you do first?
+choices:
+- Delete the line and commit again
+- Revoke or rotate the key with the provider, then remove it from the code
+- Make the repository private and carry on
+answer: 1
+rubric: solo_justification
+model_answer: Rotate or revoke the key first, because anyone who copied it can still use it; deleting the line does
+  not remove it from history, and making the repo private does not stop someone who already saw it.
+hints:
+  conceptual: Once a key has been seen, assume it is known.
+  locational: Does deleting the line remove it from history?
+  specific: Only the provider can make the old key stop working.
+questions:
+- ask: Does deleting the line make the key safe?
+  accept:
+  - 'no'
+worked_example:
+  steps:
+  - code: Rotate the key
+    explain: The old one stops working.

@@ -1,0 +1,27 @@
+id: m9.pl.08
+type: choose_shape
+module: M9
+topic: m9_plausible
+difficulty: 2
+prompt: An AI's function to count working days between two dates gives 5 for Monday to Friday of the same week.
+  You expected 5. What should you do next?
+choices:
+- Accept it; it matches
+- Try a case that crosses a weekend and one where both dates are the same day
+- Ask the AI if it is correct
+answer: 1
+rubric: solo_justification
+model_answer: Try harder cases, because one matching example does not show it handles weekends, the same-day case
+  or whether the end date is included, which is where plausible code goes wrong.
+hints:
+  conceptual: One passing example proves little.
+  locational: Which cases would expose a mistake?
+  specific: Weekends and same-day are the usual traps.
+questions:
+- ask: Is one example enough?
+  accept:
+  - 'no'
+worked_example:
+  steps:
+  - code: count(Fri, Mon)
+    explain: Crosses a weekend.

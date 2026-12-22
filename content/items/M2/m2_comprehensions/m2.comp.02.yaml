@@ -1,0 +1,26 @@
+id: m2.comp.02
+type: predict_output
+module: M2
+topic: m2_comprehensions
+difficulty: 1
+prompt: What does this print?
+code: |
+  prices = [5, 120, 40, 300]
+  print([p for p in prices if p > 50])
+answer: '[120, 300]'
+hints:
+  conceptual: An if at the end of a comprehension keeps only matching items.
+  locational: Check each price against 50.
+  specific: 120 and 300 pass.
+questions:
+- ask: How many prices pass?
+  accept:
+  - '2'
+- ask: Is 50 itself kept?
+  accept:
+  - 'no'
+worked_example:
+  steps:
+  - code: '[p for p in prices if p > 50]'
+    explain: Keep p when the test is true.
+rubric: null

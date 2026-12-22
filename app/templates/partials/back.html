@@ -1,0 +1,5 @@
+{# A quiet "back" link above the title of a deeper page: where you came from, one tap away. #}
+{% from "partials/icons.html" import icon %}
+{% macro back(href, label) -%}
+<a class="back-link" href="{{ href }}">{{ icon("back") }}<span>{{ label }}</span></a>
+{%- endmacro %}

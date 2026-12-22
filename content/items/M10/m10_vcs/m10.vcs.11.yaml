@@ -1,0 +1,27 @@
+id: m10.vcs.11
+type: choose_shape
+module: M10
+topic: m10_vcs
+difficulty: 2
+prompt: 'A colleague says: ''I''ll rebase my branch on main before opening the PR.'' What do you need to know as
+  the project owner?'
+choices:
+- 'Nothing urgent: they are bringing their branch up to date with the latest main before asking for review'
+- They are deleting main
+- They are releasing to customers
+answer: 0
+rubric: solo_justification
+model_answer: 'Nothing urgent: rebasing updates their branch so it starts from the latest main, which makes the
+  pull request easier to review and merge; it does not release anything.'
+hints:
+  conceptual: Not every term needs action from you.
+  locational: What is the branch being updated against?
+  specific: It tidies their branch before review.
+questions:
+- ask: Does a rebase release anything?
+  accept:
+  - 'no'
+worked_example:
+  steps:
+  - code: Branch updated with main
+    explain: Ready for review.

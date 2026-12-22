@@ -1,0 +1,31 @@
+id: m2.list.06
+type: predict_output
+module: M2
+topic: m2_lists
+difficulty: 1
+prompt: What does this print?
+code: |
+  scores = [72, 95, 64, 88]
+  print(scores[1])
+  print(scores[-1])
+  print(scores[1:3])
+answer: |-
+  95
+  88
+  [95, 64]
+hints:
+  conceptual: Positions start at 0; -1 is the last item; a slice stops before its end.
+  locational: Count positions 0, 1, 2, 3.
+  specific: '[1:3] takes positions 1 and 2.'
+questions:
+- ask: What is scores[-1]?
+  accept:
+  - '88'
+- ask: How many items in scores[1:3]?
+  accept:
+  - '2'
+worked_example:
+  steps:
+  - code: scores[1:3]
+    explain: Positions 1 and 2, not 3.
+rubric: null

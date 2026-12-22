@@ -1,0 +1,31 @@
+id: m6.dbg.09
+type: find_defect
+module: M6
+topic: m6_debugging
+difficulty: 2
+prompt: The first line prints False, but Saturday is a weekend day. Which line is wrong, and why?
+code: |
+  def is_weekend(day):
+      return day in ["sat", "sun"]
+
+  print(is_weekend("Sat"))
+  print(is_weekend("sun"))
+defect_line: 2
+rubric: solo_reason
+model_answer: Line 2 compares the day exactly, but line 4 passes 'Sat' with a capital S, so it returns False for
+  a weekend day; the check should lower-case the day first.
+hints:
+  conceptual: 'No error, just a wrong answer: print the value being compared.'
+  locational: Which call gives the wrong answer?
+  specific: '''Sat'' and ''sat'' are different strings.'
+questions:
+- ask: What does the first call print?
+  accept:
+  - 'False'
+- ask: What should it print?
+  accept:
+  - 'True'
+worked_example:
+  steps:
+  - code: day.lower() in ["sat", "sun"]
+    explain: Case no longer matters.

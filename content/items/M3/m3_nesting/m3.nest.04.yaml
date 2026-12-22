@@ -1,0 +1,33 @@
+id: m3.nest.04
+type: predict_output
+module: M3
+topic: m3_nesting
+difficulty: 1
+prompt: What does this print?
+code: |
+  for row in range(2):
+      for col in range(3):
+          print(row, col)
+answer: |-
+  0 0
+  0 1
+  0 2
+  1 0
+  1 1
+  1 2
+hints:
+  conceptual: The inner loop runs fully for each pass of the outer loop.
+  locational: 2 rows times 3 columns.
+  specific: (0, 0), (0, 1), (0, 2), then the row 1 pairs.
+questions:
+- ask: How many lines are printed?
+  accept:
+  - '6'
+- ask: What is the last line?
+  accept:
+  - 1 2
+worked_example:
+  steps:
+  - code: 'for col in range(3):'
+    explain: Runs 3 times per row.
+rubric: null

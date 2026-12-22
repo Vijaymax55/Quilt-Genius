@@ -1,0 +1,29 @@
+id: m10.scope.02
+type: choose_shape
+module: M10
+topic: m10_scope
+difficulty: 2
+prompt: Why might 'just add a column to the report' take two weeks rather than two hours?
+choices:
+- Engineers are slow
+- The data for that column might not be collected yet, so it has to be captured, stored, backfilled and checked
+  first
+- Columns are hard to add in Python
+answer: 1
+rubric: solo_justification
+model_answer: 'If the data is not already collected, the work is not the column but getting the data: capturing
+  it, storing it, filling in history and checking it, which is where the time goes.'
+hints:
+  conceptual: Ask where the column's data comes from.
+  locational: Is it already stored somewhere?
+  specific: New data means new collection, storage and checks.
+questions:
+- ask: Is the data already collected?
+  accept:
+  - maybe not
+  - 'no'
+  - not necessarily
+worked_example:
+  steps:
+  - code: Reach, data, risk
+    explain: What drives cost.

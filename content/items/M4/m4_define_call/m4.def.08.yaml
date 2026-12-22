@@ -1,0 +1,35 @@
+id: m4.def.08
+type: find_defect
+module: M4
+topic: m4_define_call
+difficulty: 2
+prompt: This script stops with an error. Which line fails, and why?
+code: |
+  print(fee(100))
+
+  def fee(amount):
+      return amount * 0.02
+traceback: |-
+  Traceback (most recent call last):
+    File "fees.py", line 1, in <module>
+      print(fee(100))
+  NameError: name 'fee' is not defined
+defect_line: 1
+rubric: solo_reason
+model_answer: Line 1 calls fee before the def on line 3 has run, so the function does not exist yet and Python raises
+  a NameError; define the function before calling it.
+hints:
+  conceptual: Python runs from the top; a function exists only once its def has run.
+  locational: Which line comes first, the call or the def?
+  specific: Move the call below the definition.
+questions:
+- ask: Which line runs first?
+  accept:
+  - '1'
+- ask: Does fee exist yet?
+  accept:
+  - 'no'
+worked_example:
+  steps:
+  - code: def fee(...) first, then call it
+    explain: Order matters.

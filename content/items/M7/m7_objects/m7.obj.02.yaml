@@ -1,0 +1,35 @@
+id: m7.obj.02
+type: predict_output
+module: M7
+topic: m7_objects
+difficulty: 2
+prompt: What does this print?
+code: |
+  class Counter:
+      def __init__(self):
+          self.count = 0
+      def tick(self):
+          self.count += 1
+          return self.count
+
+  a = Counter()
+  b = Counter()
+  a.tick(); a.tick(); b.tick()
+  print(a.count, b.count)
+answer: 2 1
+hints:
+  conceptual: Each object has its own data.
+  locational: a and b are two separate Counters.
+  specific: a ticked twice, b once.
+questions:
+- ask: Do a and b share count?
+  accept:
+  - 'no'
+- ask: What is a.count?
+  accept:
+  - '2'
+worked_example:
+  steps:
+  - code: self.count
+    explain: This object's own count.
+rubric: null

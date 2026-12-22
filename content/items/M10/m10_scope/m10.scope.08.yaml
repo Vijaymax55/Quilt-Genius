@@ -1,0 +1,31 @@
+id: m10.scope.08
+type: review_generated
+module: M10
+topic: m10_scope
+difficulty: 1
+prompt: Three people describe the same request to an engineer. Which description is hardest to estimate?
+variants:
+- |
+  Change the reminder threshold from 7 to 10 days for all customers.
+- |
+  Make the reminders better.
+- |
+  Add the invoice number to the reminder email's subject line.
+defective: 1
+rubric: solo_review
+model_answer: '''Make the reminders better'' cannot be estimated, because it does not say what should change or
+  how anyone will know it is done; the other two name one concrete change.'
+hints:
+  conceptual: An estimate needs a concrete change.
+  locational: Which one says exactly what to change?
+  specific: '''Better'' has no finish line.'
+questions:
+- ask: Which one has no clear finish?
+  accept:
+  - make the reminders better
+  - '2'
+  - B
+worked_example:
+  steps:
+  - code: One concrete change
+    explain: Can be estimated.

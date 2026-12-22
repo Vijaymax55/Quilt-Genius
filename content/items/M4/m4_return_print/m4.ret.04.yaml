@@ -1,0 +1,31 @@
+id: m4.ret.04
+type: predict_output
+module: M4
+topic: m4_return_print
+difficulty: 1
+prompt: What does this print?
+code: |
+  def show(x):
+      print(x * 2)
+
+  result = show(5)
+  print(result)
+answer: |-
+  10
+  None
+hints:
+  conceptual: A function only gives back a value if it has a return line.
+  locational: show prints something, but has no return line.
+  specific: result gets whatever show gives back, and show gives back nothing in particular.
+questions:
+- ask: What does show print?
+  accept:
+  - '10'
+- ask: What is result?
+  accept:
+  - None
+worked_example:
+  steps:
+  - code: print(x * 2)
+    explain: Shows it, gives nothing back.
+rubric: null

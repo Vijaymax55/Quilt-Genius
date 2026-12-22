@@ -127,23 +127,24 @@ def test_capstone_build_and_automated_defence():
         assert not integrity_violations(db)
 
 
-def test_pet_registry_is_the_five_companions_with_assets():
-    pets = get_content().pets
-    assert [p["id"] for p in pets] == ["cat", "dog", "rabbit", "bot", "muse"]
-    for p in pets:
-        svg = (ROOT / "app" / "static" / "pets" / f"{p['id']}.svg").read_text()
-        for cls in ("p-shadow", "p-body", "p-head", "p-eyes", "p-eyes-closed", "p-mouth-smile", "p-mouth-worry"):
-            assert cls in svg, (p["id"], cls)
-        assert len(svg) < 20_000
+def test_pet_registry_is_the_six_companions_with_every_expression():
+    c = get_content()
+    assert [p["id"] for p in c.pets] == ["cat", "dog", "rabbit", "bot", "owl", "panda"]
+    assert len(c.pet_expressions) == 12
+    for p in c.pets:
+        for e in c.pet_expressions:
+            f = ROOT / "app" / "static" / "pets" / p["id"] / f"{e}.webp"
+            assert f.exists() and f.stat().st_size < 40_000, f      # small enough for slow connections
 
 
 def test_retired_species_falls_back_and_keeps_name():
-    from app.main import pet_species, pet_svg
-    assert pet_species("fox") == "cat" and pet_species("muse") == "muse" and pet_species(None) is None
-    assert "pet-svg" in pet_svg("axolotl")
-    lid = make_learner("B", species="fox", name="Ember")
+    from app.main import pet_img, pet_species, pet_src
+    assert pet_species("fox") == "cat" and pet_species("muse") == "owl" and pet_species(None) is None
+    assert pet_src("muse", "proud") == "/static/pets/owl/celebrate.webp"     # old mood names map to expressions
+    assert 'src="/static/pets/cat/happy.webp"' in pet_img("axolotl")
+    lid = make_learner("B", species="muse", name="Ember")
     page = client_for(lid).get("/pet").text
-    assert "Ember" in page and "pet-svg" in page
+    assert "Ember" in page and "/static/pets/owl/" in page and "/static/pets/muse" not in page
 
 
 def test_models_pinned_to_strongest_available():
@@ -242,36 +243,176 @@ def test_integrity_checker_is_per_learner_and_still_catches_leaks():
         assert [x for x in integrity_violations(db) if "post.p.01" in x]       # A had it unassisted: caught
 
 
-def test_hero_animation_landing_only_and_pages_render():
+def test_landing_shows_the_product_and_movable_companions_only_there():
     c = TestClient(app)
     home = c.get("/").text
-    assert "hero-anim" in home and "/static/css/hero.css" in home and 'aria-hidden="true"' in home and "hero-anim__alt" in home
-    assert home.count('class="roamer"') == 5 and "petplay.js" in home
+    assert "hero_preview" not in home and 'id="pv-lane"' in home and 'id="meet-stage"' in home and "landing.js" in home
+    assert home.count('data-expr="') == 12                                  # every expression can be shown
+    st = get_content().summary()
+    assert f"<b data-count>{st['items']}</b>" in home and f"<b data-count>{st['topics']}</b>" in home   # facts strip comes from the content
     for p in ("/about", "/journey", "/curriculum", "/privacy", "/terms", "/login", "/signup", "/forgot"):
         r = c.get(p)
         assert r.status_code == 200, p
-        assert "hero-anim" not in r.text and "hero.css" not in r.text, p
-        assert 'role="switch"' in r.text, p
+        assert "landing.js" not in r.text and 'role="switch"' in r.text, p
     lc = client_for(make_learner("B"))
     for p in ("/learn", "/map", "/me", "/pet", "/settings", "/assess/home"):
         r = lc.get(p)
         assert r.status_code == 200, p
-        assert "hero-anim" not in r.text and "hero.css" not in r.text, p
+        assert "landing.js" not in r.text, p
     learn = lc.get("/learn").text
-    assert "petplay.js" not in learn and "reveal.js" not in learn  # nothing animates in the app unless it teaches
+    assert "reveal.js" not in learn and 'id="lane-stage"' in learn and 'id="pet-hide"' in learn
 
 
-def test_hero_assets_follow_the_brief():
-    css = (ROOT / "app/static/css/hero.css").read_text()
-    part = (ROOT / "app/templates/partials/hero_animation.html").read_text()
-    assert not re.search(r"#[0-9a-fA-F]{3,6}\b", css + part)          # theme variables only
-    assert "<script" not in part                                        # no JavaScript
-    animated = re.findall(r"@keyframes[^{]+\{(.*?)\}\s*\}", css, re.S)
-    props = set(re.findall(r"([a-z-]+)\s*:", " ".join(animated)))
-    assert props <= {"transform", "opacity"}, props                     # transform + opacity only
-    assert "prefers-reduced-motion" in css
-    from app.main import pet_svg
-    assert len(css.encode()) + len(part.encode()) + len(str(pet_svg("cat")).encode()) < 15_000
-    home = TestClient(app).get("/").text
-    slot = home[home.index('data-slot="companion"'):home.index("hero-anim__alt")]
-    assert "&lt;" not in slot and "<svg" not in slot and "p-mouth-smile" in slot  # layers drawn in place, not escaped
+def test_design_system_follows_the_brief():
+    css = "".join((ROOT / "app/static/css" / f).read_text() for f in ("app.css", "pages.css", "glass.css"))
+    for token in ("--bg: #FAF9F6", "--primary: #2E3A9E", "--teal: #0891B2", "--amber: #F59E0B", "--radius-card: 10px", "cubic-bezier(.2,0,0,1)"):
+        assert token in css, token
+    assert "prefers-reduced-motion" in css and "font-display: swap" in css
+    assert not re.search(r"cubic-bezier\([^)]*1\.[1-9]", css)               # no spring / bounce easing
+    for f in ("inter-var.woff2", "jetbrains-mono-var.woff2"):
+        assert (ROOT / "app/static/fonts" / f).stat().st_size < 60_000     # self-hosted, subset
+    layout = (ROOT / "app/templates/layout.html").read_text()
+    assert "fonts.googleapis" not in layout and "aria-current" in layout
+
+
+def test_companion_never_covers_content():
+    js = (ROOT / "app/static/js/companion.js").read_text()
+    assert "document.body.appendChild" not in js and "stage.appendChild(el)" in js   # lives in its own container
+    css = (ROOT / "app/static/css/app.css").read_text()
+    assert ".page-learn main { padding-bottom: var(--lane-h); }" in css             # the page reserves the lane
+
+
+def _attempt(db, lid, correct, when=None, topic="m0_interpreter"):
+    a = Attempt(learner_id=lid, module="M0", topic=topic, item_id="t-item", item_type="predict_output", context="practice",
+                attempt_no=1, correct=correct, score=1.0 if correct else 0.0, answer_text="x", content_version="test")
+    if when is not None:
+        a.created_at = when
+    db.add(a)
+
+
+def test_companion_vitals_follow_real_progress():
+    from datetime import timedelta
+    from app.companion.vitals import vitals
+    from app.core.db import now
+    from app.core.models import SpacingReview
+    fresh = make_learner("B")
+    with SessionLocal() as db:
+        v = vitals(db, fresh)
+        assert v["mood"] == "wave" and v["answered"] == 0 and v["due"] == 0
+        streaky = make_learner("B")
+        for _ in range(6):
+            _attempt(db, streaky, True)
+        db.commit()
+        v = vitals(db, streaky)
+        assert v["mood"] == "celebrate" and v["streak"] == 6 and v["energy"] == 1.0
+        hungry = make_learner("B")
+        _attempt(db, hungry, True)
+        db.add(SpacingReview(learner_id=hungry, topic="m0_interpreter", interval_index=0, due_at=now() - timedelta(days=1), result="scheduled"))
+        db.commit()
+        v = vitals(db, hungry)
+        assert v["mood"] == "hungry" and v["due"] == 1 and v["tummy"] < 1
+        away = make_learner("B")
+        _attempt(db, away, True, when=now() - timedelta(days=9))
+        db.commit()
+        v = vitals(db, away)
+        assert v["mood"] == "sick" and v["days_away"] >= 9
+    lc = client_for(make_learner("B"))
+    assert '"vitals"' in lc.get("/learn").text
+    assert "How Pip is doing" in lc.get("/pet").text
+
+
+def test_3d_companion_engine_is_same_origin_and_safe():
+    c = TestClient(app)
+    host = c.get("/static/pet3d/pet.html")
+    assert host.status_code == 200 and "three.bundle.js" in host.text and "engine.js" in host.text
+    assert c.get("/static/vendor/three.bundle.js").status_code == 200
+    assert c.get("/").headers.get("x-frame-options") == "SAMEORIGIN"           # only Quilt may frame Quilt
+    engine = (ROOT / "app/static/pet3d/engine.js").read_text()
+    assert "e.origin !== location.origin" in engine and "postMessage(msg, location.origin)" in engine
+    assert "hasOwnProperty.call(api, d.action)" in engine                      # only the published actions run
+    for gone in ("downloadCode", "chatReply", "QUIZ", "getElementById('speech')", "fetch("):
+        assert gone not in engine, gone                                        # the demo's HUD, chat and download are out
+    js = (ROOT / "app/static/js/companion.js").read_text()
+    assert "e.origin !== location.origin" in js and "/static/pet3d/pet.html?" in js
+    for s in ("cat", "dog", "rabbit", "bot", "owl"):                           # thumbnails are renders of the same pets
+        for e in get_content().pet_expressions:
+            assert (ROOT / "app/static/pets" / s / f"{e}.webp").exists(), (s, e)
+
+
+def test_eclipse_switch_glass_palette_and_daily_goal():
+    c = TestClient(app)
+    home = c.get("/").text
+    assert 'class="eclipse"' in home and "ec-moon" in home and "glass.css" in home and "ui.js" in home
+    assert 'id="palette"' in home and 'id="shortcuts"' in home and 'id="palette-data"' in home
+    data = re.search(r'<script id="palette-data" type="application/json">(.*?)</script>', home, re.S).group(1)
+    assert all(f"Module {m['id'][1:]}" in data for m in get_content().modules)
+    css = (ROOT / "app/static/css/glass.css").read_text()
+    assert "backdrop-filter" in css and "view-transition-new(root)" in css and "prefers-reduced-motion" in css
+    lc = client_for(make_learner("B"))
+    learn = lc.get("/learn").text
+    assert 'id="goal"' in learn and 'data-goal="10"' in learn and 'class="eclipse"' in learn
+    assert '"href": "/map#M3"' in lc.get("/map").text.replace("&#34;", '"') or "/map#M3" in lc.get("/map").text
+    assert 'id="M3"' in lc.get("/map").text
+
+
+def test_one_companion_component_for_every_page():
+    layout = (ROOT / "app/templates/layout.html").read_text()
+    assert layout.count("companion.js") == 1                                         # loaded once, by the layout
+    for t in ("learn/learn.html", "public/landing.html", "companion/pet.html"):
+        assert "companion.js" not in (ROOT / "app/templates" / t).read_text(), t  # no per-page copies
+    for t in ("learn/map.html", "account/me.html"):
+        assert "perch(" in (ROOT / "app/templates" / t).read_text(), t            # Map and Progress host the pet
+    js = (ROOT / "app/static/js/companion.js").read_text()
+    assert "quilt-pet-hidden" in js and "IntersectionObserver" in js                # hide choice respected; lazy
+    for t in ("research/assess.html",):
+        assert "data-companion" not in (ROOT / "app/templates" / t).read_text()   # assessments stay still and silent
+
+
+def test_quilt_patches_start_empty_and_fill_from_real_answers():
+    from app.main import _module_views
+    lid = make_learner("B")
+    with SessionLocal() as db:
+        l = db.get(Learner, lid)
+        assert all(m["fill"] == 0 for m in _module_views(db, l))          # nothing answered: every patch is empty
+        for _ in range(4):
+            _attempt(db, lid, True)
+        db.commit()
+        m0 = _module_views(db, l)[0]
+        assert 0 < m0["fill"] < 100 and all(m["fill"] == 0 for m in _module_views(db, l)[1:])
+
+
+def test_progress_dashboard_today_activity_and_milestones():
+    from app.accounts import dashboard
+    lid = make_learner("B")
+    with SessionLocal() as db:
+        assert dashboard.done_today(db, lid) == 0
+        cal = dashboard.activity(db, lid)
+        assert len(cal) == dashboard.CALENDAR_WEEKS and all(len(c) == 7 for c in cal)
+        assert sum(d["n"] for c in cal for d in c) == 0
+        assert not any(m["earned"] for m in dashboard.milestones(db, lid, 0, 10, False))   # nothing earned before any answer
+        _attempt(db, lid, True)
+        db.commit()
+        assert dashboard.done_today(db, lid) == 1
+        assert sum(d["n"] for c in dashboard.activity(db, lid) for d in c) == 1
+        ms = {m["key"]: m for m in dashboard.milestones(db, lid, 0, 10, False)}
+        assert ms["first"]["earned"] and not ms["streak5"]["earned"] and ms["streak5"]["have"] == 1
+
+
+def test_prepared_nudge_is_instant_and_only_for_generic_requests():
+    from app.ai import llm
+    from app.core.models import JudgeCache
+    assert llm.is_stuck_message("I'm stuck") and llm.is_stuck_message("help!") and llm.is_stuck_message(llm.STUCK_MESSAGE)
+    assert not llm.is_stuck_message("why does line 3 join the text instead of adding?")
+    with SessionLocal() as db:
+        db.merge(JudgeCache(cache_key=llm._prepared_key("m1.var.01", 3), response_json={"text": "Look at what line 2 copies."},
+                            model="test"))
+        db.commit()
+        out = llm.chat(db, None, {"id": "m1.var.01", "prompt": "p"}, 3, "I'm stuck", [], "Pip", "fallback")
+        assert out["text"] == "Look at what line 2 copies." and out.get("prepared")
+        assert llm.chat(db, None, {"id": "m1.var.01", "prompt": "p"}, 5, "I'm stuck", [], "Pip", "fallback")["text"] == "fallback"
+
+
+def test_failed_gate_rotates_to_a_different_variant():
+    c = get_content()
+    assert all(len(c.gates[m["id"]]) == 3 for m in c.modules)
+    assert len({g["id"] for gs in c.gates.values() for g in gs}) == 33

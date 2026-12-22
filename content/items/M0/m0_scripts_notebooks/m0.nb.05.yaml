@@ -1,0 +1,29 @@
+id: m0.nb.05
+type: predict_output
+module: M0
+topic: m0_scripts_notebooks
+difficulty: 1
+prompt: This file runs as a script. What does it print?
+code: |
+  a = 5
+  a * 2
+  print(a + 1)
+answer: '6'
+hints:
+  conceptual: In a script, a line that just works out a value shows nothing.
+  locational: Line 2 has no print.
+  specific: Only the print line shows anything; work out a + 1.
+questions:
+- ask: Does line 2 show anything in a script?
+  accept:
+  - 'no'
+- ask: What is printed?
+  accept:
+  - '6'
+worked_example:
+  steps:
+  - code: a * 2
+    explain: 'Worked out, then thrown away: nothing shown in a script.'
+  - code: print(a + 1)
+    explain: Shows 6.
+rubric: null

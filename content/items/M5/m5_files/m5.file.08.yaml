@@ -1,0 +1,44 @@
+id: m5.file.08
+type: write_code
+module: M5
+topic: m5_files
+difficulty: 2
+prompt: Write `save(path, names)` that writes each name in `names` on its own line.
+starter: |
+  def save(path, names):
+      pass
+solution: |
+  def save(path, names):
+      with open(path, 'w') as f:
+          for n in names:
+              f.write(n + '\n')
+tests:
+- name: t1
+  description: two names
+  setup: ''
+  check: (save('out.txt', ['Ana', 'Ben']), open('out.txt').read())[1]
+  expect: |
+    Ana
+    Ben
+- name: t2
+  description: no names
+  setup: ''
+  check: (save('o2.txt', []), open('o2.txt').read())[1]
+  expect: ''
+hints:
+  conceptual: Open for writing with mode 'w'.
+  locational: write does not add a newline for you.
+  specific: Write each name followed by '\n'.
+questions:
+- ask: Which mode writes a new file?
+  accept:
+  - w
+  - '''w'''
+- ask: Does write add a newline?
+  accept:
+  - 'no'
+worked_example:
+  steps:
+  - code: f.write(n + "\n")
+    explain: One name per line.
+rubric: null

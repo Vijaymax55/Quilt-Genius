@@ -21,7 +21,7 @@ SOURCES = {"authored", "llm", "fallback"}
 
 CLIENT_TYPES = {"edit", "run", "first_keystroke", "idle_start", "idle_end", "visibility_hidden", "visibility_visible",
                 "panel_open", "panel_close", "docs_open", "worker_timeout", "runner_ready", "item_view",
-                "cognitive_load"}
+                "cognitive_load", "pet_hidden", "pet_shown"}
 
 
 class AssistanceLogError(RuntimeError):

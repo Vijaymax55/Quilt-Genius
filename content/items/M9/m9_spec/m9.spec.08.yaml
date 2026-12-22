@@ -1,0 +1,39 @@
+id: m9.spec.08
+type: write_spec
+module: M9
+topic: m9_spec
+difficulty: 3
+prompt: You need `mask_email(email)` that hides most of an email address. Write a specification an AI can act on.
+  The checks below show the cases it must handle.
+solution: |
+  def mask_email(email):
+      user, domain = email.split('@')
+      return user[0] + '***@' + domain
+tests:
+- name: t1
+  description: ana@x.com -> a***@x.com
+  setup: ''
+  check: mask_email('ana@x.com')
+  expect: a***@x.com
+- name: t2
+  description: one-letter user
+  setup: ''
+  check: mask_email('b@y.org')
+  expect: b***@y.org
+hints:
+  conceptual: Say what is kept and what is hidden.
+  locational: What happens to the part after @?
+  specific: Keep the first letter of the user part, replace the rest with ***, and keep the domain unchanged.
+questions:
+- ask: What part stays visible before the @?
+  accept:
+  - first letter
+  - the first letter
+- ask: Does the domain change?
+  accept:
+  - 'no'
+worked_example:
+  steps:
+  - code: Keep the first character, then '***', then '@' and the domain unchanged.
+    explain: One sentence per rule.
+rubric: null

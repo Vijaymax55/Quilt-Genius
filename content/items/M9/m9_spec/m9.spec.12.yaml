@@ -1,0 +1,30 @@
+id: m9.spec.12
+type: explain_plain
+module: M9
+topic: m9_spec
+difficulty: 3
+prompt: Explain what this specification asks for and why the leftover rule matters.
+code: |
+  # Spec: split_amount(total, people)
+  # Split total (pounds, 2 decimal places) between people as evenly as possible.
+  # Return a list of amounts that adds up EXACTLY to total.
+  # Any leftover pennies go to the first people in the list.
+  # Example: split_amount(10.00, 3) -> [3.34, 3.33, 3.33]
+rubric: solo_explain
+model_answer: It asks for a function that shares a bill between people so the parts add up exactly to the total,
+  giving any spare pennies to the first people, and the example shows that 10 pounds between three gives 3.34, 3.33
+  and 3.33.
+hints:
+  conceptual: Say what is returned and the rule for leftovers.
+  locational: Why would dividing by 3 not be enough?
+  specific: 10 / 3 does not split into whole pennies exactly.
+questions:
+- ask: Who gets the extra penny?
+  accept:
+  - the first person
+  - first
+  - first people
+worked_example:
+  steps:
+  - code: '[3.34, 3.33, 3.33]'
+    explain: Adds up to exactly 10.00.

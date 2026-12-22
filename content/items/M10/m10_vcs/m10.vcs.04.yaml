@@ -1,0 +1,26 @@
+id: m10.vcs.04
+type: choose_shape
+module: M10
+topic: m10_vcs
+difficulty: 2
+prompt: An engineer says 'there's a merge conflict'. What happened?
+choices:
+- The server crashed
+- Two changes edited the same lines differently, and a person has to decide which version to keep
+- Two engineers disagree about a meeting
+answer: 1
+rubric: solo_justification
+model_answer: Two branches changed the same part of a file in different ways, so the tool cannot combine them automatically
+  and someone has to choose or combine the lines by hand.
+hints:
+  conceptual: It happens when combining two lines of work.
+  locational: The tool can merge different lines automatically.
+  specific: Same lines, different edits, needs a person.
+questions:
+- ask: Can the tool merge the same lines automatically?
+  accept:
+  - 'no'
+worked_example:
+  steps:
+  - code: Commit, branch, PR, merge
+    explain: The basic vocabulary.

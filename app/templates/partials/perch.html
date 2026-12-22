@@ -1,0 +1,11 @@
+{# The companion's small resting place on a page (Map, Progress). The same component as everywhere else
+   (static/js/companion.js auto-mounts it); it never sits over content and follows the learner's "hide" choice. #}
+{% macro perch(pet, expr="wave", line="", cls="") -%}
+{% if pet and pet.species %}
+<aside class="perch {{ cls }}" data-companion data-species="{{ pet.species }}" data-name="{{ pet.name }}" data-expr="{{ expr }}"
+       aria-label="{{ pet.name or 'Your companion' }}">
+  <div class="perch-stage"></div>
+  {% if line %}<p class="perch-line">{% if pet.name %}<strong>{{ pet.name }}</strong>{% endif %}<span>{{ line }}</span></p>{% endif %}
+</aside>
+{% endif %}
+{%- endmacro %}

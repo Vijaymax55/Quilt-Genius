@@ -1,0 +1,39 @@
+id: m1.str.09
+type: fix_defect
+module: M1
+topic: m1_strings
+difficulty: 2
+prompt: 'This should print `Invoice 7 total: 49.5`, but it crashes. Fix it so the line prints exactly that.'
+starter: |
+  n = 7
+  total = 49.5
+  print("Invoice " + n + " total: " + total)
+solution: |
+  n = 7
+  total = 49.5
+  print(f"Invoice {n} total: {total}")
+tests:
+- name: t1
+  description: prints the invoice line
+  setup: ''
+  check: __stdout__.strip()
+  expect: 'Invoice 7 total: 49.5'
+hints:
+  conceptual: Joining text with + needs every piece to be text.
+  locational: n and total are numbers.
+  specific: An f-string puts numbers into text for you.
+questions:
+- ask: What kind of value is n?
+  accept:
+  - int
+  - number
+- ask: What kind of string fills values in?
+  accept:
+  - f-string
+  - f string
+  - fstring
+worked_example:
+  steps:
+  - code: f"Invoice {n}"
+    explain: The number is placed in the text.
+rubric: null

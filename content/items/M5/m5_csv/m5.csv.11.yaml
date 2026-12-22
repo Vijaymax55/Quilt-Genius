@@ -1,0 +1,27 @@
+id: m5.csv.11
+type: choose_shape
+module: M5
+topic: m5_csv
+difficulty: 1
+prompt: A CSV of 200 rows has a `date`, `region` and `amount` column. You need a total per region for a one-off
+  email. Which is the most sensible first approach?
+choices:
+- Read it with csv.DictReader and add amounts into a dictionary keyed by region
+- Copy the numbers into the code by hand
+- Write a database for it
+answer: 0
+rubric: solo_justification
+model_answer: Read it with DictReader and total into a dictionary by region, because it is small, one-off, and the
+  csv module handles it in a few lines without any setup.
+hints:
+  conceptual: Match the tool to the size of the job.
+  locational: 200 rows, one email.
+  specific: A few lines of csv code with a dictionary is enough.
+questions:
+- ask: Is this a one-off job?
+  accept:
+  - 'yes'
+worked_example:
+  steps:
+  - code: totals[r["region"]] = totals.get(r["region"], 0) + float(r["amount"])
+    explain: Total per region.

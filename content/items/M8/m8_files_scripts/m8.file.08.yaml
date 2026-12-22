@@ -1,0 +1,44 @@
+id: m8.file.08
+type: write_code
+module: M8
+topic: m8_files_scripts
+difficulty: 3
+prompt: Write `largest_file(folder)` that returns the name of the biggest file in `folder` (by size in bytes).
+starter: |
+  from pathlib import Path
+
+  def largest_file(folder):
+      pass
+solution: |
+  from pathlib import Path
+
+  def largest_file(folder):
+      return max(Path(folder).iterdir(), key=lambda p: p.stat().st_size).name
+tests:
+- name: t1
+  description: three files
+  setup: |-
+    from pathlib import Path
+    Path('d').mkdir()
+    Path('d/a.txt').write_text('x' * 5)
+    Path('d/b.txt').write_text('x' * 50)
+    Path('d/c.txt').write_text('x')
+  check: largest_file('d')
+  expect: b.txt
+hints:
+  conceptual: max can compare by a key.
+  locational: Each file's size is p.stat().st_size.
+  specific: Use max over the folder's files with that key, then take .name.
+questions:
+- ask: What gives a file's size?
+  accept:
+  - stat().st_size
+  - st_size
+- ask: Which built-in finds the biggest?
+  accept:
+  - max
+worked_example:
+  steps:
+  - code: max(files, key=size)
+    explain: Biggest by size.
+rubric: null

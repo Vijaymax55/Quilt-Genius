@@ -1,0 +1,30 @@
+id: m8.csv.04
+type: predict_output
+module: M8
+topic: m8_spreadsheets
+difficulty: 2
+prompt: What does this print?
+code: |
+  import csv, io
+  data = "name,dept,hours\nAna,ops,30\nBen,it,40\nCy,ops,25\n"
+  by = {}
+  for r in csv.DictReader(io.StringIO(data)):
+      by[r["dept"]] = by.get(r["dept"], 0) + int(r["hours"])
+  print(by)
+answer: '{''ops'': 55, ''it'': 40}'
+hints:
+  conceptual: Total per group with a dictionary.
+  locational: Convert hours to numbers before adding.
+  specific: ops has 30 + 25.
+questions:
+- ask: What is the ops total?
+  accept:
+  - '55'
+- ask: How many departments?
+  accept:
+  - '2'
+worked_example:
+  steps:
+  - code: by.get(dept, 0) + hours
+    explain: Running total per dept.
+rubric: null

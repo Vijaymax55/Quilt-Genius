@@ -1,0 +1,27 @@
+id: m5.pd.09
+type: choose_shape
+module: M5
+topic: m5_pandas
+difficulty: 2
+prompt: You have a 50,000-row CSV export and need average order value per month, plus a quick look at the biggest
+  customers. Which is the best fit?
+choices:
+- The csv module and dictionaries
+- 'pandas: read_csv, then groupby'
+- Open it in a text editor and add it up
+answer: 1
+rubric: solo_justification
+model_answer: pandas, because with tens of thousands of rows and several group-by questions, read_csv and groupby
+  answer each in a line, and you can sort and look at the table easily.
+hints:
+  conceptual: Think about the size and how many questions you have.
+  locational: Grouping and averaging are what pandas is built for.
+  specific: read_csv then groupby('month')['value'].mean().
+questions:
+- ask: Which pandas method totals or averages per group?
+  accept:
+  - groupby
+worked_example:
+  steps:
+  - code: df.groupby("month")["value"].mean()
+    explain: Average per month.

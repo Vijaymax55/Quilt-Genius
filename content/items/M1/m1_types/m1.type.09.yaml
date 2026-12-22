@@ -1,0 +1,38 @@
+id: m1.type.09
+type: fix_defect
+module: M1
+topic: m1_types
+difficulty: 1
+prompt: The form gives the two amounts as text. This should print their sum, 150, but prints 10050. Fix it.
+starter: |
+  a = "100"
+  b = "50"
+  print(a + b)
+solution: |
+  a = "100"
+  b = "50"
+  print(int(a) + int(b))
+tests:
+- name: t1
+  description: prints 150
+  setup: ''
+  check: __stdout__.strip()
+  expect: '150'
+hints:
+  conceptual: Text + text joins the characters.
+  locational: Both values are text because of the quotes.
+  specific: Convert both to numbers before adding.
+questions:
+- ask: What type are a and b?
+  accept:
+  - str
+  - text
+  - string
+- ask: What converts text to a whole number?
+  accept:
+  - int
+worked_example:
+  steps:
+  - code: int("100") + int("50")
+    explain: '150'
+rubric: null

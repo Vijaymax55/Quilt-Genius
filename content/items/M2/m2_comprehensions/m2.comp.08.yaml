@@ -1,0 +1,41 @@
+id: m2.comp.08
+type: write_code
+module: M2
+topic: m2_comprehensions
+difficulty: 2
+prompt: '`emails` is a list of addresses. Make `domains` a list of the part after `@` for each, in lower case.'
+starter: |
+  # emails is already defined
+solution: |
+  domains = [e.split('@')[1].lower() for e in emails]
+tests:
+- name: t1
+  description: two emails
+  setup: emails = ['a@X.com', 'b@y.org']
+  check: domains
+  expect:
+  - x.com
+  - y.org
+- name: t2
+  description: none
+  setup: emails = []
+  check: domains
+  expect: []
+hints:
+  conceptual: One output for each input means a list comprehension with no filter.
+  locational: split('@') gives two parts; you want the second.
+  specific: Take part [1] of the split and make it lower case.
+questions:
+- ask: Which part of the split is the domain?
+  accept:
+  - '1'
+  - '[1]'
+  - second
+- ask: Which method makes lower case?
+  accept:
+  - lower
+worked_example:
+  steps:
+  - code: '"a@X.com".split("@")[1]'
+    explain: '''X.com'''
+rubric: null

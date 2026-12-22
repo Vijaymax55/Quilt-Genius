@@ -1,0 +1,27 @@
+id: m9.rev.08
+type: choose_shape
+module: M9
+topic: m9_review
+difficulty: 2
+prompt: An AI's function to remove duplicate emails returns the right emails, but in a different order each time.
+  Your requirement said 'keep the first-seen order'. What is the most likely cause?
+choices:
+- It used list(set(emails))
+- It used a loop with a seen set
+- It used sorted()
+answer: 0
+rubric: solo_justification
+model_answer: It probably used list(set(emails)), because a set does not keep order, so the duplicates are removed
+  but the first-seen order is lost.
+hints:
+  conceptual: Which tool removes duplicates but forgets order?
+  locational: sorted would give a fixed order, not a changing one.
+  specific: set has no order.
+questions:
+- ask: Does a set keep order?
+  accept:
+  - 'no'
+worked_example:
+  steps:
+  - code: list(dict.fromkeys(emails))
+    explain: Removes repeats, keeps order.

@@ -1,0 +1,44 @@
+id: m6.try.10
+type: write_code
+module: M6
+topic: m6_try_except
+difficulty: 2
+prompt: Write `read_config(path)` that returns the file's text, or the text `'{}'` if the file does not exist.
+starter: |
+  def read_config(path):
+      pass
+solution: |
+  def read_config(path):
+      try:
+          with open(path) as f:
+              return f.read()
+      except FileNotFoundError:
+          return '{}'
+tests:
+- name: t1
+  description: file exists
+  setup: 'open(''c.txt'', ''w'').write(''{"a": 1}'')'
+  check: read_config('c.txt')
+  expect: '{"a": 1}'
+- name: t2
+  description: file missing
+  setup: ''
+  check: read_config('nope.txt')
+  expect: '{}'
+hints:
+  conceptual: Opening a missing file raises a specific error.
+  locational: Catch FileNotFoundError, not everything.
+  specific: Return '{}' from the except block.
+questions:
+- ask: Which error is raised for a missing file?
+  accept:
+  - FileNotFoundError
+- ask: What should be returned then?
+  accept:
+  - '''{}'''
+  - '{}'
+worked_example:
+  steps:
+  - code: 'except FileNotFoundError:'
+    explain: Only a missing file.
+rubric: null

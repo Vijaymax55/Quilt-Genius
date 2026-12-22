@@ -1,0 +1,33 @@
+id: m0.nb.10
+type: predict_output
+module: M0
+topic: m0_scripts_notebooks
+difficulty: 2
+prompt: This runs as a script. What does it print?
+code: |
+  x = 3
+  print("x is", x)
+  x + 10
+  x = x + 10
+  print("now", x)
+answer: |-
+  x is 3
+  now 13
+hints:
+  conceptual: Only print lines produce output in a script.
+  locational: Line 3 works out 13 but does not keep it; line 4 does.
+  specific: Line 3 works out a value and throws it away; line 4 stores it.
+questions:
+- ask: Does line 3 change x?
+  accept:
+  - 'no'
+- ask: What is x after line 4?
+  accept:
+  - '13'
+worked_example:
+  steps:
+  - code: x + 10
+    explain: Worked out, not stored.
+  - code: x = x + 10
+    explain: 'Stored: x is now 13.'
+rubric: null

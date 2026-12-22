@@ -1,0 +1,29 @@
+id: m4.par.09
+type: choose_shape
+module: M4
+topic: m4_params
+difficulty: 1
+prompt: A function sends a report. Most of the time it goes to 'team@company.com', but sometimes to someone else.
+  How should `to` be set up?
+choices:
+- 'Always require it: send(report, to)'
+- 'Give it a default: send(report, to=''team@company.com'')'
+- Hard-code the address inside the function
+answer: 1
+rubric: solo_justification
+model_answer: A default of team@company.com, because the usual case then needs no extra argument while the occasional
+  other address can still be passed in; hard-coding would make that impossible.
+hints:
+  conceptual: Defaults suit a value that is usually the same.
+  locational: Which option still lets you change the address?
+  specific: A default is used only when no address is given.
+questions:
+- ask: Can a default be overridden?
+  accept:
+  - 'yes'
+worked_example:
+  steps:
+  - code: send(r)
+    explain: Uses the default.
+  - code: send(r, to="ceo@...")
+    explain: Overrides it.

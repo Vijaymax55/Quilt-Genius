@@ -1,0 +1,27 @@
+id: m5.date.cg
+type: explain_plain
+module: M5
+topic: m5_dates
+difficulty: 3
+prompt: Explain what this code produces and how.
+comprehension_gate: true
+code: |
+  from datetime import date, timedelta
+  today = date.today()
+  start = today - timedelta(days=today.weekday())
+  week = [start + timedelta(days=i) for i in range(5)]
+rubric: solo_explain
+model_answer: 'It builds the list of this week''s five working days: it steps back from today to Monday using weekday(),
+  then adds 0 to 4 days to get Monday to Friday.'
+hints:
+  conceptual: Say what week contains.
+  locational: What does today.weekday() count?
+  specific: Monday is 0, so subtracting it lands on Monday.
+questions:
+- ask: Which day is start?
+  accept:
+  - Monday
+worked_example:
+  steps:
+  - code: today - timedelta(days=today.weekday())
+    explain: This week's Monday.

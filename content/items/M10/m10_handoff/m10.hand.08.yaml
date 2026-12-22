@@ -1,0 +1,58 @@
+id: m10.hand.08
+type: write_spec
+module: M10
+topic: m10_handoff
+difficulty: 3
+prompt: 'Finance wants a function `reminder_due(days_overdue, reminders_sent)` for the invoice bot. Write the request
+  you would give an engineer (or an AI): what it returns, the rules and the edge cases. The checks below show the
+  cases it must handle.'
+solution: |
+  def reminder_due(days_overdue, reminders_sent):
+      if days_overdue < 7 or reminders_sent >= 3:
+          return False
+      return days_overdue >= 7 * (reminders_sent + 1)
+hints:
+  conceptual: Say exactly when a reminder is due and when it must stop.
+  locational: What happens at exactly 7 days? After 3 reminders?
+  specific: 'One reminder per full week overdue: due at 7, 14 and 21 days; never more than 3; never before 7 days.'
+questions:
+- ask: When is the first reminder due?
+  accept:
+  - 7 days
+  - at 7 days
+  - '7'
+- ask: What is the most reminders allowed?
+  accept:
+  - '3'
+  - three
+worked_example:
+  steps:
+  - code: Returns True or False. Due at 7, 14 and 21 days overdue. Never before 7 days, never more than 3 reminders.
+    explain: Each sentence is one rule a check tests.
+rubric: null
+tests:
+- name: t1
+  description: not yet overdue a week
+  setup: ''
+  check: reminder_due(6, 0)
+  expect: false
+- name: t2
+  description: first at 7 days
+  setup: ''
+  check: reminder_due(7, 0)
+  expect: true
+- name: t3
+  description: second needs 14 days
+  setup: ''
+  check: reminder_due(10, 1)
+  expect: false
+- name: t4
+  description: second at 14
+  setup: ''
+  check: reminder_due(14, 1)
+  expect: true
+- name: t5
+  description: stops after three
+  setup: ''
+  check: reminder_due(60, 3)
+  expect: false

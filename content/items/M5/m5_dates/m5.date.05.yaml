@@ -1,0 +1,35 @@
+id: m5.date.05
+type: find_defect
+module: M5
+topic: m5_dates
+difficulty: 2
+prompt: This script stops with an error. Which line fails, and why?
+code: |
+  from datetime import datetime
+  when = datetime.strptime("2026-07-14", "%d-%m-%Y")
+  print(when)
+traceback: |-
+  Traceback (most recent call last):
+    File "when.py", line 2, in <module>
+      when = datetime.strptime("2026-07-14", "%d-%m-%Y")
+  ValueError: time data '2026-07-14' does not match format '%d-%m-%Y'
+defect_line: 2
+rubric: solo_reason
+model_answer: Line 2 reads '2026-07-14' with the pattern %d-%m-%Y, which expects the day first, but the text starts
+  with the year, so Python raises a ValueError; the pattern should be %Y-%m-%d.
+hints:
+  conceptual: strptime needs the pattern to match the text exactly.
+  locational: Which part of the text comes first?
+  specific: The text is year-month-day, the pattern is day-month-year.
+questions:
+- ask: What comes first in the text?
+  accept:
+  - year
+  - '2026'
+- ask: What pattern matches it?
+  accept:
+  - '%Y-%m-%d'
+worked_example:
+  steps:
+  - code: datetime.strptime(s, "%Y-%m-%d")
+    explain: Matches 2026-07-14.

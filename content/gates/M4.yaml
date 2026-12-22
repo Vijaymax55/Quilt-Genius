@@ -15,3 +15,59 @@ items:
   answer: |-
     33.0
     30.0
+- id: m4.gate.02
+  type: write_code
+  module: M4
+  topic: m4_builtins
+  difficulty: 3
+  prompt: 'Write `summary(scores, pass_mark=50)` that returns a pair: how many scores are at or above the pass mark,
+    and the highest score.'
+  starter: |
+    def summary(scores, pass_mark=50):
+        pass
+  solution: |
+    def summary(scores, pass_mark=50):
+        passed = sum(1 for s in scores if s >= pass_mark)
+        return passed, max(scores)
+  tests:
+  - name: t1
+    description: default pass mark
+    setup: ''
+    check: summary([40, 50, 90])
+    expect:
+    - 2
+    - 90
+  - name: t2
+    description: custom pass mark
+    setup: ''
+    check: summary([40, 50, 90], pass_mark=60)
+    expect:
+    - 1
+    - 90
+  - name: t3
+    description: one score
+    setup: ''
+    check: summary([10])
+    expect:
+    - 0
+    - 10
+  rubric: null
+- id: m4.gate.03
+  type: predict_output
+  module: M4
+  topic: m4_return_print
+  difficulty: 2
+  prompt: What does this print?
+  code: |
+    def bonus(sales, rate=0.05):
+        if sales > 1000:
+            return sales * rate
+        print("no bonus")
+
+    a = bonus(2000)
+    b = bonus(500)
+    print(a, b)
+  answer: |-
+    no bonus
+    100.0 None
+  rubric: null

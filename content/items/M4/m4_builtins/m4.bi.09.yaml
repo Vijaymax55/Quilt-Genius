@@ -1,0 +1,39 @@
+id: m4.bi.09
+type: write_code
+module: M4
+topic: m4_builtins
+difficulty: 2
+prompt: '`names` and `ages` are lists of the same length. Build `people`: a dictionary from name to age.'
+starter: |
+  # names and ages are already defined
+solution: |
+  people = dict(zip(names, ages))
+tests:
+- name: t1
+  description: two people
+  setup: names = ['Ana', 'Ben']; ages = [31, 27]
+  check: people
+  expect:
+    Ana: 31
+    Ben: 27
+- name: t2
+  description: empty
+  setup: names = []; ages = []
+  check: people
+  expect: {}
+hints:
+  conceptual: zip pairs the lists item by item.
+  locational: dict( ) can build a dictionary from pairs.
+  specific: dict(zip(names, ages)).
+questions:
+- ask: Which built-in pairs two lists?
+  accept:
+  - zip
+- ask: What turns pairs into a dictionary?
+  accept:
+  - dict
+worked_example:
+  steps:
+  - code: dict([('a', 1)])
+    explain: '{''a'': 1}'
+rubric: null

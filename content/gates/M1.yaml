@@ -14,3 +14,31 @@ items:
     label = f"{count} items"
     print(label, total)
   answer: 44 items 10.0
+- id: m1.gate.02
+  type: predict_output
+  module: M1
+  topic: m1_variables
+  difficulty: 2
+  prompt: What does this print?
+  code: |
+    units = 40
+    price = 2.5
+    units = units - 15
+    label = "Left: " + str(units)
+    print(label, units * price)
+  answer: 'Left: 25 62.5'
+  rubric: null
+- id: m1.gate.03
+  type: predict_output
+  module: M1
+  topic: m1_strings
+  difficulty: 2
+  prompt: What does this print?
+  code: |
+    code = "ab-1234"
+    part = code[3:5]
+    n = int(part) * 2
+    code = code.upper()
+    print(code, n)
+  answer: AB-1234 24
+  rubric: null

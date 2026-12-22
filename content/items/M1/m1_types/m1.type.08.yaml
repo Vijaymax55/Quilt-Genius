@@ -1,0 +1,34 @@
+id: m1.type.08
+type: trace_state
+module: M1
+topic: m1_types
+difficulty: 2
+prompt: Fill in the values after the last line has run.
+code: |
+  a = "12"
+  b = int(a) + 3
+  c = str(b) + "0"
+  d = int(c) // 10
+hints:
+  conceptual: Track the type as well as the value on each line.
+  locational: c is text, so + joins rather than adds.
+  specific: c is text, so + sticks a zero on the end; then convert back and divide by ten.
+questions:
+- ask: What is b?
+  accept:
+  - '15'
+- ask: What is d?
+  accept:
+  - '15'
+worked_example:
+  steps:
+  - code: str(b) + "0"
+    explain: '''150'', joined as text.'
+  - code: int(c) // 10
+    explain: '15'
+trace:
+  after_line: 4
+  vars:
+    b: '15'
+    d: '15'
+rubric: null

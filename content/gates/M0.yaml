@@ -20,3 +20,41 @@ items:
   defect_line: 4
   rubric: solo_reason
   model_answer: Line 4 divides by teams, which is 0, and Python cannot divide by zero.
+- id: m0.gate.02
+  type: find_defect
+  module: M0
+  topic: m0_error_anatomy
+  difficulty: 2
+  prompt: This script stops with an error. Which line fails, and why?
+  code: |
+    stock = 50
+    sold = int("7")
+    left = stock - sold
+    print("Left:", lef)
+  traceback: |-
+    Traceback (most recent call last):
+      File "stock.py", line 4, in <module>
+        print("Left:", lef)
+    NameError: name 'lef' is not defined
+  defect_line: 4
+  rubric: solo_reason
+  model_answer: Line 4 prints lef, which was never defined; the variable is called left, so Python raises a NameError.
+- id: m0.gate.03
+  type: find_defect
+  module: M0
+  topic: m0_error_anatomy
+  difficulty: 2
+  prompt: This script stops with an error. Which line fails, and why?
+  code: |
+    names = ["Kim", "Lee", "Max"]
+    picked = 3
+    print("Picked", names[picked])
+  traceback: |-
+    Traceback (most recent call last):
+      File "pick.py", line 3, in <module>
+        print("Picked", names[picked])
+    IndexError: list index out of range
+  defect_line: 3
+  rubric: solo_reason
+  model_answer: Line 3 asks for position 3, but a three-item list only has positions 0, 1 and 2, so Python raises
+    an IndexError.

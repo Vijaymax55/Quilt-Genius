@@ -1,0 +1,27 @@
+id: m6.exc.06
+type: predict_output
+module: M6
+topic: m6_exceptions
+difficulty: 1
+prompt: What does this print? (It prints the name of the error that happens.)
+code: |
+  try:
+      [1, 2, 3][3]
+  except Exception as e:
+      print(type(e).__name__)
+answer: IndexError
+hints:
+  conceptual: Lists raise one specific error for a missing position.
+  locational: The list has positions 0 to 2.
+  specific: The list was asked for a position past its end.
+questions:
+- ask: Which error is raised?
+  accept:
+  - IndexError
+worked_example:
+  steps:
+  - code: 'except Exception as e:'
+    explain: Catches it so we can see its name.
+  - code: type(e).__name__
+    explain: The error's name.
+rubric: null

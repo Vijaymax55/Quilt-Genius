@@ -1,0 +1,36 @@
+id: m8.tog.04
+type: predict_output
+module: M8
+topic: m8_together
+difficulty: 3
+prompt: What does this print?
+code: |
+  import json, csv, io
+  cfg = json.loads('{"min": 100}')
+  data = "id,amount\nA,50\nB,150\nC,abc\nD,300\n"
+  big, bad = [], []
+  for r in csv.DictReader(io.StringIO(data)):
+      try:
+          if float(r["amount"]) >= cfg["min"]:
+              big.append(r["id"])
+      except ValueError:
+          bad.append(r["id"])
+  print(big, bad)
+answer: '[''B'', ''D''] [''C'']'
+hints:
+  conceptual: Read the settings, then each row, handling bad values.
+  locational: C's amount is not a number.
+  specific: B and D are at least 100.
+questions:
+- ask: Which ids are big?
+  accept:
+  - B and D
+  - '[''B'', ''D'']'
+- ask: Which id is bad?
+  accept:
+  - C
+worked_example:
+  steps:
+  - code: 'except ValueError:'
+    explain: Record the bad row and carry on.
+rubric: null

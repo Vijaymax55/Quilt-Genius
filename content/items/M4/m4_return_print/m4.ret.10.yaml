@@ -1,0 +1,27 @@
+id: m4.ret.10
+type: choose_shape
+module: M4
+topic: m4_return_print
+difficulty: 1
+prompt: You are writing `clean(name)` that other code will use before saving names to a database. What should it
+  do with the cleaned name?
+choices:
+- print it
+- return it
+- both print and return it every time
+answer: 1
+rubric: solo_justification
+model_answer: Return it, because the other code needs the cleaned value to save; printing only shows it on screen,
+  and printing on every call would clutter the output of every program that uses it.
+hints:
+  conceptual: 'Who needs the cleaned name: a person or other code?'
+  locational: The value has to go into the database.
+  specific: Only return gives code the value.
+questions:
+- ask: Does printing give the value to the caller?
+  accept:
+  - 'no'
+worked_example:
+  steps:
+  - code: saved = clean(raw)
+    explain: Needs a returned value.

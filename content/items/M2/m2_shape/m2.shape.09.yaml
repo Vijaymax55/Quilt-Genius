@@ -1,0 +1,33 @@
+id: m2.shape.09
+type: trace_state
+module: M2
+topic: m2_shape
+difficulty: 3
+prompt: Fill in the values after the last line has run.
+code: |
+  orders = [{"id": 1, "items": ["pen", "pad"]}, {"id": 2, "items": ["pen"]}]
+  n_orders = len(orders)
+  n_items = sum(len(o["items"]) for o in orders)
+  pens = sum(o["items"].count("pen") for o in orders)
+hints:
+  conceptual: 'A list of dictionaries: each dictionary is one order.'
+  locational: Count orders, then the items in each.
+  specific: Count the dictionaries, then the items inside each, then how often pen appears.
+questions:
+- ask: How many orders?
+  accept:
+  - '2'
+- ask: How many pens?
+  accept:
+  - '2'
+worked_example:
+  steps:
+  - code: o["items"]
+    explain: The list inside one order.
+trace:
+  after_line: 4
+  vars:
+    n_orders: '2'
+    n_items: '3'
+    pens: '2'
+rubric: null

@@ -1,0 +1,56 @@
+id: m6.test.06
+type: write_code
+module: M6
+topic: m6_tests
+difficulty: 2
+prompt: 'Write `test_clean()` that checks a function `clean(s)` (already defined) with three asserts: `'' Ana ''`
+  gives `''Ana''`, `''BEN''` gives `''Ben''`, and `''''` gives `''''`. It should return True if all pass.'
+starter: |
+  # clean is already defined
+  def test_clean():
+      pass
+solution: |
+  def test_clean():
+      assert clean(' Ana ') == 'Ana'
+      assert clean('BEN') == 'Ben'
+      assert clean('') == ''
+      return True
+tests:
+- name: t1
+  description: passes with a correct clean
+  setup: |-
+    def clean(s):
+        return s.strip().title()
+  check: test_clean()
+  expect: true
+- name: t2
+  description: fails with a broken clean
+  setup: |-
+    def clean(s):
+        return s.strip()
+    def raises(f, *a):
+        try:
+            f(*a)
+        except Exception as e:
+            return type(e).__name__
+        return None
+  check: raises(test_clean)
+  expect: AssertionError
+hints:
+  conceptual: Each assert checks one case.
+  locational: A normal case, a case change and an empty edge case.
+  specific: Write three assert lines, then return True.
+questions:
+- ask: How many cases?
+  accept:
+  - '3'
+  - three
+- ask: What should '' give?
+  accept:
+  - ''''''
+  - empty
+worked_example:
+  steps:
+  - code: assert clean(" Ana ") == "Ana"
+    explain: One case.
+rubric: null

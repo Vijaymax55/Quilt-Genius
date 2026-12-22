@@ -1,0 +1,44 @@
+id: m5.json.08
+type: write_code
+module: M5
+topic: m5_json
+difficulty: 2
+prompt: Write `save_settings(path, settings)` that saves the dictionary `settings` to `path` as JSON.
+starter: |
+  import json
+
+  def save_settings(path, settings):
+      pass
+solution: |
+  import json
+
+  def save_settings(path, settings):
+      with open(path, 'w') as f:
+          json.dump(settings, f)
+tests:
+- name: t1
+  description: round trip
+  setup: import json
+  check: '(save_settings(''s.json'', {''a'': 1, ''b'': [2]}), json.load(open(''s.json'')))[1]'
+  expect:
+    a: 1
+    b:
+    - 2
+hints:
+  conceptual: json.dump writes data into an open file.
+  locational: Open the file for writing first.
+  specific: json.dump(settings, f).
+questions:
+- ask: Which mode opens for writing?
+  accept:
+  - w
+  - '''w'''
+- ask: Which function writes JSON to a file?
+  accept:
+  - json.dump
+  - dump
+worked_example:
+  steps:
+  - code: json.dump(d, f)
+    explain: Data out to the file.
+rubric: null

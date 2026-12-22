@@ -1,0 +1,33 @@
+id: m7.sec.09
+type: trace_state
+module: M7
+topic: m7_secrets
+difficulty: 2
+prompt: Fill in the values after the last line has run.
+code: |
+  gitignore = [".venv/", ".env", "__pycache__/", "*.log"]
+  files = [".env", "main.py", "app.log", "README.md"]
+  hidden = [f for f in files if f in gitignore or (f.endswith(".log") and "*.log" in gitignore)]
+  n_hidden = len(hidden)
+  n_shared = len(files) - n_hidden
+hints:
+  conceptual: .gitignore lists files that should never be committed.
+  locational: .env is listed by name; *.log covers app.log.
+  specific: Two are kept out, two are shared.
+questions:
+- ask: Is .env committed?
+  accept:
+  - 'no'
+- ask: How many files are shared?
+  accept:
+  - '2'
+worked_example:
+  steps:
+  - code: '".env" in gitignore'
+    explain: Kept out of the repository.
+trace:
+  after_line: 5
+  vars:
+    n_hidden: '2'
+    n_shared: '2'
+rubric: null

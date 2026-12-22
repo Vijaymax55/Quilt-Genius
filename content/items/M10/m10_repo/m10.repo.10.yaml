@@ -1,0 +1,32 @@
+id: m10.repo.10
+type: find_defect
+module: M10
+topic: m10_repo
+difficulty: 2
+prompt: This README belongs to the invoice-bot project above (whose entry point is main.py). Which line is wrong,
+  and why?
+code: |
+  # README.md
+  ## Running
+  1. pip install -r requirements.txt
+  2. cp .env.example .env and fill it in
+  3. python run.py
+defect_line: 5
+rubric: solo_reason
+model_answer: Line 5 tells people to run run.py, but the project's entry point is main.py, so anyone following the
+  README gets 'No such file'; the README is out of date and should say python main.py.
+hints:
+  conceptual: Documentation goes out of date when code changes.
+  locational: Compare step 3 with the files in the project.
+  specific: There is no run.py; the entry point is main.py.
+questions:
+- ask: Which file actually starts the project?
+  accept:
+  - main.py
+- ask: Which line is wrong?
+  accept:
+  - '5'
+worked_example:
+  steps:
+  - code: python main.py
+    explain: Matches the real entry point.

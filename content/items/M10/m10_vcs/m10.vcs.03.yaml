@@ -1,0 +1,28 @@
+id: m10.vcs.03
+type: choose_shape
+module: M10
+topic: m10_vcs
+difficulty: 2
+prompt: What is a pull request (PR)?
+choices:
+- A request to download the code
+- A proposal to merge a branch's changes into the main version, where others can review and comment first
+- A bug report
+answer: 1
+rubric: solo_justification
+model_answer: A pull request proposes merging a branch into the main version and is where colleagues review the
+  change, discuss it and approve it before it goes in.
+hints:
+  conceptual: It is where review happens.
+  locational: It is about merging changes.
+  specific: Someone asks for their branch to be pulled in.
+questions:
+- ask: Where does review happen?
+  accept:
+  - pull request
+  - PR
+  - the pull request
+worked_example:
+  steps:
+  - code: Commit, branch, PR, merge
+    explain: The basic vocabulary.

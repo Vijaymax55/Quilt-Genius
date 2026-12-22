@@ -1,0 +1,30 @@
+id: m4.def.05
+type: predict_output
+module: M4
+topic: m4_define_call
+difficulty: 1
+prompt: What does this print?
+code: |
+  def area(w, h):
+      return w * h
+
+  a = area(3, 4)
+  b = area(a, 2)
+  print(a, b)
+answer: 12 24
+hints:
+  conceptual: A call is replaced by the value it returns.
+  locational: The second call uses the result of the first.
+  specific: area(3, 4) is 12, area(12, 2) is 24.
+questions:
+- ask: What is a?
+  accept:
+  - '12'
+- ask: What is b?
+  accept:
+  - '24'
+worked_example:
+  steps:
+  - code: area(a, 2)
+    explain: Uses 12 as w.
+rubric: null

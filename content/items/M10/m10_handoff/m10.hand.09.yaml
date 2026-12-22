@@ -1,0 +1,27 @@
+id: m10.hand.09
+type: explain_plain
+module: M10
+topic: m10_handoff
+difficulty: 3
+prompt: Explain the choice the engineer is offering you.
+code: |
+  Engineer: "We could fix it in the template in an hour, but the real cause is that the
+  API returns totals in pence. Fixing it there takes two days but fixes the export too."
+rubric: solo_explain
+model_answer: 'The engineer is offering a choice: a quick one-hour fix in the email template that only hides the
+  problem in one place, or a two-day fix at the source, the API''s totals in pence, which also fixes the export;
+  the second costs more but solves it everywhere.'
+hints:
+  conceptual: Say what the two options are and the trade-off.
+  locational: Which option fixes the cause?
+  specific: Quick and local versus slower and complete.
+questions:
+- ask: Which option also fixes the export?
+  accept:
+  - the two-day fix
+  - fixing the API
+  - the second
+worked_example:
+  steps:
+  - code: Symptom vs cause
+    explain: The trade-off to decide.

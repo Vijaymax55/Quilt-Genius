@@ -1,0 +1,32 @@
+id: m2.ts.05
+type: predict_output
+module: M2
+topic: m2_tuples_sets
+difficulty: 1
+prompt: What does this print?
+code: |
+  tags = {"urgent", "finance", "urgent", "q3"}
+  print(len(tags))
+  print("urgent" in tags)
+  tags.add("finance")
+  print(len(tags))
+answer: |-
+  3
+  True
+  3
+hints:
+  conceptual: A set keeps only one copy of each value.
+  locational: Count the different values, not the written ones.
+  specific: urgent appears twice but is stored once; adding finance again changes nothing.
+questions:
+- ask: How many different tags?
+  accept:
+  - '3'
+- ask: Does adding finance again change the size?
+  accept:
+  - 'no'
+worked_example:
+  steps:
+  - code: '{"urgent", "urgent"}'
+    explain: Stored once.
+rubric: null

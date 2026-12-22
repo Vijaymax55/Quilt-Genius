@@ -1,0 +1,33 @@
+id: m3.cond.04
+type: predict_output
+module: M3
+topic: m3_conditionals
+difficulty: 1
+prompt: What does this print?
+code: |
+  temp = 18
+  if temp > 25:
+      print("hot")
+  elif temp > 15:
+      print("mild")
+  else:
+      print("cold")
+answer: mild
+hints:
+  conceptual: Python checks each condition from the top and runs only the first one that is true.
+  locational: 18 is not over 25. Is it over 15?
+  specific: The elif matches, so the else never runs.
+questions:
+- ask: Is 18 > 25?
+  accept:
+  - 'no'
+  - 'False'
+- ask: Which branch runs?
+  accept:
+  - mild
+  - elif
+worked_example:
+  steps:
+  - code: 'elif temp > 15:'
+    explain: The first true test wins.
+rubric: null

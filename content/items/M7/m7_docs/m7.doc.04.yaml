@@ -1,0 +1,29 @@
+id: m7.doc.04
+type: predict_output
+module: M7
+topic: m7_docs
+difficulty: 2
+prompt: What does this print?
+code: |
+  words = "a,b,,c".split(",")
+  print(words, len(words))
+  print("a,b,,c".split(",", 1))
+answer: |-
+  ['a', 'b', '', 'c'] 4
+  ['a', 'b,,c']
+hints:
+  conceptual: The docs say split(sep, maxsplit) splits at most maxsplit times.
+  locational: Two commas side by side give an empty string between them.
+  specific: With maxsplit 1 there are only two parts.
+questions:
+- ask: How many parts does the first split give?
+  accept:
+  - '4'
+- ask: How many with maxsplit=1?
+  accept:
+  - '2'
+worked_example:
+  steps:
+  - code: '"a,b,,c".split(",", 1)'
+    explain: '[''a'', ''b,,c'']'
+rubric: null

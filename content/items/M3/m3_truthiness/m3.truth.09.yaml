@@ -1,0 +1,37 @@
+id: m3.truth.09
+type: trace_state
+module: M3
+topic: m3_truthiness
+difficulty: 2
+prompt: Fill in the values after the last line has run.
+code: |
+  x = 12
+  in_range = 10 <= x <= 20
+  even = x % 2 == 0
+  both = in_range and even
+  either = x > 100 or even
+  neither = not (in_range or even)
+hints:
+  conceptual: 10 <= x <= 20 checks both bounds at once.
+  locational: 12 is in range and even.
+  specific: neither is not (True or True).
+questions:
+- ask: Is 12 in range?
+  accept:
+  - 'yes'
+  - 'True'
+- ask: What is neither?
+  accept:
+  - 'False'
+worked_example:
+  steps:
+  - code: 10 <= x <= 20
+    explain: Same as 10 <= x and x <= 20.
+trace:
+  after_line: 6
+  vars:
+    in_range: 'True'
+    both: 'True'
+    either: 'True'
+    neither: 'False'
+rubric: null

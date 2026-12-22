@@ -2,7 +2,7 @@
 {% block title %}Meet {{ pet.name }}{% endblock %}
 {% block main %}
 <div class="narrow" style="padding-top:48px;max-width:520px;text-align:center">
-  <div class="pet" data-state="proud" style="width:160px;height:160px">{{ pet_svg(pet.species) }}</div>
+  {{ pet_img(pet.species, "wave", 160) }}
   <h1>Meet {{ pet.name }}</h1>
   <p style="font-size:1.1rem">{{ line }}</p>
   <a class="btn" href="/learn" autofocus>Start the first question</a>

@@ -1,0 +1,32 @@
+id: m3.truth.10
+type: find_defect
+module: M3
+topic: m3_truthiness
+difficulty: 3
+prompt: This prints 'weekend again' on a Monday. Which line is wrong, and why?
+code: |
+  day = "sat"
+  if day == "sat" or "sun":
+      print("weekend")
+  day = "mon"
+  if day == "sat" or "sun":
+      print("weekend again")
+defect_line: 5
+rubric: solo_reason
+model_answer: Line 5 reads as (day == 'sat') or 'sun', and the text 'sun' is always true, so Monday is also treated
+  as the weekend; it should be day == 'sat' or day == 'sun' (or day in ('sat', 'sun')).
+hints:
+  conceptual: or joins two complete tests; a bare string on its own counts as true.
+  locational: Both if lines have the same problem, but the second shows it.
+  specific: The right side of or is just 'sun', which is always true.
+questions:
+- ask: Is the string "sun" true or false?
+  accept:
+  - 'True'
+- ask: Does Monday print 'weekend again'?
+  accept:
+  - 'yes'
+worked_example:
+  steps:
+  - code: day in ("sat", "sun")
+    explain: The test you meant.

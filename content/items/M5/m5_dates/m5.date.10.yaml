@@ -1,0 +1,29 @@
+id: m5.date.10
+type: choose_shape
+module: M5
+topic: m5_dates
+difficulty: 3
+prompt: A spreadsheet export has a 'due' column. Some rows say '03/04/2026' and the team is in the US. What should
+  you do before calculating days overdue?
+choices:
+- Assume day/month/year
+- Check how the export writes dates (ask or look for a day over 12), then parse with that pattern
+- Sort the text and use the order
+answer: 1
+rubric: solo_justification
+model_answer: Check the format first, because 03/04/2026 is 4 March in the US but 3 April in the UK, and parsing
+  with the wrong pattern gives silently wrong answers with no error.
+hints:
+  conceptual: The same text can mean two different dates.
+  locational: Is there any value with a first part over 12?
+  specific: Find out the format before choosing %m/%d/%Y or %d/%m/%Y.
+questions:
+- ask: What does 03/04/2026 mean in the US?
+  accept:
+  - 4 March
+  - March 4
+  - March
+worked_example:
+  steps:
+  - code: '%m/%d/%Y'
+    explain: US order.

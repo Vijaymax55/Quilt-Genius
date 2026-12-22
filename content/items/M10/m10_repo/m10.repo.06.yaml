@@ -1,0 +1,40 @@
+id: m10.repo.06
+type: choose_shape
+module: M10
+topic: m10_repo
+difficulty: 1
+prompt: |
+  What is `requirements.txt` for in this project?
+
+  invoice-bot/
+    README.md            # what it does and how to run it
+    requirements.txt     # requests==2.32.0, python-dotenv==1.0.1
+    .env.example         # INVOICE_API_URL=, SMTP_HOST=
+    main.py              # if __name__ == "__main__": run()
+    invoices/
+      fetch.py           # get_unpaid(): calls the invoice API
+      remind.py          # send_reminder(inv): builds and sends the email
+      templates/reminder.txt
+    tests/
+      test_remind.py
+choices:
+- It lists the business requirements
+- It lists the libraries (and versions) the project needs installed
+- It stores the API keys
+answer: 1
+rubric: solo_justification
+model_answer: It lists the libraries and versions the project needs, so anyone can install them with pip install
+  -r requirements.txt; keys belong in .env, not here.
+hints:
+  conceptual: It is read by pip, not by people writing specs.
+  locational: What do requests and python-dotenv have in common?
+  specific: They are libraries to install.
+questions:
+- ask: Which command uses it?
+  accept:
+  - pip install -r requirements.txt
+  - pip install -r
+worked_example:
+  steps:
+  - code: pip install -r requirements.txt
+    explain: Installs what is listed.

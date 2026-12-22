@@ -1,0 +1,1 @@
+A **repository** is a project's folder of files. Start with the **README** (what it does, how to run it), then find the **entry point**: the file people run, often with `if __name__ == "__main__":`. `requirements.txt` lists libraries to install, `.env.example` lists settings to fill in, and `tests/` shows what the authors check.

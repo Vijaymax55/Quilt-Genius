@@ -1,0 +1,32 @@
+id: m5.file.05
+type: predict_output
+module: M5
+topic: m5_files
+difficulty: 2
+prompt: What does this print?
+code: |
+  with open("log.txt", "w") as f:
+      f.write("start\n")
+  with open("log.txt", "a") as f:
+      f.write("more\n")
+  with open("log.txt", "w") as f:
+      f.write("reset\n")
+  print(open("log.txt").read().strip())
+answer: reset
+hints:
+  conceptual: '''a'' adds to the end; ''w'' wipes the file first.'
+  locational: The last open uses 'w'.
+  specific: Only the last write survives.
+questions:
+- ask: What does mode 'a' do?
+  accept:
+  - append
+  - adds to the end
+- ask: What is left in the file?
+  accept:
+  - reset
+worked_example:
+  steps:
+  - code: open(p, "w")
+    explain: Starts the file empty again.
+rubric: null

@@ -1,0 +1,30 @@
+id: m4.bi.02
+type: predict_output
+module: M4
+topic: m4_builtins
+difficulty: 2
+prompt: What does this print?
+code: |
+  print(list(range(5)))
+  print(list(range(2, 10, 3)))
+  print(list(range(5, 0, -2)))
+answer: |-
+  [0, 1, 2, 3, 4]
+  [2, 5, 8]
+  [5, 3, 1]
+hints:
+  conceptual: range(start, stop, step) stops before stop.
+  locational: 'Step 3 from 2: 2, 5, 8.'
+  specific: Counting down by 2 from 5.
+questions:
+- ask: Is 10 included?
+  accept:
+  - 'no'
+- ask: What is the last value going down?
+  accept:
+  - '1'
+worked_example:
+  steps:
+  - code: range(2, 10, 3)
+    explain: 2, 5, 8
+rubric: null

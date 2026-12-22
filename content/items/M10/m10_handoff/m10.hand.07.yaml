@@ -1,0 +1,31 @@
+id: m10.hand.07
+type: review_generated
+module: M10
+topic: m10_handoff
+difficulty: 1
+prompt: Which handover note should you not send to an engineer taking over the invoice bot?
+variants:
+- |
+  Runs daily from main.py. Settings in .env (see .env.example). Known issue: invoices with no email are skipped silently, ticket #41.
+- |
+  It mostly works. Ask around if anything breaks.
+- |
+  Entry point main.py; fetch.py calls the invoice API; remind.py sends emails. Tests in tests/. Open question: should reminders stop after 3 tries?
+defective: 1
+rubric: solo_review
+model_answer: The second, because it gives no entry point, settings, known issues or open questions, so the next
+  person has to rediscover everything; the other two tell them where to start and what to watch.
+hints:
+  conceptual: A handover should say where to start, how to run it and what is known to be wrong.
+  locational: Which note has none of that?
+  specific: '''Ask around'' is not information.'
+questions:
+- ask: Which note says nothing useful?
+  accept:
+  - the second
+  - '2'
+  - B
+worked_example:
+  steps:
+  - code: Entry point, settings, known issues
+    explain: A useful handover.

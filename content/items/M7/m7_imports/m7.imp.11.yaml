@@ -1,0 +1,29 @@
+id: m7.imp.11
+type: explain_plain
+module: M7
+topic: m7_imports
+difficulty: 2
+prompt: Explain what this code produces and how.
+code: |
+  import csv
+  import json
+  from pathlib import Path
+
+  rows = list(csv.DictReader(Path("in.csv").open()))
+  Path("out.json").write_text(json.dumps(rows, indent=2))
+rubric: solo_explain
+model_answer: 'It converts a CSV file to JSON: pathlib opens in.csv, csv turns each row into a dictionary, and json
+  writes the list of rows to out.json, nicely indented.'
+hints:
+  conceptual: Say what goes in and what comes out, then each import's job.
+  locational: Which module reads, which writes?
+  specific: csv reads rows, json writes them, pathlib handles the files.
+questions:
+- ask: What format is the output?
+  accept:
+  - JSON
+  - json
+worked_example:
+  steps:
+  - code: json.dumps(rows, indent=2)
+    explain: Readable JSON text.

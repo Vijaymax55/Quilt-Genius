@@ -1,0 +1,32 @@
+id: m0.interp.05
+type: predict_output
+module: M0
+topic: m0_interpreter
+difficulty: 1
+prompt: What does this print?
+code: |
+  print("Report")
+  print(3 + 4)
+  print("3 + 4")
+answer: |-
+  Report
+  7
+  3 + 4
+hints:
+  conceptual: Text in quotes is shown exactly; anything else is worked out first.
+  locational: 'Compare the second and third lines: one has quotes.'
+  specific: Line 2 prints the sum; line 3 prints the characters as typed.
+questions:
+- ask: What does line 2 print?
+  accept:
+  - '7'
+- ask: What does line 3 print?
+  accept:
+  - 3 + 4
+worked_example:
+  steps:
+  - code: print(3 + 4)
+    explain: Worked out first, so 7 is shown.
+  - code: print("3 + 4")
+    explain: In quotes, so shown exactly as written.
+rubric: null

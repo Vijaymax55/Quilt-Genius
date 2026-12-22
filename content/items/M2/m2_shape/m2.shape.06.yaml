@@ -1,0 +1,27 @@
+id: m2.shape.06
+type: choose_shape
+module: M2
+topic: m2_shape
+difficulty: 2
+prompt: A survey asks people to tick the topics they are interested in. You need to know which topics a person ticked
+  and whether they ticked 'finance'. Which fits best for one person's answers?
+choices:
+- A set of ticked topics
+- A list of every topic with True or False
+- A string of the topics joined by commas
+answer: 0
+rubric: solo_justification
+model_answer: A set of ticked topics, because each topic is ticked at most once, order does not matter, and the
+  main question is membership, which a set answers directly.
+hints:
+  conceptual: Each topic can be ticked once, in no particular order.
+  locational: The question 'did they tick finance?' is a membership check.
+  specific: Sets are built for membership.
+questions:
+- ask: Can a topic be ticked twice?
+  accept:
+  - 'no'
+worked_example:
+  steps:
+  - code: '"finance" in ticked'
+    explain: A set answers this directly.

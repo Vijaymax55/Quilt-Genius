@@ -1,0 +1,30 @@
+id: m5.date.09
+type: predict_output
+module: M5
+topic: m5_dates
+difficulty: 3
+prompt: What does this print?
+code: |
+  dates = ["2026-10-02", "2026-9-15", "2026-02-01"]
+  print(sorted(dates))
+  from datetime import date
+  print(sorted(date.fromisoformat(d) for d in ["2026-10-02", "2026-09-15"])[0])
+answer: |-
+  ['2026-02-01', '2026-10-02', '2026-9-15']
+  2026-09-15
+hints:
+  conceptual: Text sorts by characters, not by meaning.
+  locational: '''2026-9-15'' has no leading zero, so it sorts oddly.'
+  specific: 'Real dates sort correctly: September is before October.'
+questions:
+- ask: Which text comes last when sorted?
+  accept:
+  - 2026-9-15
+- ask: Which real date is earliest?
+  accept:
+  - '2026-09-15'
+worked_example:
+  steps:
+  - code: sorted(text)
+    explain: By characters, not dates.
+rubric: null

@@ -1,0 +1,39 @@
+id: m2.dict.09
+type: fix_defect
+module: M2
+topic: m2_dicts
+difficulty: 1
+prompt: '`price_of(menu, item)` should return 0 for an item not on the menu, but it crashes with KeyError. Fix it.'
+starter: |
+  def price_of(menu, item):
+      return menu[item]
+solution: |
+  def price_of(menu, item):
+      return menu.get(item, 0)
+tests:
+- name: t1
+  description: known item
+  setup: ''
+  check: 'price_of({''tea'': 2}, ''tea'')'
+  expect: 2
+- name: t2
+  description: unknown item
+  setup: ''
+  check: 'price_of({''tea'': 2}, ''soup'')'
+  expect: 0
+hints:
+  conceptual: Looking up a missing key with [ ] raises KeyError.
+  locational: You want a fallback value when the key is missing.
+  specific: get takes a default as its second argument.
+questions:
+- ask: What should a missing item cost?
+  accept:
+  - '0'
+- ask: Which method takes a default?
+  accept:
+  - get
+worked_example:
+  steps:
+  - code: menu.get("soup", 0)
+    explain: 0 instead of an error.
+rubric: null

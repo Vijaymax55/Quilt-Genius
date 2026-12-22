@@ -1,0 +1,36 @@
+id: m0.err.05
+type: find_defect
+module: M0
+topic: m0_error_anatomy
+difficulty: 1
+prompt: This script stops with an error. Which line fails, and why?
+code: |
+  items = ["pen", "pad"]
+  print("First:", items[0])
+  print("Third:", items[2])
+  print("Done")
+traceback: |-
+  Traceback (most recent call last):
+    File "report.py", line 3, in <module>
+      print("Third:", items[2])
+  IndexError: list index out of range
+defect_line: 3
+rubric: solo_reason
+model_answer: Line 3 asks for items[2], the third item, but the list only has two items (positions 0 and 1), so
+  Python raises an IndexError.
+hints:
+  conceptual: IndexError means you asked for a position the list does not have.
+  locational: The traceback names the line. Which position does it ask for?
+  specific: Positions start at 0, so a two-item list has positions 0 and 1 only.
+questions:
+- ask: How many items are in the list?
+  accept:
+  - '2'
+  - two
+- ask: What is the last valid position?
+  accept:
+  - '1'
+worked_example:
+  steps:
+  - code: items[2]
+    explain: Third position, but there are only two items.

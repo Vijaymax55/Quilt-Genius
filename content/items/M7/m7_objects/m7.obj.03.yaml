@@ -1,0 +1,29 @@
+id: m7.obj.03
+type: predict_output
+module: M7
+topic: m7_objects
+difficulty: 1
+prompt: What does this print?
+code: |
+  text = "  Quarterly Report  "
+  print(text.strip().lower().replace(" ", "_"))
+  print(type(text).__name__)
+answer: |-
+  quarterly_report
+  str
+hints:
+  conceptual: Strings are objects too; .strip() is a method call.
+  locational: Each method returns a new string, so calls can chain left to right.
+  specific: strip, then lower, then replace spaces.
+questions:
+- ask: What type is text?
+  accept:
+  - str
+- ask: What is the result of the chain?
+  accept:
+  - quarterly_report
+worked_example:
+  steps:
+  - code: text.strip().lower()
+    explain: Each call works on the previous result.
+rubric: null

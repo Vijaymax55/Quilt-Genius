@@ -1,0 +1,26 @@
+id: m0.nb.11
+type: explain_plain
+module: M0
+topic: m0_scripts_notebooks
+difficulty: 2
+prompt: Explain what this script shows when it runs and why that is useful.
+code: |
+  import csv
+  rows = list(csv.reader(open("sales.csv")))
+  print(len(rows), "rows")
+rubric: solo_explain
+model_answer: It opens the sales.csv file, reads every row into a list, and prints how many rows there are, so you
+  can check the file loaded completely before doing anything else.
+hints:
+  conceptual: Say what the program is for and what it shows.
+  locational: Line 2 builds a list; line 3 reports on it.
+  specific: It counts the rows it read from the file and prints that count.
+questions:
+- ask: What does the program print a count of?
+  accept:
+  - rows
+  - lines
+worked_example:
+  steps:
+  - code: len(rows)
+    explain: How many rows were read.

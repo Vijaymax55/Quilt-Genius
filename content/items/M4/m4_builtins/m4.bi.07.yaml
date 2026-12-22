@@ -1,0 +1,28 @@
+id: m4.bi.07
+type: predict_output
+module: M4
+topic: m4_builtins
+difficulty: 3
+prompt: What does this print?
+code: |
+  print(round(2.675, 2), round(7.5), round(8.5))
+  print(abs(-4), int("12") + 1)
+answer: |-
+  2.67 8 8
+  4 13
+hints:
+  conceptual: round to an even number at .5, and decimals are stored approximately.
+  locational: 7.5 rounds to 8, 8.5 rounds to 8.
+  specific: 2.675 is stored slightly below, so it rounds down.
+questions:
+- ask: What is round(8.5)?
+  accept:
+  - '8'
+- ask: What is abs(-4)?
+  accept:
+  - '4'
+worked_example:
+  steps:
+  - code: round(8.5)
+    explain: '8: halves go to the even number.'
+rubric: null

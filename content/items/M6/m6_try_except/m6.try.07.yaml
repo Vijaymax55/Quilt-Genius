@@ -1,0 +1,46 @@
+id: m6.try.07
+type: fix_defect
+module: M6
+topic: m6_try_except
+difficulty: 2
+prompt: '`ratio(a, b)` should return `None` when b is 0, but the bare except also hides a typo bug. Rewrite it to
+  catch only ZeroDivisionError and fix the typo.'
+starter: |
+  def ratio(a, b):
+      try:
+          return a / bb
+      except:
+          return None
+solution: |
+  def ratio(a, b):
+      try:
+          return a / b
+      except ZeroDivisionError:
+          return None
+tests:
+- name: t1
+  description: normal
+  setup: ''
+  check: ratio(6, 3)
+  expect: 2.0
+- name: t2
+  description: zero
+  setup: ''
+  check: ratio(1, 0)
+  expect: null
+hints:
+  conceptual: A bare except catches every error, including your own mistakes.
+  locational: bb is a typo, so a NameError happens every time and is hidden.
+  specific: Name the one error you expect, and fix bb.
+questions:
+- ask: Which error should be caught?
+  accept:
+  - ZeroDivisionError
+- ask: What is the typo?
+  accept:
+  - bb
+worked_example:
+  steps:
+  - code: 'except ZeroDivisionError:'
+    explain: Only the expected problem.
+rubric: null

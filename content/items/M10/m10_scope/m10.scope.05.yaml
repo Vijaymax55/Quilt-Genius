@@ -1,0 +1,27 @@
+id: m10.scope.05
+type: choose_shape
+module: M10
+topic: m10_scope
+difficulty: 1
+prompt: Which change is the most risky, even if it is small?
+choices:
+- Changing a button label
+- Changing how invoice totals are calculated
+- Adding a new help page
+answer: 1
+rubric: solo_justification
+model_answer: Changing how totals are calculated, because it touches money and every invoice, so a small mistake
+  becomes a large, hard-to-reverse problem across many customers.
+hints:
+  conceptual: Risk depends on what a mistake would break.
+  locational: Which change affects money?
+  specific: Totals touch every invoice.
+questions:
+- ask: Which change touches money?
+  accept:
+  - totals
+  - invoice totals
+worked_example:
+  steps:
+  - code: Reach, data, risk
+    explain: What drives cost.

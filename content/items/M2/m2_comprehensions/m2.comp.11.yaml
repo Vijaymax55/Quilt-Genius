@@ -1,0 +1,33 @@
+id: m2.comp.11
+type: review_generated
+module: M2
+topic: m2_comprehensions
+difficulty: 3
+prompt: You asked an AI for the names of customers whose balance is negative. Which version should you refuse, and
+  why?
+variants:
+- |
+  overdrawn = [c['name'] for c in customers if c['balance'] < 0]
+- |
+  overdrawn = [c['name'] for c in customers if c['balance'] <= 0]
+- |
+  overdrawn = []
+  for c in customers:
+      if c['balance'] < 0:
+          overdrawn.append(c['name'])
+defective: 1
+rubric: solo_review
+model_answer: Version 2 uses <= 0, so customers with a balance of exactly zero are wrongly listed as overdrawn;
+  the request was for negative balances only, which versions 1 and 3 check with < 0.
+hints:
+  conceptual: A comprehension and a loop can do the same job; compare what each keeps.
+  locational: Look closely at each comparison.
+  specific: One version also keeps a balance of exactly 0.
+questions:
+- ask: Is a balance of 0 negative?
+  accept:
+  - 'no'
+worked_example:
+  steps:
+  - code: if c['balance'] < 0
+    explain: Strictly below zero.

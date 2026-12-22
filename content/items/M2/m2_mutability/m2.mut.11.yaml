@@ -1,0 +1,34 @@
+id: m2.mut.11
+type: trace_state
+module: M2
+topic: m2_mutability
+difficulty: 2
+prompt: Fill in the values after the last line has run.
+code: |
+  a = [1, 2, 3]
+  b = a
+  c = a[:]
+  a.append(4)
+  nb = len(b)
+  nc = len(c)
+hints:
+  conceptual: a[:] makes a copy; b = a does not.
+  locational: Appending to a affects every name for that list.
+  specific: b is another name for a, so it sees the appended item; c was copied before it.
+questions:
+- ask: Is c a copy?
+  accept:
+  - 'yes'
+- ask: How many items does b have?
+  accept:
+  - '4'
+worked_example:
+  steps:
+  - code: c = a[:]
+    explain: A slice of everything is a copy.
+trace:
+  after_line: 6
+  vars:
+    nb: '4'
+    nc: '3'
+rubric: null

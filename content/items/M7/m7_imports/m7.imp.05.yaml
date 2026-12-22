@@ -1,0 +1,28 @@
+id: m7.imp.05
+type: predict_output
+module: M7
+topic: m7_imports
+difficulty: 2
+prompt: What does this print?
+code: |
+  from statistics import mean, median
+  xs = [3, 9, 4, 100]
+  print(mean(xs), median(xs))
+answer: 29 6.5
+hints:
+  conceptual: from module import name lets you use the name directly.
+  locational: median is the middle value; with four values it is the average of the middle two.
+  specific: 'Sorted: 3, 4, 9, 100.'
+questions:
+- ask: What is the median?
+  accept:
+  - '6.5'
+- ask: What is the mean?
+  accept:
+  - '29'
+  - '29.0'
+worked_example:
+  steps:
+  - code: median([3, 4, 9, 100])
+    explain: (4 + 9) / 2
+rubric: null

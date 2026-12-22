@@ -1,0 +1,48 @@
+id: m2.dict.08
+type: write_code
+module: M2
+topic: m2_dicts
+difficulty: 3
+prompt: '`people` is a list of `(name, city)` pairs. Build `by_city`: a dictionary from city to a list of names,
+  in order.'
+starter: |
+  # people is already defined
+  by_city = {}
+solution: |
+  by_city = {}
+  for name, city in people:
+      by_city.setdefault(city, []).append(name)
+tests:
+- name: t1
+  description: two cities
+  setup: people = [('Ana', 'Leeds'), ('Ben', 'York'), ('Cy', 'Leeds')]
+  check: by_city
+  expect:
+    Leeds:
+    - Ana
+    - Cy
+    York:
+    - Ben
+- name: t2
+  description: nobody
+  setup: people = []
+  check: by_city
+  expect: {}
+hints:
+  conceptual: 'Grouping: the city is the key, a list of names is the value.'
+  locational: The first time a city appears it needs an empty list.
+  specific: setdefault(city, []) gives the city's list, creating it if needed, and you append the name.
+questions:
+- ask: What is the key?
+  accept:
+  - city
+- ask: What is each value?
+  accept:
+  - list
+  - a list
+  - list of names
+worked_example:
+  steps:
+  - code: by_city.setdefault("Leeds", [])
+    explain: The Leeds list, created if new.
+rubric: null

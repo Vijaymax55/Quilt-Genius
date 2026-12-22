@@ -1,0 +1,28 @@
+id: m0.nb.08
+type: choose_shape
+module: M0
+topic: m0_scripts_notebooks
+difficulty: 1
+prompt: You have a new spreadsheet export and want to look at a few rows, try a total, then try it a different way.
+  Which fits best?
+choices:
+- A notebook
+- A scheduled script
+- A script you run from the terminal each time
+answer: 0
+rubric: solo_justification
+model_answer: 'A notebook, because you are exploring: you want to run a small piece, see the result straight away,
+  and change it, which cells allow.'
+hints:
+  conceptual: Think about whether you know the steps yet.
+  locational: You are trying things and looking at results.
+  specific: Notebooks show the value of each cell as you go.
+questions:
+- ask: Are you exploring or repeating?
+  accept:
+  - exploring
+  - explore
+worked_example:
+  steps:
+  - code: Exploring, looking at results
+    explain: Notebook

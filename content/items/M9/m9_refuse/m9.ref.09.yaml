@@ -1,0 +1,32 @@
+id: m9.ref.09
+type: find_defect
+module: M9
+topic: m9_refuse
+difficulty: 3
+prompt: An AI wrote this to 'fix an SSL error'. Which line should make you refuse it, and why?
+code: |
+  import requests
+  def get_rates():
+      r = requests.get("https://api.example.com/rates", verify=False)
+      return r.json()
+defect_line: 3
+rubric: solo_reason
+model_answer: Line 3 turns off certificate checking with verify=False, so the script would trust any server pretending
+  to be the API; refuse it and remove verify=False.
+hints:
+  conceptual: Some options quietly switch off safety checks.
+  locational: Which argument on line 3 looks unusual?
+  specific: verify=False turns off checking who the server is.
+questions:
+- ask: Which line is the problem?
+  accept:
+  - '3'
+- ask: What does verify=False disable?
+  accept:
+  - certificate checks
+  - security checks
+  - certificate checking
+worked_example:
+  steps:
+  - code: requests.get(url)
+    explain: Verification on by default.

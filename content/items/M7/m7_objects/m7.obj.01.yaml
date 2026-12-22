@@ -1,0 +1,35 @@
+id: m7.obj.01
+type: predict_output
+module: M7
+topic: m7_objects
+difficulty: 1
+prompt: What does this print?
+code: |
+  class Account:
+      def __init__(self, owner, balance=0):
+          self.owner = owner
+          self.balance = balance
+
+      def deposit(self, amount):
+          self.balance += amount
+
+  acc = Account("Ana", 50)
+  acc.deposit(25)
+  print(acc.owner, acc.balance)
+answer: Ana 75
+hints:
+  conceptual: A class is a template; Account(...) makes one object from it.
+  locational: __init__ runs when the object is made and stores owner and balance.
+  specific: deposit adds to this object's balance.
+questions:
+- ask: What is the balance after deposit?
+  accept:
+  - '75'
+- ask: Which method runs when the object is created?
+  accept:
+  - __init__
+worked_example:
+  steps:
+  - code: acc.deposit(25)
+    explain: self is acc, so acc.balance changes.
+rubric: null

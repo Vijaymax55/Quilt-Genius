@@ -1,0 +1,29 @@
+id: m10.hand.01
+type: choose_shape
+module: M10
+topic: m10_handoff
+difficulty: 1
+prompt: Which request can an engineer act on?
+choices:
+- The reminders are broken, please fix
+- 'Since Monday, reminders for invoices over 30 days overdue are not sent; invoice INV-2031 is an example; expected:
+  one email per week'
+- Can you look at the bot when you have time?
+answer: 1
+rubric: solo_justification
+model_answer: The second, because it says what is wrong, since when, gives a real example to check, and states what
+  should happen instead, so the engineer can reproduce and confirm the fix.
+hints:
+  conceptual: Good bug reports say what, when, an example and what you expected.
+  locational: Which one could the engineer reproduce?
+  specific: It names an invoice to test.
+questions:
+- ask: Which one names an example invoice?
+  accept:
+  - the second
+  - second
+  - '2'
+worked_example:
+  steps:
+  - code: What, when, example, expected
+    explain: A request someone can act on.

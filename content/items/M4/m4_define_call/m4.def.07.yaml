@@ -1,0 +1,36 @@
+id: m4.def.07
+type: find_defect
+module: M4
+topic: m4_define_call
+difficulty: 1
+prompt: This script stops with an error. Which line fails, and why?
+code: |
+  def total(prices):
+      return sum(prices)
+
+  print(total([3, 4]))
+  print(totals([5, 6]))
+traceback: |-
+  Traceback (most recent call last):
+    File "sum.py", line 5, in <module>
+      print(totals([5, 6]))
+  NameError: name 'totals' is not defined
+defect_line: 5
+rubric: solo_reason
+model_answer: Line 5 calls totals, but the function is named total, so Python raises a NameError; the call must
+  use the exact name that was defined.
+hints:
+  conceptual: NameError means Python does not know a name.
+  locational: Compare the name in the call with the def line.
+  specific: One extra letter makes it a different name.
+questions:
+- ask: Which name is unknown?
+  accept:
+  - totals
+- ask: What is the function called?
+  accept:
+  - total
+worked_example:
+  steps:
+  - code: total([5, 6])
+    explain: The defined name.

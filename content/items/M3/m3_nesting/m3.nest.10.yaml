@@ -1,0 +1,46 @@
+id: m3.nest.10
+type: fix_defect
+module: M3
+topic: m3_nesting
+difficulty: 2
+prompt: This should print each team and how many members it has, but it prints a running total. Fix it.
+starter: |
+  teams = {'red': ['a', 'b'], 'blue': ['c']}
+  count = 0
+  for name, members in teams.items():
+      for m in members:
+          count += 1
+      print(name, count)
+solution: |
+  teams = {'red': ['a', 'b'], 'blue': ['c']}
+  for name, members in teams.items():
+      count = 0
+      for m in members:
+          count += 1
+      print(name, count)
+tests:
+- name: t1
+  description: one count per team
+  setup: ''
+  check: __stdout__.strip()
+  expect: |-
+    red 2
+    blue 1
+hints:
+  conceptual: Where a counter is reset decides what it counts.
+  locational: count is set to 0 only once, before all teams.
+  specific: Reset count at the start of each team.
+questions:
+- ask: How often should count be reset?
+  accept:
+  - each team
+  - every team
+  - per team
+- ask: What does blue show now?
+  accept:
+  - '3'
+worked_example:
+  steps:
+  - code: count = 0 inside the outer loop
+    explain: Starts fresh per team.
+rubric: null

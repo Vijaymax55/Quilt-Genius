@@ -1,0 +1,28 @@
+id: m2.mut.02
+type: predict_output
+module: M2
+topic: m2_mutability
+difficulty: 1
+prompt: What does this print?
+code: |
+  a = [1, 2]
+  b = a.copy()
+  b.append(3)
+  print(a, b)
+answer: '[1, 2] [1, 2, 3]'
+hints:
+  conceptual: copy() makes a new, separate list.
+  locational: Changing b now leaves a alone.
+  specific: a stays [1, 2].
+questions:
+- ask: Does a change?
+  accept:
+  - 'no'
+- ask: What is b?
+  accept:
+  - '[1, 2, 3]'
+worked_example:
+  steps:
+  - code: b = a.copy()
+    explain: A separate list.
+rubric: null

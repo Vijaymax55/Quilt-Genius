@@ -1,0 +1,27 @@
+id: m0.interp.11
+type: explain_plain
+module: M0
+topic: m0_interpreter
+difficulty: 2
+prompt: Explain in a sentence or two what this program works out and how.
+code: |
+  hours = 7.5
+  rate = 18
+  print("Pay:", hours * rate)
+rubric: solo_explain
+model_answer: 'It works out a day''s pay by multiplying the hours by the hourly rate and prints it after the label
+  ''Pay:'', so it shows Pay: 135.0.'
+hints:
+  conceptual: Say what the program is for, then how it gets there.
+  locational: The answer comes from line 3; what does it combine?
+  specific: Two stored numbers are multiplied, and the label is printed in front of the result.
+questions:
+- ask: What does the program work out?
+  accept:
+  - pay
+  - wage
+  - '135'
+worked_example:
+  steps:
+  - code: print("Pay:", hours * rate)
+    explain: The label in quotes, the calculation worked out.

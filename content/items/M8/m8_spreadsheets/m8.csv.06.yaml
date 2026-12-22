@@ -1,0 +1,46 @@
+id: m8.csv.06
+type: fix_defect
+module: M8
+topic: m8_spreadsheets
+difficulty: 2
+prompt: This should write a CSV with a header row and one line per person, but every row ends up on one long line.
+  Fix it.
+starter: |
+  import csv
+  rows = [['Ana', 31], ['Ben', 27]]
+  with open('p.csv', 'w', newline='') as f:
+      w = csv.writer(f)
+      w.writerow(['name', 'age'])
+      w.writerow(rows)
+solution: |
+  import csv
+  rows = [['Ana', 31], ['Ben', 27]]
+  with open('p.csv', 'w', newline='') as f:
+      w = csv.writer(f)
+      w.writerow(['name', 'age'])
+      w.writerows(rows)
+tests:
+- name: t1
+  description: three lines
+  setup: ''
+  check: open('p.csv').read().splitlines()
+  expect:
+  - name,age
+  - Ana,31
+  - Ben,27
+hints:
+  conceptual: writerow writes one row; writerows writes many.
+  locational: The last line passes a list of rows to writerow.
+  specific: Use writerows for the list.
+questions:
+- ask: Which method writes many rows?
+  accept:
+  - writerows
+- ask: How many lines should the file have?
+  accept:
+  - '3'
+worked_example:
+  steps:
+  - code: w.writerows(rows)
+    explain: One line per row.
+rubric: null

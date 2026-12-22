@@ -1,0 +1,27 @@
+id: m7.api.10
+type: choose_shape
+module: M7
+topic: m7_api
+difficulty: 2
+prompt: An API returns status 429 with the message 'Too many requests'. What should your script do?
+choices:
+- Treat it as no data and carry on
+- Wait and try again later, slowing down the requests
+- Retry immediately in a tight loop
+answer: 1
+rubric: solo_justification
+model_answer: Wait and retry more slowly, because 429 means you are sending requests too fast; carrying on would
+  lose data silently, and retrying immediately makes the problem worse.
+hints:
+  conceptual: Status codes tell you what kind of problem it is.
+  locational: 429 is about speed, not about your data.
+  specific: Back off, then try again.
+questions:
+- ask: What does 429 mean?
+  accept:
+  - too many requests
+  - too fast
+worked_example:
+  steps:
+  - code: time.sleep(5) then retry
+    explain: Back off.

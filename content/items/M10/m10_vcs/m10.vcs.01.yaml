@@ -1,0 +1,26 @@
+id: m10.vcs.01
+type: choose_shape
+module: M10
+topic: m10_vcs
+difficulty: 2
+prompt: An engineer says 'I committed the fix'. What does that mean?
+choices:
+- They emailed the code to someone
+- They saved a named snapshot of the change in the project's history
+- They deployed it to customers
+answer: 1
+rubric: solo_justification
+model_answer: A commit is a saved snapshot of changes with a message, recorded in the project's history, so it can
+  be looked at or undone later; it is not the same as releasing it.
+hints:
+  conceptual: Version control keeps a history of the project.
+  locational: A commit is one entry in that history.
+  specific: It is saved, not necessarily shipped.
+questions:
+- ask: Is a commit saved or released?
+  accept:
+  - saved
+worked_example:
+  steps:
+  - code: Commit, branch, PR, merge
+    explain: The basic vocabulary.

@@ -1,0 +1,26 @@
+id: m7.sec.06
+type: choose_shape
+module: M7
+topic: m7_secrets
+difficulty: 1
+prompt: You want an AI assistant to help fix a bug in a script that processes customer orders. What should you paste?
+choices:
+- The script plus the real orders file with names and addresses
+- The script and a small made-up sample with the same columns
+- The script with your API key, so it can test it
+answer: 1
+rubric: solo_justification
+model_answer: The script and a made-up sample with the same shape, because the assistant only needs the structure
+  to help, while real customer data and keys should never leave your organisation's approved systems.
+hints:
+  conceptual: What does the assistant actually need to see the bug?
+  locational: Real names and addresses are personal data.
+  specific: A small fake sample shows the structure without exposing anyone.
+questions:
+- ask: Should real customer data be pasted?
+  accept:
+  - 'no'
+worked_example:
+  steps:
+  - code: name,amount\nTest User,10
+    explain: Fake but the same shape.

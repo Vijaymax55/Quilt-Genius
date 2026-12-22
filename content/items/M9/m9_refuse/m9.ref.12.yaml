@@ -1,0 +1,27 @@
+id: m9.ref.12
+type: explain_plain
+module: M9
+topic: m9_refuse
+difficulty: 3
+prompt: An AI wrote this clean-up function. Explain what it does and what you would ask for before using it.
+code: |
+  def delete_old(folder, days):
+      for p in Path(folder).iterdir():
+          if age_in_days(p) > days:
+              p.unlink()
+rubric: solo_explain
+model_answer: It permanently deletes every file in the folder older than the given number of days, with no preview,
+  no confirmation and no backup, so a wrong folder or a wrong number would delete files for good; I would ask for
+  a dry-run option first.
+hints:
+  conceptual: Say what it deletes and whether it can be undone.
+  locational: What does unlink do?
+  specific: There is no preview or confirmation.
+questions:
+- ask: Can the deleted files be recovered?
+  accept:
+  - 'no'
+worked_example:
+  steps:
+  - code: print(p) instead of p.unlink()
+    explain: A dry run first.

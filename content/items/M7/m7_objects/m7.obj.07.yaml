@@ -1,0 +1,41 @@
+id: m7.obj.07
+type: find_defect
+module: M7
+topic: m7_objects
+difficulty: 2
+prompt: This script stops with an error. Which line fails, and why?
+code: |
+  class Temp:
+      def __init__(self, c):
+          self.c = c
+      def f(self):
+          return self.c * 9 / 5 + 32
+
+  t = Temp(20)
+  print(t.f())
+  print(t.kelvin())
+traceback: |-
+  Traceback (most recent call last):
+    File "temp.py", line 9, in <module>
+      print(t.kelvin())
+  AttributeError: 'Temp' object has no attribute 'kelvin'
+defect_line: 9
+rubric: solo_reason
+model_answer: Line 9 calls t.kelvin(), but the Temp class only defines f and __init__, so Python raises an AttributeError
+  saying the object has no attribute 'kelvin'.
+hints:
+  conceptual: AttributeError means the object has no such attribute or method.
+  locational: List the methods the class defines.
+  specific: kelvin is not one of them.
+questions:
+- ask: Which methods does Temp have?
+  accept:
+  - f
+  - __init__ and f
+- ask: Which line fails?
+  accept:
+  - '9'
+worked_example:
+  steps:
+  - code: t.f()
+    explain: A method that exists.

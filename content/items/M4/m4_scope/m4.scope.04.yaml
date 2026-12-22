@@ -1,0 +1,31 @@
+id: m4.scope.04
+type: predict_output
+module: M4
+topic: m4_scope
+difficulty: 2
+prompt: What does this print?
+code: |
+  x = 10
+
+  def change():
+      x = 99
+      return x
+
+  print(change(), x)
+answer: 99 10
+hints:
+  conceptual: Assigning inside a function makes a new local name.
+  locational: The x inside change is a different x.
+  specific: The outside x keeps 10.
+questions:
+- ask: What does change() return?
+  accept:
+  - '99'
+- ask: What is the outside x?
+  accept:
+  - '10'
+worked_example:
+  steps:
+  - code: x = 99 inside
+    explain: A local x only.
+rubric: null

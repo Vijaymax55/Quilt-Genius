@@ -1,0 +1,32 @@
+id: m2.dict.05
+type: predict_output
+module: M2
+topic: m2_dicts
+difficulty: 1
+prompt: What does this print?
+code: |
+  prices = {"tea": 2.0, "cake": 3.5}
+  print(prices.get("tea"))
+  print(prices.get("soup"))
+  print(prices.get("soup", 0))
+answer: |-
+  2.0
+  None
+  0
+hints:
+  conceptual: get returns None for a missing key instead of raising an error.
+  locational: The second argument to get is the default.
+  specific: 'soup is not a key: without a default get gives the special ''nothing'' value; with one it gives the
+    default.'
+questions:
+- ask: What does get give for a missing key with no default?
+  accept:
+  - None
+- ask: With a default of 0?
+  accept:
+  - '0'
+worked_example:
+  steps:
+  - code: prices.get("soup", 0)
+    explain: Missing, so the default is used.
+rubric: null

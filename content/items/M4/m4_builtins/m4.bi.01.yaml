@@ -1,0 +1,26 @@
+id: m4.bi.01
+type: predict_output
+module: M4
+topic: m4_builtins
+difficulty: 1
+prompt: What does this print?
+code: |
+  xs = [4, 1, 7, 3]
+  print(len(xs), sum(xs), min(xs), max(xs))
+answer: 4 15 1 7
+hints:
+  conceptual: These built-ins each look at the whole list.
+  locational: Count, add up, then find the smallest and largest.
+  specific: 4 items summing to 15.
+questions:
+- ask: What is sum(xs)?
+  accept:
+  - '15'
+- ask: What is max(xs)?
+  accept:
+  - '7'
+worked_example:
+  steps:
+  - code: len(xs)
+    explain: '4'
+rubric: null

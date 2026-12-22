@@ -1,0 +1,28 @@
+id: m7.pip.10
+type: explain_plain
+module: M7
+topic: m7_pip_venv
+difficulty: 2
+prompt: Explain what these terminal commands do together.
+code: |
+  python -m venv .venv
+  source .venv/bin/activate
+  pip install requests
+  pip freeze > requirements.txt
+rubric: solo_explain
+model_answer: It creates a virtual environment for the project, switches to it, installs requests into it, and saves
+  the exact list of installed libraries and versions to requirements.txt so others can recreate it.
+hints:
+  conceptual: Say what each command does, in order.
+  locational: What does pip freeze print?
+  specific: The > saves that list into a file.
+questions:
+- ask: What does requirements.txt end up containing?
+  accept:
+  - installed libraries and versions
+  - the libraries
+  - versions
+worked_example:
+  steps:
+  - code: pip freeze
+    explain: Lists exact versions.

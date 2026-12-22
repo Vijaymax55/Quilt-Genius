@@ -26,15 +26,15 @@ def test_signup_to_first_question_no_dead_end(db):
     assert r.headers["location"] == "/welcome"
     assert c.get("/onboarding/1", follow_redirects=False).headers["location"] == "/welcome"
     page = c.get("/welcome").text
-    assert "Pick your learning buddy" in page and "Hi Asha" in page and "Mochi" in page  # suggested names
-    assert "keep it friendly" in c.post("/welcome", data={"species": "muse", "name": "x" * 25}).text
-    r = c.post("/welcome", data={"species": "muse", "name": "Mabel"})
+    assert "Choose your companion" in page and "Welcome, Asha" in page and "Mochi" in page  # suggested names
+    assert "keep it friendly" in c.post("/welcome", data={"species": "owl", "name": "x" * 25}).text
+    r = c.post("/welcome", data={"species": "owl", "name": "Mabel"})
     assert "Meet Mabel" in r.text
     l = db.scalar(select(Learner).where(Learner.email == "new@test.quilt"))
     db.refresh(l)
     assert (l.first_name, l.last_name, l.arm, l.entry_module, l.consent_version) == ("Asha", "Rao", "B", "M0", None)
     r = c.get("/learn")
-    assert r.status_code == 200 and "Check" in r.text and "Module 1 of 10" in r.text and 'class="pet-lane"' in r.text
+    assert r.status_code == 200 and "Check" in r.text and "Module 1 of 11" in r.text and 'class="pet-lane"' in r.text
 
 
 def test_three_in_a_row_advances_and_wrong_resets(db):
@@ -196,7 +196,7 @@ def test_public_pages_render_without_placeholders():
         assert not re.search(r"testimonial|\d[\d,]* (learners|students) (have|already)", r.text, re.I), path
     assert "Content version" not in c.get("/curriculum").text  # no internal versioning in the product footer
     home = c.get("/").text
-    assert "A <em>modern</em> way to learn Python for all your basic needs" in home and "How it works" in home
+    assert "A modern way to learn Python for all your basic needs" in home and "How it works" in home
     assert not re.search(r"10 weeks|20-minute sessions|No coding background needed|Ship with AI", home)
 
 
@@ -204,7 +204,7 @@ def test_me_shows_the_person_not_the_pet():
     lid = make_learner("A", species="owl")
     c = client_for(lid)
     r = c.get("/me")
-    assert r.status_code == 200 and "Your profile picture" in r.text and "/static/avatars/m.svg" in r.text
+    assert r.status_code == 200 and "Your profile picture" in r.text and "/static/avatars/default.png" in r.text
     assert "Profile &amp; progress" in r.text and "Log out" in r.text and "Account settings" in r.text  # profile dropdown
     assert "leaderboard" not in r.text.lower() and "rank" not in r.text.lower() and "percentile" not in r.text.lower()
     assert c.get("/map").status_code == 200 and c.get("/pet").status_code == 200 and c.get("/settings").status_code == 200
@@ -228,19 +228,19 @@ def test_profile_avatar_name_and_pet_changes():
     c = client_for(lid)
     assert "first and last name" in c.post("/settings/profile", data={"first_name": "", "last_name": "X"}).text
     c.post("/settings/profile", data={"first_name": "Ravi", "last_name": "Kumar"})
-    c.post("/settings/avatar", data={"avatar": "f"})
+    c.post("/settings/avatar", data={"avatar": "f"})                # old male/female choices now mean the one default
     r = c.get("/me").text
-    assert "Ravi Kumar" in r and "/static/avatars/f.svg" in r
+    assert "Ravi Kumar" in r and "/static/avatars/default.png" in r
     assert "Choose one of the pictures" in c.post("/settings/avatar", data={"avatar": "upload"}).text  # nothing uploaded yet
     c.post("/pet/species", data={"species": "bot"})
     c.post("/pet/rename", data={"name": "Bolt"})
     c.post("/pet/rename", data={"name": "Byte"})                  # renaming is no longer limited to once
     with SessionLocal() as s:
         l = s.get(Learner, lid)
-        assert (l.pet_species, l.pet_name, l.avatar) == ("bot", "Byte", "f")
+        assert (l.pet_species, l.pet_name, l.avatar) == ("bot", "Byte", "default")
 
 
-def test_research_is_optional_and_off_the_public_site():
+def test_no_research_wording_in_the_product_but_clicks_are_recorded():
     c = TestClient(app)
     assert c.get("/research", follow_redirects=False).status_code == 301
     for p in ("/", "/about", "/journey"):
@@ -248,8 +248,9 @@ def test_research_is_optional_and_off_the_public_site():
         assert "/research" not in t and "research study" not in t.lower()
     c.post("/signup", data={"first_name": "Lee", "last_name": "Chan", "email": "opt@test.quilt", "password": "orange kettle rides"})
     c.post("/welcome", data={"species": "cat", "name": "Mochi"})
-    assert 'id="study-invite"' in c.get("/map").text           # invitation in the corner after sign-in
-    assert 'id="study-invite"' not in c.get("/learn").text      # never over a question
+    for p in ("/me", "/map", "/learn", "/pet", "/settings"):     # a product: nothing invites or mentions a study
+        t = c.get(p).text.lower()
+        assert 'id="study-invite"' not in t and "research study" not in t, p
     assert c.get("/assess/home", follow_redirects=False).headers["location"] == "/me"   # no study, no check-ins
     assert c.post("/api/track", headers=H, json={"events": [{"type": "click", "path": "/map", "target": "a Learn"}]}).json()["accepted"] == 1
     with SessionLocal() as s:
@@ -258,7 +259,6 @@ def test_research_is_optional_and_off_the_public_site():
         assert s.query(TelemetryEvent).filter(TelemetryEvent.learner_id == l.id, TelemetryEvent.type == "ui_click").count() == 1
     assert "Tick the box" in c.post("/study/join", data={}).text
     c.post("/study/join", data={"agree": "yes"})
-    assert 'id="study-invite"' not in c.get("/map").text
     with SessionLocal() as s:
         l = s.scalar(select(Learner).where(Learner.email == "opt@test.quilt"))
         assert l.research_choice == "joined" and l.consent_version

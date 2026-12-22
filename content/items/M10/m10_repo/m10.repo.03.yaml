@@ -1,0 +1,40 @@
+id: m10.repo.03
+type: choose_shape
+module: M10
+topic: m10_repo
+difficulty: 1
+prompt: |
+  You are handed this project and asked what it does. Which file should you read first?
+
+  invoice-bot/
+    README.md            # what it does and how to run it
+    requirements.txt     # requests==2.32.0, python-dotenv==1.0.1
+    .env.example         # INVOICE_API_URL=, SMTP_HOST=
+    main.py              # if __name__ == "__main__": run()
+    invoices/
+      fetch.py           # get_unpaid(): calls the invoice API
+      remind.py          # send_reminder(inv): builds and sends the email
+      templates/reminder.txt
+    tests/
+      test_remind.py
+choices:
+- invoices/fetch.py
+- README.md
+- tests/test_remind.py
+answer: 1
+rubric: solo_justification
+model_answer: README.md, because it is written to explain what the project does and how to run it, so it gives the
+  big picture before you read any code.
+hints:
+  conceptual: Projects usually explain themselves in one place.
+  locational: Which file is written for people rather than for Python?
+  specific: The README.
+questions:
+- ask: Which file explains the project?
+  accept:
+  - README.md
+  - README
+worked_example:
+  steps:
+  - code: README.md
+    explain: The front door of a project.

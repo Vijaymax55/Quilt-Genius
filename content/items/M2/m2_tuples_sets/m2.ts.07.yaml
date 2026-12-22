@@ -1,0 +1,35 @@
+id: m2.ts.07
+type: find_defect
+module: M2
+topic: m2_tuples_sets
+difficulty: 2
+prompt: This script stops with an error. Which line fails, and why?
+code: |
+  point = (10, 20)
+  print("x is", point[0])
+  point[0] = 15
+  print("moved")
+traceback: |-
+  Traceback (most recent call last):
+    File "move.py", line 3, in <module>
+      point[0] = 15
+  TypeError: 'tuple' object does not support item assignment
+defect_line: 3
+rubric: solo_reason
+model_answer: Line 3 tries to change a tuple, but tuples cannot be changed after they are made, so Python raises
+  a TypeError.
+hints:
+  conceptual: Tuples are fixed once created.
+  locational: The error is on the line that assigns into point.
+  specific: To change it, make a new tuple instead.
+questions:
+- ask: Which line fails?
+  accept:
+  - '3'
+- ask: Can a tuple be changed?
+  accept:
+  - 'no'
+worked_example:
+  steps:
+  - code: point = (15, point[1])
+    explain: Make a new tuple instead.

@@ -1,0 +1,30 @@
+id: m3.cond.09
+type: find_defect
+module: M3
+topic: m3_conditionals
+difficulty: 1
+prompt: Python refuses to run this, with a SyntaxError. Which line is wrong, and why?
+code: |
+  status = "late"
+  if status == "late"
+      print("Send reminder")
+defect_line: 2
+rubric: solo_reason
+model_answer: Line 2 is missing the colon at the end of the if line, so Python cannot read the program and reports
+  a SyntaxError before running anything.
+hints:
+  conceptual: SyntaxError means Python could not read the code at all.
+  locational: Look at the end of the if line.
+  specific: Every if, elif, else, for and def line ends with a colon.
+questions:
+- ask: What is missing?
+  accept:
+  - colon
+  - ':'
+- ask: Which line?
+  accept:
+  - '2'
+worked_example:
+  steps:
+  - code: 'if status == "late":'
+    explain: The colon starts the block.

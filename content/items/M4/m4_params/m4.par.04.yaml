@@ -1,0 +1,34 @@
+id: m4.par.04
+type: predict_output
+module: M4
+topic: m4_params
+difficulty: 2
+prompt: What does this print?
+code: |
+  def price(amount, tax=0.2):
+      return round(amount * (1 + tax), 2)
+
+  print(price(100))
+  print(price(100, 0.05))
+  print(price(tax=0, amount=50))
+answer: |-
+  120.0
+  105.0
+  50
+hints:
+  conceptual: A default is used when the argument is left out.
+  locational: Named arguments can come in any order.
+  specific: 'First call: default tax. Second: 5% tax. Third: named arguments with no tax.'
+questions:
+- ask: What is tax in the first call?
+  accept:
+  - '0.2'
+- ask: What does the last call return?
+  accept:
+  - '50'
+  - '50.0'
+worked_example:
+  steps:
+  - code: price(100)
+    explain: tax uses its default.
+rubric: null

@@ -1,0 +1,44 @@
+id: m7.api.07
+type: fix_defect
+module: M7
+topic: m7_api
+difficulty: 2
+prompt: '`names(reply)` should return an empty list when the API sends an error like `{''error'': ''not found''}`,
+  but it crashes. Fix it.'
+starter: |
+  def names(reply):
+      return [u['name'] for u in reply['users']]
+solution: |
+  def names(reply):
+      if 'error' in reply:
+          return []
+      return [u['name'] for u in reply['users']]
+tests:
+- name: t1
+  description: normal
+  setup: ''
+  check: 'names({''users'': [{''name'': ''Ana''}]})'
+  expect:
+  - Ana
+- name: t2
+  description: error reply
+  setup: ''
+  check: 'names({''error'': ''not found''})'
+  expect: []
+hints:
+  conceptual: Error replies have a different shape.
+  locational: There is no 'users' key in an error reply.
+  specific: Check for 'error' first.
+questions:
+- ask: Which key does an error reply have?
+  accept:
+  - error
+- ask: What should be returned then?
+  accept:
+  - '[]'
+  - empty list
+worked_example:
+  steps:
+  - code: 'if "error" in reply: return []'
+    explain: Handle the error shape.
+rubric: null

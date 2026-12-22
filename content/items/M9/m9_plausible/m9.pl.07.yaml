@@ -1,0 +1,29 @@
+id: m9.pl.07
+type: predict_output
+module: M9
+topic: m9_plausible
+difficulty: 2
+prompt: Which price is the biggest? Look carefully at what this prints.
+code: |
+  prices = ["9.99", "10.50", "2.00"]
+  print(max(prices))
+  print(max(prices, key=float))
+answer: |-
+  9.99
+  10.50
+hints:
+  conceptual: max on text compares character by character.
+  locational: '''9'' is greater than ''1'' as text.'
+  specific: key=float compares the numbers.
+questions:
+- ask: What does max(prices) give?
+  accept:
+  - '9.99'
+- ask: Which is really the biggest?
+  accept:
+  - '10.50'
+worked_example:
+  steps:
+  - code: max(prices, key=float)
+    explain: Compares as numbers.
+rubric: null

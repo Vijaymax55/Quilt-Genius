@@ -1,0 +1,26 @@
+id: m2.mut.cg
+type: explain_plain
+module: M2
+topic: m2_mutability
+difficulty: 2
+prompt: Explain what this code produces and how.
+comprehension_gate: true
+code: |
+  def normalise(names):
+      cleaned = [n.strip().lower() for n in names]
+      return cleaned
+rubric: solo_explain
+model_answer: It returns a new list where each name has its spaces removed and is lower-cased, and because the comprehension
+  builds a new list, the list passed in is left unchanged.
+hints:
+  conceptual: Say what comes back and whether the input changes.
+  locational: A comprehension always builds a new list.
+  specific: strip and lower make new strings; the original names are untouched.
+questions:
+- ask: Does the original list change?
+  accept:
+  - 'no'
+worked_example:
+  steps:
+  - code: '[n.strip().lower() for n in names]'
+    explain: A new list.

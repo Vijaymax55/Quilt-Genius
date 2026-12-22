@@ -1,0 +1,27 @@
+id: m9.rev.07
+type: predict_output
+module: M9
+topic: m9_review
+difficulty: 3
+prompt: An AI said this gives percentages to the nearest whole number. What does it print?
+code: |
+  def pct(part, whole):
+      return round(part / whole * 100)
+  print(pct(1, 3), pct(2, 3), pct(1, 8))
+answer: 33 67 12
+hints:
+  conceptual: Run the code on the values in your head rather than trusting its description.
+  locational: round with no places gives a whole number.
+  specific: 33.3, 66.7 and 12.5 rounded.
+questions:
+- ask: What is pct(2, 3)?
+  accept:
+  - '67'
+- ask: What is pct(1, 8)?
+  accept:
+  - '12'
+worked_example:
+  steps:
+  - code: round(12.5)
+    explain: '12: halves go to the even number.'
+rubric: null

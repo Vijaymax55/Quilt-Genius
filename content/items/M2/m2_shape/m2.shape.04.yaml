@@ -1,0 +1,26 @@
+id: m2.shape.04
+type: choose_shape
+module: M2
+topic: m2_shape
+difficulty: 1
+prompt: You keep a queue of support tickets and always handle them in the order they arrived. Which shape fits best?
+choices:
+- A set of tickets
+- A list, adding at the end and taking from the front
+- A dictionary from ticket to time
+answer: 1
+rubric: solo_justification
+model_answer: A list, because the order of arrival matters and a list keeps items in order, so you can add new tickets
+  at the end and take the oldest from the front.
+hints:
+  conceptual: Which shapes keep order?
+  locational: Arrival order is the whole point.
+  specific: A list keeps items in the order you add them.
+questions:
+- ask: Does order matter here?
+  accept:
+  - 'yes'
+worked_example:
+  steps:
+  - code: queue.append(t); queue.pop(0)
+    explain: First in, first out.

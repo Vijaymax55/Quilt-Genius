@@ -1,0 +1,30 @@
+id: m5.json.11
+type: explain_plain
+module: M5
+topic: m5_json
+difficulty: 2
+prompt: Explain what this code produces and how.
+code: |
+  import json
+  with open("orders.json") as f:
+      orders = json.load(f)
+  late = [o["id"] for o in orders if o["status"] == "late"]
+  with open("late.json", "w") as f:
+      json.dump(late, f)
+rubric: solo_explain
+model_answer: It reads a list of orders from orders.json, picks out the ids of the ones whose status is late, and
+  saves that list of ids to a new file, late.json.
+hints:
+  conceptual: Say what goes in, what comes out, and the filter in between.
+  locational: What does the comprehension keep?
+  specific: Only late orders' ids are written to late.json.
+questions:
+- ask: What is saved in late.json?
+  accept:
+  - ids of late orders
+  - late ids
+  - late order ids
+worked_example:
+  steps:
+  - code: json.dump(late, f)
+    explain: Writes the list as JSON.

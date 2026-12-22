@@ -1,0 +1,39 @@
+id: m4.scope.06
+type: trace_state
+module: M4
+topic: m4_scope
+difficulty: 2
+prompt: Fill in the values after the last line has run.
+code: |
+  rate = 0.1
+
+  def fee(amount):
+      charge = amount * rate
+      return charge
+
+  a = fee(200)
+  rate = 0.5
+  b = fee(200)
+hints:
+  conceptual: A function reads outside names when it runs, not when it is defined.
+  locational: rate changes between the two calls.
+  specific: 200 * 0.1, then 200 * 0.5.
+questions:
+- ask: What is a?
+  accept:
+  - '20'
+  - '20.0'
+- ask: What is b?
+  accept:
+  - '100'
+  - '100.0'
+worked_example:
+  steps:
+  - code: rate = 0.5
+    explain: The next call sees the new value.
+trace:
+  after_line: 9
+  vars:
+    a: '20.0'
+    b: '100.0'
+rubric: null

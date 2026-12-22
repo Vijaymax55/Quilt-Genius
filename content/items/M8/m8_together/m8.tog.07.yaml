@@ -1,0 +1,28 @@
+id: m8.tog.07
+type: choose_shape
+module: M8
+topic: m8_together
+difficulty: 2
+prompt: 'You are automating a weekly report: read three CSVs, combine, total by region, save a CSV and email it.
+  How should the script be organised?'
+choices:
+- One 120-line block
+- Small functions (load, combine, total, save, send) called in order from a main section
+- Five separate scripts run by hand
+answer: 1
+rubric: solo_justification
+model_answer: Small functions called in order, because each step can be checked on its own, a failure points to
+  one function, and the send step can be switched off while testing.
+hints:
+  conceptual: Each step should be small enough to explain.
+  locational: Which option lets you test 'total' without sending email?
+  specific: Functions with clear inputs and outputs.
+questions:
+- ask: How many steps are there?
+  accept:
+  - '5'
+  - five
+worked_example:
+  steps:
+  - code: rows = load(paths); totals = total(rows); save(totals)
+    explain: One job each.

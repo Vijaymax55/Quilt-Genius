@@ -1,0 +1,42 @@
+id: m6.test.10
+type: find_defect
+module: M6
+topic: m6_tests
+difficulty: 2
+prompt: This script stops with an error. Which line fails, and why?
+code: |
+  def avg(xs):
+      return sum(xs) / len(xs)
+
+  assert avg([2, 4]) == 3
+  assert avg([5]) == 5
+  assert avg([]) == 0
+  print("ok")
+traceback: |-
+  Traceback (most recent call last):
+    File "test_avg.py", line 6, in <module>
+      assert avg([]) == 0
+    File "test_avg.py", line 2, in avg
+      return sum(xs) / len(xs)
+  ZeroDivisionError: division by zero
+defect_line: 2
+rubric: solo_reason
+model_answer: The assert on line 6 calls avg with an empty list, and avg divides by len([]), which is 0, so it raises
+  ZeroDivisionError inside avg on line 2; the function needs to handle empty lists before this test can pass.
+hints:
+  conceptual: A test that crashes is still telling you something.
+  locational: Which assert uses an edge case?
+  specific: The empty list makes len 0.
+questions:
+- ask: Which test exposes the problem?
+  accept:
+  - avg([])
+  - the empty one
+  - '6'
+- ask: Which line actually raises?
+  accept:
+  - '2'
+worked_example:
+  steps:
+  - code: 'if not xs: return 0'
+    explain: Handles the edge case.

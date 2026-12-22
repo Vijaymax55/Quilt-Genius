@@ -1,0 +1,36 @@
+id: m7.sec.04
+type: fix_defect
+module: M7
+topic: m7_secrets
+difficulty: 2
+prompt: '`log_request(url, key)` should log the request without showing the secret key. Right now it prints the
+  whole key. Make it show only the last 4 characters, like `****abcd`.'
+starter: |
+  def log_request(url, key):
+      return f'GET {url} key={key}'
+solution: |
+  def log_request(url, key):
+      return f'GET {url} key=****{key[-4:]}'
+tests:
+- name: t1
+  description: masks the key
+  setup: ''
+  check: log_request('/orders', 'sk-test-9876abcd')
+  expect: GET /orders key=****abcd
+hints:
+  conceptual: Logs are read by many people and kept for a long time.
+  locational: Never write the full secret.
+  specific: Show only key[-4:] after some stars.
+questions:
+- ask: Should a full key appear in a log?
+  accept:
+  - 'no'
+- ask: Which slice gives the last four characters?
+  accept:
+  - '[-4:]'
+  - '-4:'
+worked_example:
+  steps:
+  - code: '"****" + key[-4:]'
+    explain: Enough to identify, not to use.
+rubric: null

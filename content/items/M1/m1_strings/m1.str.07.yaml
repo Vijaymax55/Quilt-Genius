@@ -1,0 +1,28 @@
+id: m1.str.07
+type: predict_output
+module: M1
+topic: m1_strings
+difficulty: 1
+prompt: What does this print?
+code: |
+  item = "Notebook"
+  qty = 3
+  price = 2.5
+  print(f"{qty} x {item} = {qty * price}")
+answer: 3 x Notebook = 7.5
+hints:
+  conceptual: An f-string fills in whatever is inside the braces.
+  locational: Each {} is worked out and placed in the text.
+  specific: 3 times 2.5 is 7.5.
+questions:
+- ask: What fills {item}?
+  accept:
+  - Notebook
+- ask: What is qty * price?
+  accept:
+  - '7.5'
+worked_example:
+  steps:
+  - code: f"{qty} x {item}"
+    explain: 3 x Notebook
+rubric: null

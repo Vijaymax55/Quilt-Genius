@@ -1,0 +1,36 @@
+id: m0.err.11
+type: fix_defect
+module: M0
+topic: m0_error_anatomy
+difficulty: 2
+prompt: 'This should print `Rows: 3`, but it crashes. Fix it.'
+starter: |
+  rows = 3
+  print("Rows: " + rows)
+solution: |
+  rows = 3
+  print("Rows: " + str(rows))
+tests:
+- name: t1
+  description: 'prints Rows: 3'
+  setup: ''
+  check: __stdout__.strip()
+  expect: 'Rows: 3'
+hints:
+  conceptual: + can join two pieces of text, but not text and a number.
+  locational: 'The error is on line 2: what kinds of value are being joined?'
+  specific: Turn the number into text with str( ) before joining.
+questions:
+- ask: What kind of value is rows?
+  accept:
+  - int
+  - number
+  - integer
+- ask: Which function turns it into text?
+  accept:
+  - str
+worked_example:
+  steps:
+  - code: '"Rows: " + str(3)'
+    explain: Both sides are text now.
+rubric: null

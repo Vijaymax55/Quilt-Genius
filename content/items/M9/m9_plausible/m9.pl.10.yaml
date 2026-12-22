@@ -1,0 +1,28 @@
+id: m9.pl.10
+type: predict_output
+module: M9
+topic: m9_plausible
+difficulty: 2
+prompt: An AI said this counts days between dates. What does it print?
+code: |
+  def days_between(a, b):
+      return b.day - a.day
+  from datetime import date
+  print(days_between(date(2026, 1, 30), date(2026, 2, 2)))
+answer: '-28'
+hints:
+  conceptual: .day is only the day of the month.
+  locational: 2 - 30 is negative.
+  specific: The real gap is 3 days.
+questions:
+- ask: What does this print?
+  accept:
+  - '-28'
+- ask: What is the real gap?
+  accept:
+  - '3'
+worked_example:
+  steps:
+  - code: (b - a).days
+    explain: Counts across months.
+rubric: null

@@ -1,0 +1,49 @@
+id: m9.rev.09
+type: fix_defect
+module: M9
+topic: m9_review
+difficulty: 2
+prompt: An AI wrote `unique_keep_order(xs)`, but the order changes. Fix it so it keeps the first-seen order.
+starter: |
+  def unique_keep_order(xs):
+      return list(set(xs))
+solution: |
+  def unique_keep_order(xs):
+      seen, out = set(), []
+      for x in xs:
+          if x not in seen:
+              seen.add(x)
+              out.append(x)
+      return out
+tests:
+- name: t1
+  description: keeps order
+  setup: ''
+  check: unique_keep_order(['b', 'a', 'b', 'c', 'a'])
+  expect:
+  - b
+  - a
+  - c
+- name: t2
+  description: empty
+  setup: ''
+  check: unique_keep_order([])
+  expect: []
+hints:
+  conceptual: A set forgets order.
+  locational: Keep a set only to remember what you have seen.
+  specific: Build a list, adding each item the first time you meet it.
+questions:
+- ask: What remembers what has been seen?
+  accept:
+  - set
+  - a set
+- ask: What keeps the order?
+  accept:
+  - list
+  - a list
+worked_example:
+  steps:
+  - code: 'if x not in seen: out.append(x)'
+    explain: First time only.
+rubric: null

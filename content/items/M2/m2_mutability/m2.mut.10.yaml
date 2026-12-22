@@ -1,0 +1,30 @@
+id: m2.mut.10
+type: choose_shape
+module: M2
+topic: m2_mutability
+difficulty: 2
+prompt: A function receives the month's sales list and should report the top three without disturbing the caller's
+  data. Which approach is safest?
+choices:
+- Call sales.sort(reverse=True) and return sales[:3]
+- Return sorted(sales, reverse=True)[:3]
+- Remove the smallest items from sales until three remain
+answer: 1
+rubric: solo_justification
+model_answer: sorted(...) returns a new list and leaves the caller's list untouched, whereas sort() and removing
+  items change the caller's sales list in place.
+hints:
+  conceptual: Which options change the list that was passed in?
+  locational: sort() changes in place; sorted() makes a new list.
+  specific: Removing items also changes the original.
+questions:
+- ask: Which one leaves the caller's list alone?
+  accept:
+  - sorted
+  - sorted()
+worked_example:
+  steps:
+  - code: sorted(sales)
+    explain: New list.
+  - code: sales.sort()
+    explain: Changes sales.

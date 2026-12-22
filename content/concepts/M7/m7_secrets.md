@@ -1,0 +1,1 @@
+Keep **API keys and passwords out of your code**: read them from environment variables (`os.environ`) or a `.env` file listed in `.gitignore`. Never print or log a full key. Before pasting anything into an AI tool, remove keys, customer details and company data; a small made-up sample with the same columns works just as well. If a key leaks, rotate it straight away.

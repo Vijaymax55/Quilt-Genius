@@ -1,0 +1,28 @@
+id: m5.pd.10
+type: predict_output
+module: M5
+topic: m5_pandas
+difficulty: 2
+prompt: What does this print?
+code: |
+  import pandas as pd
+  df = pd.DataFrame({"name": ["Ana", "Ben", "Cy"], "sales": [300, 900, 450]})
+  top = df.sort_values("sales", ascending=False).head(2)
+  print(list(top["name"]))
+answer: '[''Ben'', ''Cy'']'
+hints:
+  conceptual: sort_values orders rows by a column.
+  locational: ascending=False puts the largest first.
+  specific: head(2) keeps the first two rows.
+questions:
+- ask: Who has the most sales?
+  accept:
+  - Ben
+- ask: How many names are printed?
+  accept:
+  - '2'
+worked_example:
+  steps:
+  - code: df.sort_values("sales", ascending=False)
+    explain: Largest first.
+rubric: null

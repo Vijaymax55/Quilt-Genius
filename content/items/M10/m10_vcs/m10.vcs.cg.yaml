@@ -1,0 +1,29 @@
+id: m10.vcs.cg
+type: explain_plain
+module: M10
+topic: m10_vcs
+difficulty: 2
+prompt: Explain what this diff changes and what someone running the project would need to do.
+comprehension_gate: true
+code: |
+  --- a/requirements.txt
+  +++ b/requirements.txt
+  -requests==2.31.0
+  +requests==2.32.0
+  +python-dotenv==1.0.1
+rubric: solo_explain
+model_answer: The change upgrades requests from 2.31.0 to 2.32.0 and adds python-dotenv as a new library, so anyone
+  setting up the project needs to reinstall the requirements to pick both up.
+hints:
+  conceptual: Say what changed and what it means for someone running the project.
+  locational: One line is changed, one is new.
+  specific: '- is old, + is new.'
+questions:
+- ask: Which library is new?
+  accept:
+  - python-dotenv
+  - dotenv
+worked_example:
+  steps:
+  - code: pip install -r requirements.txt
+    explain: Picks up the change.

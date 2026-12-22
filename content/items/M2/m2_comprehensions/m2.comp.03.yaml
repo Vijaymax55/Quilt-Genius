@@ -1,0 +1,27 @@
+id: m2.comp.03
+type: predict_output
+module: M2
+topic: m2_comprehensions
+difficulty: 1
+prompt: What does this print?
+code: |
+  names = [" ana ", "BEN", "cy "]
+  clean = [n.strip().title() for n in names]
+  print(clean)
+answer: '[''Ana'', ''Ben'', ''Cy'']'
+hints:
+  conceptual: The expression at the front is applied to every item.
+  locational: strip then title, in that order.
+  specific: Each name loses its spaces and gets a capital first letter.
+questions:
+- ask: What does ' ana ' become?
+  accept:
+  - Ana
+- ask: Does names change?
+  accept:
+  - 'no'
+worked_example:
+  steps:
+  - code: n.strip().title()
+    explain: ''' ana '' → ''Ana'''
+rubric: null

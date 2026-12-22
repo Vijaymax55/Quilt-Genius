@@ -1,0 +1,35 @@
+id: m2.ts.10
+type: trace_state
+module: M2
+topic: m2_tuples_sets
+difficulty: 2
+prompt: Fill in the values after the last line has run.
+code: |
+  pairs = [("a", 1), ("b", 2), ("c", 3)]
+  total = 0
+  for letter, n in pairs:
+      total += n
+  first_n = pairs[0][1]
+  count = len(pairs)
+hints:
+  conceptual: Each tuple in the list is unpacked into letter and n.
+  locational: pairs[0] is the first tuple; [1] is its second value.
+  specific: total is 1 + 2 + 3.
+questions:
+- ask: What is pairs[0][1]?
+  accept:
+  - '1'
+- ask: What is total?
+  accept:
+  - '6'
+worked_example:
+  steps:
+  - code: 'for letter, n in pairs:'
+    explain: Unpack each pair.
+trace:
+  after_line: 6
+  vars:
+    total: '6'
+    first_n: '1'
+    count: '3'
+rubric: null

@@ -1,0 +1,32 @@
+id: m10.vcs.08
+type: find_defect
+module: M10
+topic: m10_vcs
+difficulty: 2
+prompt: This is a diff in a pull request you are reviewing. Which line introduces a likely mistake, and why?
+code: |
+  --- a/invoices/remind.py
+  +++ b/invoices/remind.py
+  @@ def send_reminder(inv):
+  -    if inv["days_overdue"] > 7:
+  +    if inv["days_overdue"] > 70:
+           send(inv["email"], render(inv))
+defect_line: 5
+rubric: solo_reason
+model_answer: Line 5 is the added line, and it changes the threshold from 7 to 70 days, so reminders would only
+  go out after ten weeks instead of one; it looks like a typo and should be questioned in review.
+hints:
+  conceptual: In a diff, - is the old line and + is the new one.
+  locational: Compare the two versions of the if line.
+  specific: 7 became 70.
+questions:
+- ask: What did the threshold change from and to?
+  accept:
+  - 7 to 70
+- ask: Which line is new?
+  accept:
+  - '5'
+worked_example:
+  steps:
+  - code: + line
+    explain: What the change introduces.

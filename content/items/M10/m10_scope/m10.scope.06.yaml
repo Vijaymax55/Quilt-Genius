@@ -1,0 +1,27 @@
+id: m10.scope.06
+type: choose_shape
+module: M10
+topic: m10_scope
+difficulty: 2
+prompt: You want a feature by Friday. The engineer says it will take three weeks. What is the most useful reply?
+choices:
+- Ask them to work faster
+- Ask what a smaller first version could be done by Friday, and what would be left out
+- Cancel the feature
+answer: 1
+rubric: solo_justification
+model_answer: Ask what smaller version fits by Friday and what is left out, because cutting scope is usually the
+  realistic lever, and it keeps the conversation about trade-offs rather than pressure.
+hints:
+  conceptual: Time, scope and quality trade against each other.
+  locational: Which one can you change?
+  specific: A smaller first version.
+questions:
+- ask: What can you change instead of the deadline?
+  accept:
+  - scope
+  - the scope
+worked_example:
+  steps:
+  - code: Reach, data, risk
+    explain: What drives cost.

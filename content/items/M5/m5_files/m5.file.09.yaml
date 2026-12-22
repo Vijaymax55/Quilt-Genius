@@ -1,0 +1,35 @@
+id: m5.file.09
+type: find_defect
+module: M5
+topic: m5_files
+difficulty: 1
+prompt: This script stops with an error. Which line fails, and why?
+code: |
+  with open("totals.txt", "w") as f:
+      f.write(100)
+traceback: |-
+  Traceback (most recent call last):
+    File "save.py", line 2, in <module>
+      f.write(100)
+  TypeError: write() argument must be str, not int
+defect_line: 2
+rubric: solo_reason
+model_answer: Line 2 passes the number 100 to write, but write only accepts text, so Python raises a TypeError;
+  convert it with str(100) first.
+hints:
+  conceptual: Files hold text; write needs a string.
+  locational: What type is 100?
+  specific: Convert numbers with str() before writing.
+questions:
+- ask: What type does write need?
+  accept:
+  - str
+  - text
+  - string
+- ask: Which line fails?
+  accept:
+  - '2'
+worked_example:
+  steps:
+  - code: f.write(str(100))
+    explain: Text, so it works.

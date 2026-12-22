@@ -1,0 +1,30 @@
+id: m9.rev.10
+type: explain_plain
+module: M9
+topic: m9_review
+difficulty: 2
+prompt: An AI wrote this. Explain what it does, including for an unexpected code.
+code: |
+  def apply_discount(price, code):
+      if code == "SAVE10":
+          return price * 0.9
+      elif code == "SAVE20":
+          return price * 0.8
+      return price
+rubric: solo_explain
+model_answer: 'It returns the price after a discount code: SAVE10 takes 10% off, SAVE20 takes 20% off, and any other
+  code, including a mistyped one, leaves the price unchanged without any warning.'
+hints:
+  conceptual: Say what it returns for each kind of code.
+  locational: What happens with 'save10' in lower case?
+  specific: Unknown codes are silently ignored.
+questions:
+- ask: What does 'save10' give?
+  accept:
+  - full price
+  - the price unchanged
+  - no discount
+worked_example:
+  steps:
+  - code: return price
+    explain: The silent fallback.

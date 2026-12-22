@@ -1,0 +1,1 @@
+Use the `datetime` module for dates, never plain text. `date(2026, 3, 9)` makes a date; subtracting two dates gives a **timedelta** whose `.days` is the gap. `strptime(text, '%d/%m/%Y')` reads text with a pattern and `strftime` writes it back. `03/04/2026` means different days in the UK and the US: always check the format.

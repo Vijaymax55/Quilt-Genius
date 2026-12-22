@@ -1,0 +1,45 @@
+id: m5.json.07
+type: write_code
+module: M5
+topic: m5_json
+difficulty: 1
+prompt: 'Write `load_threshold(path)` that reads a JSON file like `{"threshold": 40}` and returns the threshold.'
+starter: |
+  import json
+
+  def load_threshold(path):
+      pass
+solution: |
+  import json
+
+  def load_threshold(path):
+      with open(path) as f:
+          return json.load(f)['threshold']
+tests:
+- name: t1
+  description: threshold 40
+  setup: 'open(''c.json'', ''w'').write(''{"threshold": 40}'')'
+  check: load_threshold('c.json')
+  expect: 40
+- name: t2
+  description: other keys too
+  setup: 'open(''c.json'', ''w'').write(''{"x": 1, "threshold": 2.5}'')'
+  check: load_threshold('c.json')
+  expect: 2.5
+hints:
+  conceptual: json.load reads JSON from an open file.
+  locational: Open the file, load it, then pick the key.
+  specific: The result is a dictionary; return its 'threshold' value.
+questions:
+- ask: Which function reads JSON from a file?
+  accept:
+  - json.load
+  - load
+- ask: Which key do you need?
+  accept:
+  - threshold
+worked_example:
+  steps:
+  - code: json.load(f)
+    explain: A dictionary from the file.
+rubric: null

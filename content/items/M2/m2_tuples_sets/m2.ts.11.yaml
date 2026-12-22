@@ -1,0 +1,27 @@
+id: m2.ts.11
+type: choose_shape
+module: M2
+topic: m2_tuples_sets
+difficulty: 2
+prompt: You record each visitor's (latitude, longitude) where they checked in. Each location is two numbers that
+  belong together and never change. Which fits best?
+choices:
+- A tuple (lat, lon) for each check-in
+- A set of the two numbers
+- A dictionary from latitude to longitude
+answer: 0
+rubric: solo_justification
+model_answer: A tuple, because the two numbers are a fixed pair whose order matters; a set would lose the order
+  and drop equal values, and a dictionary would clash when two places share a latitude.
+hints:
+  conceptual: Does order matter, and does the group change?
+  locational: Latitude must stay first.
+  specific: A fixed, ordered pair is a tuple.
+questions:
+- ask: Does the order of lat and lon matter?
+  accept:
+  - 'yes'
+worked_example:
+  steps:
+  - code: (51.5, -0.1)
+    explain: Ordered, fixed pair.

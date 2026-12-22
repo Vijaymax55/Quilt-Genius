@@ -1,0 +1,28 @@
+id: m10.vcs.07
+type: choose_shape
+module: M10
+topic: m10_vcs
+difficulty: 2
+prompt: Your manager asks whether a fix is 'in main yet'. What are they asking?
+choices:
+- Whether the fix has been merged into the main branch, the shared version everyone builds from
+- Whether it is in the main folder
+- Whether it is the most important fix
+answer: 0
+rubric: solo_justification
+model_answer: They are asking whether the fix's branch has been merged into main, the shared version that gets tested
+  and released, rather than still waiting on a branch or in review.
+hints:
+  conceptual: main is the name of the shared branch.
+  locational: Work happens on branches, then merges into main.
+  specific: '''In main'' means merged.'
+questions:
+- ask: What is main?
+  accept:
+  - the shared branch
+  - main branch
+  - shared version
+worked_example:
+  steps:
+  - code: Commit, branch, PR, merge
+    explain: The basic vocabulary.

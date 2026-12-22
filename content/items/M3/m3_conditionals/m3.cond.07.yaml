@@ -1,0 +1,50 @@
+id: m3.cond.07
+type: fix_defect
+module: M3
+topic: m3_conditionals
+difficulty: 1
+prompt: '`shipping(total)` should be free (0) for orders of 50 or more and 4.99 otherwise, but an order of exactly
+  50 is charged. Fix it.'
+starter: |
+  def shipping(total):
+      if total > 50:
+          return 0
+      return 4.99
+solution: |
+  def shipping(total):
+      if total >= 50:
+          return 0
+      return 4.99
+tests:
+- name: t1
+  description: exactly 50 is free
+  setup: ''
+  check: shipping(50)
+  expect: 0
+- name: t2
+  description: 49 pays
+  setup: ''
+  check: shipping(49)
+  expect: 4.99
+- name: t3
+  description: 80 is free
+  setup: ''
+  check: shipping(80)
+  expect: 0
+hints:
+  conceptual: Boundary values are where comparisons go wrong.
+  locational: Does 50 pass the test total > 50?
+  specific: '''or more'' needs >=.'
+questions:
+- ask: Does 50 > 50?
+  accept:
+  - 'no'
+  - 'False'
+- ask: Which operator means 'or more'?
+  accept:
+  - '>='
+worked_example:
+  steps:
+  - code: total >= 50
+    explain: Includes 50.
+rubric: null

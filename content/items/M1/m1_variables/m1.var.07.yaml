@@ -1,0 +1,36 @@
+id: m1.var.07
+type: trace_state
+module: M1
+topic: m1_variables
+difficulty: 2
+prompt: Fill in the values after the last line has run.
+code: |
+  x = 4
+  y = x * 2
+  x = y - 1
+  y = x + y
+hints:
+  conceptual: Each line uses the values from just before it.
+  locational: Keep a note of x and y after every line.
+  specific: x=4, y=8, then x=7, then y=7+8.
+questions:
+- ask: What is x after line 3?
+  accept:
+  - '7'
+- ask: What is y at the end?
+  accept:
+  - '15'
+worked_example:
+  steps:
+  - code: y = x * 2
+    explain: '8'
+  - code: x = y - 1
+    explain: '7'
+  - code: y = x + y
+    explain: '15'
+trace:
+  after_line: 4
+  vars:
+    x: '7'
+    y: '15'
+rubric: null

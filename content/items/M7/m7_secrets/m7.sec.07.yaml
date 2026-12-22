@@ -1,0 +1,46 @@
+id: m7.sec.07
+type: write_code
+module: M7
+topic: m7_secrets
+difficulty: 2
+prompt: Write `redact(text)` that replaces every email address in `text` with `[email]`. Emails are words containing
+  `@`.
+starter: |
+  def redact(text):
+      pass
+solution: |
+  def redact(text):
+      return ' '.join('[email]' if '@' in w else w for w in text.split())
+tests:
+- name: t1
+  description: one email
+  setup: ''
+  check: redact('Contact ana@x.com today')
+  expect: Contact [email] today
+- name: t2
+  description: two emails
+  setup: ''
+  check: redact('a@b.c and c@d.e')
+  expect: '[email] and [email]'
+- name: t3
+  description: no email
+  setup: ''
+  check: redact('hello there')
+  expect: hello there
+hints:
+  conceptual: Work word by word.
+  locational: A word with @ in it is an email.
+  specific: Swap those words for [email] and join the words back together.
+questions:
+- ask: How do you spot an email here?
+  accept:
+  - '@'
+  - contains @
+- ask: What replaces it?
+  accept:
+  - '[email]'
+worked_example:
+  steps:
+  - code: '" ".join(...)'
+    explain: Back into one string.
+rubric: null

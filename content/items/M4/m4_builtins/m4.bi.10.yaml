@@ -1,0 +1,36 @@
+id: m4.bi.10
+type: fix_defect
+module: M4
+topic: m4_builtins
+difficulty: 2
+prompt: This should count how many readings are above 50, but it gives the total of those readings instead. Fix
+  it.
+starter: |
+  readings = [10, 60, 75, 40]
+  above = sum(r for r in readings if r > 50)
+solution: |
+  readings = [10, 60, 75, 40]
+  above = sum(1 for r in readings if r > 50)
+tests:
+- name: t1
+  description: two readings above 50
+  setup: ''
+  check: above
+  expect: 2
+hints:
+  conceptual: sum adds whatever the generator produces.
+  locational: It produces each reading, so it adds them.
+  specific: Produce 1 for each match to count instead.
+questions:
+- ask: What should be added for each match?
+  accept:
+  - '1'
+  - one
+- ask: How many readings are above 50?
+  accept:
+  - '2'
+worked_example:
+  steps:
+  - code: sum(1 for r in rs if r > 50)
+    explain: Counts matches.
+rubric: null

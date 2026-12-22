@@ -1,0 +1,1 @@
+A handful of **built-ins** do most everyday work: `len`, `sum`, `min`, `max`, `sorted` (with `key=` to choose what to compare), `range(start, stop, step)` which stops *before* stop, `enumerate` to count as you loop, `zip` to pair lists up, and `any`/`all` to test many values at once.

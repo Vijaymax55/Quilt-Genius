@@ -1,0 +1,27 @@
+id: m7.doc.06
+type: choose_shape
+module: M7
+topic: m7_docs
+difficulty: 2
+prompt: 'The docs for `sorted` say: `sorted(iterable, /, *, key=None, reverse=False)`. Which call is correct for
+  largest first?'
+choices:
+- sorted(xs, True)
+- sorted(xs, reverse=True)
+- sorted(reverse=True)
+answer: 1
+rubric: solo_justification
+model_answer: sorted(xs, reverse=True), because the * in the signature means key and reverse must be given by name,
+  and the list itself is required.
+hints:
+  conceptual: 'Read the signature: what comes after the *?'
+  locational: Arguments after * must be named.
+  specific: The iterable is required and comes first.
+questions:
+- ask: Must reverse be given by name?
+  accept:
+  - 'yes'
+worked_example:
+  steps:
+  - code: sorted(xs, reverse=True)
+    explain: Named argument.

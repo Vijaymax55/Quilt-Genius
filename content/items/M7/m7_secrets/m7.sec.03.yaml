@@ -1,0 +1,57 @@
+id: m7.sec.03
+type: write_code
+module: M7
+topic: m7_secrets
+difficulty: 2
+prompt: Write `get_key()` that returns the value of the environment variable `QUILT_API_KEY`, and raises `RuntimeError`
+  with a helpful message if it is not set.
+starter: |
+  import os
+
+  def get_key():
+      pass
+solution: |
+  import os
+
+  def get_key():
+      key = os.environ.get('QUILT_API_KEY')
+      if not key:
+          raise RuntimeError('Set QUILT_API_KEY before running this script')
+      return key
+tests:
+- name: t1
+  description: key set
+  setup: |-
+    import os
+    os.environ['QUILT_API_KEY'] = 'k-1'
+  check: get_key()
+  expect: k-1
+- name: t2
+  description: key missing
+  setup: |-
+    import os
+    os.environ.pop('QUILT_API_KEY', None)
+    def raises(f):
+        try:
+            f()
+        except Exception as e:
+            return type(e).__name__
+        return None
+  check: raises(get_key)
+  expect: RuntimeError
+hints:
+  conceptual: Read it with os.environ.get so a missing key gives None, not a crash.
+  locational: Check for a missing or empty key.
+  specific: raise RuntimeError with a message saying which variable to set.
+questions:
+- ask: What does get return for a missing variable?
+  accept:
+  - None
+- ask: Which error should be raised?
+  accept:
+  - RuntimeError
+worked_example:
+  steps:
+  - code: 'if not key: raise RuntimeError("...")'
+    explain: Fail clearly.
+rubric: null

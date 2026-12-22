@@ -1,7 +1,9 @@
 {% extends "layout.html" %}
+{% from "partials/back.html" import back %}
 {% block title %}Questions{% endblock %}
 {% block main %}
 <div class="narrow" style="padding-top:28px">
+  {{ back("/assess/home", "Skill checks") }}
   <h1>A few questions</h1>
   <form method="post" action="/survey/{{ wave }}" class="card">
     {% for key, ins in instruments.items() %}<h3>{{ ins.title }}</h3>{% if ins.stem %}<p class="muted">{{ ins.stem }}</p>{% endif %}

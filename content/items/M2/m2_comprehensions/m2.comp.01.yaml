@@ -1,0 +1,26 @@
+id: m2.comp.01
+type: predict_output
+module: M2
+topic: m2_comprehensions
+difficulty: 1
+prompt: What does this print?
+code: |
+  nums = [1, 2, 3, 4]
+  print([n * 10 for n in nums])
+answer: '[10, 20, 30, 40]'
+hints:
+  conceptual: A list comprehension builds a new list from an expression for each item.
+  locational: 'Read it as: n * 10, for each n in nums.'
+  specific: Each number is multiplied by 10.
+questions:
+- ask: How many items in the result?
+  accept:
+  - '4'
+- ask: What is the first item?
+  accept:
+  - '10'
+worked_example:
+  steps:
+  - code: '[n * 10 for n in nums]'
+    explain: One result per item.
+rubric: null

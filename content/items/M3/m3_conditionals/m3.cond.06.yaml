@@ -1,0 +1,35 @@
+id: m3.cond.06
+type: predict_output
+module: M3
+topic: m3_conditionals
+difficulty: 1
+prompt: What does this print?
+code: |
+  score = 70
+  if score >= 90:
+      grade = "A"
+  elif score >= 70:
+      grade = "B"
+  elif score >= 50:
+      grade = "C"
+  else:
+      grade = "D"
+  print(grade)
+answer: B
+hints:
+  conceptual: 'Order matters: the first true test is used.'
+  locational: 70 is not 90 or more, but it is 70 or more.
+  specific: '>= includes the number itself.'
+questions:
+- ask: Does 70 >= 70?
+  accept:
+  - 'yes'
+  - 'True'
+- ask: What grade?
+  accept:
+  - B
+worked_example:
+  steps:
+  - code: 'elif score >= 70:'
+    explain: True for exactly 70.
+rubric: null

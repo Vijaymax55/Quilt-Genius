@@ -1,7 +1,9 @@
 # Quilt v2 curriculum manifest. Order here IS the curriculum order (identical for every learner).
 # entry_tier: tier a learner starts a module's topics at, unless pre-test routing says otherwise.
 # item_floor: minimum practice items before the module gate (pool stays open beyond it).
-version: "2.0.0"
+# item_target: authoring target of practice items for a topic (minimum 10; 12 for M6 and M9).
+# gate_variants: distinct gate items a module needs, so a learner who fails a gate never sees the same gate item again.
+version: "3.0.0"
 item_floor: 10
 chapters:
   - id: C1
@@ -11,93 +13,115 @@ chapters:
         title: How code runs
         entry_tier: 1
         hours: 3
+        gate_variants: 3
         objective: Run a piece of code, tell a script from a notebook, and read an error message for what it says.
         gate: Locate the failing line in an unseen traceback.
         topics:
-          - {id: m0_interpreter, title: The interpreter and running code}
-          - {id: m0_scripts_notebooks, title: Scripts versus notebooks}
-          - {id: m0_error_anatomy, title: Anatomy of an error message}
+          - {id: m0_interpreter, title: The interpreter and running code, item_target: 11}
+          - {id: m0_scripts_notebooks, title: Scripts versus notebooks, item_target: 11}
+          - {id: m0_error_anatomy, title: Anatomy of an error message, item_target: 11}
       - id: M1
         title: Values and state
         entry_tier: 1
         hours: 4
+        gate_variants: 3
         objective: Predict what a short program stores and prints, and convert between kinds of value.
         gate: Predict the output of an unseen 6-line program.
         topics:
-          - {id: m1_variables, title: Variables and assignment}
-          - {id: m1_types, title: Types and conversion}
-          - {id: m1_strings, title: Strings and f-strings}
+          - {id: m1_variables, title: Variables and assignment, item_target: 11}
+          - {id: m1_types, title: Types and conversion, item_target: 11}
+          - {id: m1_strings, title: Strings and f-strings, item_target: 11}
       - id: M2
         title: Collections
         entry_tier: 2
-        hours: 5
+        hours: 7
+        gate_variants: 3
         objective: Hold many values in the right shape and read code that does.
         gate: Pick and justify a data structure for a described problem.
         topics:
-          - {id: m2_lists, title: Lists}
-          - {id: m2_dicts, title: Dictionaries}
-          - {id: m2_tuples_sets, title: Tuples and sets}
-          - {id: m2_shape, title: Choosing a shape for data}
+          - {id: m2_lists, title: Lists, item_target: 11}
+          - {id: m2_dicts, title: Dictionaries, item_target: 11}
+          - {id: m2_tuples_sets, title: Tuples and sets, item_target: 11}
+          - {id: m2_shape, title: Choosing a shape for data, item_target: 11}
+          # AI-generated Python is full of these; a learner who cannot read one cannot read modern code.
+          - {id: m2_comprehensions, title: List and dict comprehensions, item_target: 11}
+          # The most common source of confusing bugs in beginner-adjacent code; essential for M6.
+          - {id: m2_mutability, title: "Mutability, copying and aliasing", item_target: 11}
       - id: M3
         title: Control flow
         entry_tier: 2
         hours: 5
+        gate_variants: 3
         objective: Follow decisions and repetition through a program by hand.
         gate: Correctly trace an unseen nested loop, unaided.
         topics:
-          - {id: m3_conditionals, title: Conditionals}
-          - {id: m3_truthiness, title: Truthiness and logic}
-          - {id: m3_loops, title: Loops}
-          - {id: m3_nesting, title: Nesting and tracing}
+          - {id: m3_conditionals, title: Conditionals, item_target: 11}
+          - {id: m3_truthiness, title: Truthiness and logic, item_target: 11}
+          - {id: m3_loops, title: Loops, item_target: 11}
+          - {id: m3_nesting, title: Nesting and tracing, item_target: 11}
       - id: M4
         title: Functions
         entry_tier: 2
-        hours: 5
+        hours: 6
+        gate_variants: 3
         objective: Read a function's contract and break work into named pieces.
         gate: Read an unfamiliar signature and state what it needs and returns.
         topics:
-          - {id: m4_define_call, title: Defining and calling}
-          - {id: m4_params, title: Parameters and defaults}
-          - {id: m4_return_print, title: Return versus print}
-          - {id: m4_scope, title: Scope and decomposition}
+          - {id: m4_define_call, title: Defining and calling, item_target: 11}
+          - {id: m4_params, title: Parameters and defaults, item_target: 11}
+          - {id: m4_return_print, title: Return versus print, item_target: 11}
+          - {id: m4_scope, title: Scope and decomposition, item_target: 11}
+          # len, sum, sorted, enumerate, zip, min, max, range, any, all.
+          - {id: m4_builtins, title: Built-ins you will keep meeting, item_target: 11}
   - id: C2
     title: Data and failure
     modules:
       - id: M5
         title: Data in, data out
         entry_tier: 3
-        hours: 5
+        hours: 6
+        gate_variants: 3
         objective: Read and write files, CSV and JSON, and do simple analysis with pandas.
         gate: Produce a correct aggregate from dirty input.
         topics:
-          - {id: m5_files, title: Files and paths}
-          - {id: m5_csv, title: CSV}
-          - {id: m5_json, title: JSON}
-          - {id: m5_pandas, title: "A minimal pandas subset"}
+          - {id: m5_files, title: Files and paths, item_target: 11}
+          - {id: m5_csv, title: CSV, item_target: 11}
+          - {id: m5_json, title: JSON, item_target: 11}
+          - {id: m5_pandas, title: "A minimal pandas subset", item_target: 11}
+          # Unavoidable in real data work and a frequent source of silent wrongness.
+          - {id: m5_dates, title: Dates and times, item_target: 11}
       - id: M6
         title: Errors, debugging and tests
         entry_tier: 3
         hours: 6
+        gate_variants: 3
         keystone: true
         objective: Find and fix defects in code you did not write, and prove the fix with a test.
         gate: Diagnose and repair an unseen defect with no assistance.
         topics:
-          - {id: m6_exceptions, title: Exception types}
-          - {id: m6_tracebacks, title: Reading tracebacks under pressure}
-          - {id: m6_try_except, title: try / except}
-          - {id: m6_debugging, title: Print and breakpoint debugging}
-          - {id: m6_tests, title: Assertions and a first test}
+          - {id: m6_exceptions, title: Exception types, item_target: 12}
+          - {id: m6_tracebacks, title: Reading tracebacks under pressure, item_target: 12}
+          - {id: m6_try_except, title: try / except, item_target: 12}
+          - {id: m6_debugging, title: Print and breakpoint debugging, item_target: 12}
+          - {id: m6_tests, title: Assertions and a first test, item_target: 12}
       - id: M7
         title: Libraries and the outside world
         entry_tier: 4
-        hours: 4
+        hours: 6
+        gate_variants: 3
         objective: Use someone else's code by reading its documentation.
         gate: Read unfamiliar documentation and make a working call.
         topics:
-          - {id: m7_imports, title: Imports}
-          - {id: m7_pip_venv, title: pip and virtual environments}
-          - {id: m7_docs, title: Reading documentation}
-          - {id: m7_api, title: Calling an API and handling a response}
+          - {id: m7_imports, title: Imports, item_target: 11}
+          - {id: m7_pip_venv, title: pip and virtual environments, item_target: 11}
+          - {id: m7_docs, title: Reading documentation, item_target: 11}
+          - {id: m7_api, title: Calling an API and handling a response, item_target: 11}
+          # READING ONLY: what a class is, what self means, what .method() calls do, how to read a class someone
+          # else wrote. The learner never writes a class.
+          - {id: m7_objects, title: Objects and methods you will meet in libraries, item_target: 11}
+          # A safety topic: API keys out of source, what leaves your machine with a hosted model, what company
+          # data must not be pasted. Our learners handle employer data.
+          - {id: m7_secrets, title: "Keys, secrets and what not to paste into an AI", item_target: 11}
   - id: C3
     title: Owning the work
     modules:
@@ -105,25 +129,43 @@ chapters:
         title: Automating real work
         entry_tier: 4
         hours: 5
+        gate_variants: 3
         objective: Put the pieces together into a script that saves you real time.
         gate: A working script the learner can explain line by line.
         topics:
-          - {id: m8_files_scripts, title: Scripts over files}
-          - {id: m8_spreadsheets, title: Spreadsheets}
-          - {id: m8_scheduling, title: Scheduling}
-          - {id: m8_together, title: "Putting M1-M7 together"}
+          - {id: m8_files_scripts, title: Scripts over files, item_target: 11}
+          - {id: m8_spreadsheets, title: Spreadsheets, item_target: 11}
+          - {id: m8_scheduling, title: Scheduling, item_target: 11}
+          - {id: m8_together, title: "Putting M1-M7 together", item_target: 11}
       - id: M9
         title: Reading AI-generated code
         entry_tier: 5
         hours: 5
+        gate_variants: 3
         objective: Specify, review and own code an AI wrote, and know when to refuse it.
         gate: Find the planted defect and explain it at SOLO relational level.
         topics:
-          - {id: m9_spec, title: Writing a specification an AI can act on}
-          - {id: m9_review, title: Reviewing generated code}
-          - {id: m9_plausible, title: Spotting plausible-but-wrong output}
-          - {id: m9_tests_ownership, title: Tests as an ownership check}
-          - {id: m9_refuse, title: Knowing when to refuse the output}
+          - {id: m9_spec, title: Writing a specification an AI can act on, item_target: 12}
+          - {id: m9_review, title: Reviewing generated code, item_target: 12}
+          - {id: m9_plausible, title: Spotting plausible-but-wrong output, item_target: 12}
+          - {id: m9_tests_ownership, title: Tests as an ownership check, item_target: 12}
+          - {id: m9_refuse, title: Knowing when to refuse the output, item_target: 12}
+      - id: M10
+        title: Working like a project owner
+        entry_tier: 4
+        hours: 5
+        gate_variants: 3
+        objective: Orient yourself in someone else's project, judge what a piece of work costs, and hold a technical conversation.
+        gate: Given an unfamiliar small repository, state what it does, where it starts, and what it would take to make one named change.
+        topics:
+          # Files, folders, README, requirements, where execution starts.
+          - {id: m10_repo, title: Orienting in a repository, item_target: 11}
+          # VOCABULARY ONLY. The learner does not use git; they must understand the words engineers use.
+          - {id: m10_vcs, title: "Commits, branches and pull requests", item_target: 11}
+          # Why some asks are cheap and others expensive; a two-day change versus a two-month one.
+          - {id: m10_scope, title: Judging scope and cost, item_target: 11}
+          # Writing a request an engineer can act on; what to ask when you do not understand an answer.
+          - {id: m10_handoff, title: Asking for and reviewing technical work, item_target: 11}
 capstone:
   title: Build and defend
   hours: 6

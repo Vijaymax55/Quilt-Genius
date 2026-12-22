@@ -1,0 +1,37 @@
+id: m4.bi.06
+type: trace_state
+module: M4
+topic: m4_builtins
+difficulty: 2
+prompt: Fill in the values after the last line has run.
+code: |
+  sales = [120, 80, 150, 80]
+  n = len(sales)
+  top = max(sales)
+  where = sales.index(top)
+  avg = sum(sales) / n
+  low_count = sales.count(min(sales))
+hints:
+  conceptual: Use each built-in in turn.
+  locational: index gives the position of the first match.
+  specific: 150 is at position 2; 80 appears twice.
+questions:
+- ask: Where is the top sale?
+  accept:
+  - '2'
+- ask: How many times does the lowest appear?
+  accept:
+  - '2'
+worked_example:
+  steps:
+  - code: sales.index(150)
+    explain: '2'
+trace:
+  after_line: 6
+  vars:
+    n: '4'
+    top: '150'
+    where: '2'
+    avg: '107.5'
+    low_count: '2'
+rubric: null

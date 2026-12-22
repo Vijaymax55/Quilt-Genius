@@ -1,0 +1,35 @@
+id: m5.pd.08
+type: find_defect
+module: M5
+topic: m5_pandas
+difficulty: 2
+prompt: This script stops with an error. Which line fails, and why?
+code: |
+  import pandas as pd
+  df = pd.DataFrame({"Region": ["N", "S"], "amount": [1, 2]})
+  north = df[df["region"] == "N"]
+  print(north)
+traceback: |-
+  Traceback (most recent call last):
+    File "north.py", line 3, in <module>
+      north = df[df["region"] == "N"]
+  KeyError: 'region'
+defect_line: 3
+rubric: solo_reason
+model_answer: Line 3 asks for a column called 'region', but the column is named 'Region' with a capital R, so pandas
+  raises a KeyError; column names must match exactly.
+hints:
+  conceptual: A KeyError from pandas usually means a column name is wrong.
+  locational: Compare the name on line 3 with the column created on line 2.
+  specific: Capital letters matter.
+questions:
+- ask: What is the column actually called?
+  accept:
+  - Region
+- ask: Which line fails?
+  accept:
+  - '3'
+worked_example:
+  steps:
+  - code: df["Region"]
+    explain: The exact name.

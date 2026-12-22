@@ -1,0 +1,35 @@
+id: m4.def.04
+type: predict_output
+module: M4
+topic: m4_define_call
+difficulty: 1
+prompt: What does this print?
+code: |
+  def greet(name):
+      print("Hello,", name)
+
+  print("start")
+  greet("Ana")
+  greet("Ben")
+answer: |-
+  start
+  Hello, Ana
+  Hello, Ben
+hints:
+  conceptual: Defining a function does not run it; calling it does.
+  locational: Line 4 runs first; then each call runs the body.
+  specific: start, then two greetings.
+questions:
+- ask: Does the def line print anything?
+  accept:
+  - 'no'
+- ask: How many lines are printed?
+  accept:
+  - '3'
+worked_example:
+  steps:
+  - code: 'def greet(name):'
+    explain: Defined, not run.
+  - code: greet("Ana")
+    explain: Runs the body.
+rubric: null

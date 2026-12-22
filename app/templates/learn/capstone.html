@@ -3,8 +3,8 @@
 {% block nav %}{% endblock %}
 {% block footer %}{% endblock %}
 {% block main %}
-<div class="loop-top"><div class="wrap"><a href="/map" class="crumb" style="color:inherit;text-decoration:none">Capstone · Build and defend</a>
-  <span>{% if st.stage in ("build", "rebuild") %}part 1 of 3: build{% elif st.stage == "explain" %}part 2 of 3: explain{% else %}part 3 of 3: repair{% endif %}</span></div></div>
+<div class="loop-top"><div class="wrap bar"><a href="/" class="brand-sm" aria-label="Quilt home">{% include "partials/logo.html" %}<span>Quilt</span></a><a href="/map" class="crumb"><strong>Final project</strong> · Build and defend</a>
+  <div class="right"><span class="num">{% if st.stage in ("build", "rebuild") %}Part 1 of 3: build{% elif st.stage == "explain" %}Part 2 of 3: explain{% else %}Part 3 of 3: repair{% endif %}</span></div></div></div>
 <div class="loop-main">
   {% if st.stage in ("build", "rebuild") %}
     <h1>Build something small from your own work</h1>
@@ -38,7 +38,7 @@
 {% endblock %}
 {% block scripts %}
 <script type="module">
-import { $, api, editor, page, runLocal, testsList } from "/static/js/item.js";
+import { $, api, editor, page, runLocal, testsList } from "{{ asset('js/item.js') }}";
 const stage = page.stage, result = $("#result");
 function show(ok, text) { result.innerHTML = ""; const d = document.createElement("div"); d.className = "feedback " + (ok ? "ok" : "no"); d.textContent = text; result.appendChild(d); }
 const run = $("#run");

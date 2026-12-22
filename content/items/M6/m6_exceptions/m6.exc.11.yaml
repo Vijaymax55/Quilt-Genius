@@ -1,0 +1,52 @@
+id: m6.exc.11
+type: write_code
+module: M6
+topic: m6_exceptions
+difficulty: 3
+prompt: Write `error_name(f)` that calls the function `f` with no arguments and returns the name of the exception
+  it raises, or `'none'` if it raises nothing.
+starter: |
+  def error_name(f):
+      pass
+solution: |
+  def error_name(f):
+      try:
+          f()
+      except Exception as e:
+          return type(e).__name__
+      return 'none'
+tests:
+- name: t1
+  description: division by zero
+  setup: ''
+  check: 'error_name(lambda: 1 / 0)'
+  expect: ZeroDivisionError
+- name: t2
+  description: missing key
+  setup: ''
+  check: 'error_name(lambda: {}[''x''])'
+  expect: KeyError
+- name: t3
+  description: no error
+  setup: ''
+  check: 'error_name(lambda: 2 + 2)'
+  expect: none
+hints:
+  conceptual: Catch any exception and inspect it.
+  locational: type(e).__name__ is the error's name.
+  specific: If the try finishes, nothing was raised.
+questions:
+- ask: What does type(e).__name__ give?
+  accept:
+  - the error name
+  - name
+  - error's name
+- ask: What should be returned with no error?
+  accept:
+  - none
+  - '''none'''
+worked_example:
+  steps:
+  - code: 'except Exception as e:'
+    explain: e is the error.
+rubric: null

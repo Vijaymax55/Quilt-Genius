@@ -1,0 +1,30 @@
+id: m7.obj.10
+type: explain_plain
+module: M7
+topic: m7_objects
+difficulty: 2
+prompt: You did not write this class. Explain what it stores and what each method gives back.
+code: |
+  class Invoice:
+      def __init__(self, lines):
+          self.lines = lines
+      def total(self):
+          return sum(qty * price for qty, price in self.lines)
+      def is_large(self, limit=1000):
+          return self.total() > limit
+rubric: solo_explain
+model_answer: It describes an invoice that stores its lines as (quantity, price) pairs; total adds up quantity times
+  price for every line, and is_large says whether that total is over a limit, 1000 by default.
+hints:
+  conceptual: Say what each method gives back and what self holds.
+  locational: What does self.lines contain?
+  specific: is_large reuses total.
+questions:
+- ask: What does total add up?
+  accept:
+  - qty * price
+  - quantity times price
+worked_example:
+  steps:
+  - code: self.total()
+    explain: One method using another.

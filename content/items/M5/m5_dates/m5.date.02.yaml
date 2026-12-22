@@ -1,0 +1,30 @@
+id: m5.date.02
+type: predict_output
+module: M5
+topic: m5_dates
+difficulty: 2
+prompt: What does this print?
+code: |
+  from datetime import date, timedelta
+  start = date(2026, 1, 28)
+  print(start + timedelta(days=7))
+  print((date(2026, 3, 1) - date(2026, 2, 1)).days)
+answer: |-
+  2026-02-04
+  28
+hints:
+  conceptual: Adding a timedelta moves a date forward, across month ends.
+  locational: A week after late January lands in early February.
+  specific: Count the days in February 2026; it is not a leap year.
+questions:
+- ask: What date is a week after 28 January 2026?
+  accept:
+  - '2026-02-04'
+- ask: How many days in February 2026?
+  accept:
+  - '28'
+worked_example:
+  steps:
+  - code: date + timedelta(days=7)
+    explain: One week later.
+rubric: null

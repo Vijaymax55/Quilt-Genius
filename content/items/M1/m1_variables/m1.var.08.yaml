@@ -1,0 +1,30 @@
+id: m1.var.08
+type: predict_output
+module: M1
+topic: m1_variables
+difficulty: 2
+prompt: What does this print?
+code: |
+  first = "Ada"
+  last = "Lovelace"
+  full = first + " " + last
+  first = "Grace"
+  print(full)
+answer: Ada Lovelace
+hints:
+  conceptual: full is built once, on line 3, from the values then.
+  locational: Changing first afterwards does not rebuild full.
+  specific: full was made from Ada and Lovelace.
+questions:
+- ask: When is full built?
+  accept:
+  - '3'
+  - line 3
+- ask: Does line 4 change full?
+  accept:
+  - 'no'
+worked_example:
+  steps:
+  - code: full = first + " " + last
+    explain: Built from the values at that moment.
+rubric: null

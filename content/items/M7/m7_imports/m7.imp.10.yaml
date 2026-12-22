@@ -1,0 +1,27 @@
+id: m7.imp.10
+type: choose_shape
+module: M7
+topic: m7_imports
+difficulty: 2
+prompt: Your script uses `from os import *` and `from shutil import *`. A colleague cannot tell where `move` comes
+  from. What would you change?
+choices:
+- Nothing; it works
+- Import the module (import shutil) and write shutil.move, so the source is visible
+- Rename move to mv
+answer: 1
+rubric: solo_justification
+model_answer: Use import shutil and write shutil.move, because the module name at each use shows exactly where the
+  function comes from, and star imports can silently replace each other's names.
+hints:
+  conceptual: Readers need to see where a name comes from.
+  locational: Star imports hide the source and can clash.
+  specific: module.name makes the origin visible.
+questions:
+- ask: Which module has move?
+  accept:
+  - shutil
+worked_example:
+  steps:
+  - code: shutil.move(a, b)
+    explain: Clear origin.

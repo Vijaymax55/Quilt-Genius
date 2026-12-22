@@ -1,0 +1,32 @@
+id: m7.pip.06
+type: find_defect
+module: M7
+topic: m7_pip_venv
+difficulty: 1
+prompt: 'Running this gives `ModuleNotFoundError: No module named ''openpyxl''`. Which line fails, and what is the
+  most likely cause?'
+code: |
+  import openpyxl
+  book = openpyxl.load_workbook("sales.xlsx")
+  print(book.sheetnames)
+defect_line: 1
+rubric: solo_reason
+model_answer: Line 1 fails with ModuleNotFoundError because openpyxl is not installed in the Python environment
+  running the script; activate the project's venv or pip install openpyxl into it.
+hints:
+  conceptual: ModuleNotFoundError means Python cannot find the library at all.
+  locational: It fails on the import line, before any work.
+  specific: The library is not installed where this Python looks.
+questions:
+- ask: Which line fails?
+  accept:
+  - '1'
+- ask: What is the fix?
+  accept:
+  - pip install openpyxl
+  - install it
+  - install openpyxl
+worked_example:
+  steps:
+  - code: pip install openpyxl
+    explain: In the right environment.

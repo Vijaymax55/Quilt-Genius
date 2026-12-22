@@ -1,0 +1,27 @@
+id: m5.pd.05
+type: predict_output
+module: M5
+topic: m5_pandas
+difficulty: 2
+prompt: What does this print?
+code: |
+  import pandas as pd
+  df = pd.DataFrame({"team": ["a", "b", "a", "b"], "hours": [3, 4, 5, 1]})
+  print(df.groupby("team")["hours"].sum().to_dict())
+answer: '{''a'': 8, ''b'': 5}'
+hints:
+  conceptual: groupby collects rows by team; sum totals each group.
+  locational: Team a has 3 and 5; team b has 4 and 1.
+  specific: to_dict shows the result as a dictionary.
+questions:
+- ask: What is team a's total?
+  accept:
+  - '8'
+- ask: What is team b's total?
+  accept:
+  - '5'
+worked_example:
+  steps:
+  - code: df.groupby("team")["hours"].sum()
+    explain: One total per team.
+rubric: null

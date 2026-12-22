@@ -1,0 +1,31 @@
+id: m6.tb.11
+type: explain_plain
+module: M6
+topic: m6_tracebacks
+difficulty: 2
+prompt: 'Explain what this traceback tells you: what went wrong, where, and what you would check first.'
+code: |
+  Traceback (most recent call last):
+    File "invoice.py", line 14, in <module>
+      send_all(invoices)
+    File "invoice.py", line 9, in send_all
+      send(inv["email"], inv["total"])
+  KeyError: 'email'
+rubric: solo_explain
+model_answer: It says the program failed in send_all on line 9 because one invoice dictionary had no 'email' key;
+  the call on line 14 started it, so I would check which invoice is missing an email.
+hints:
+  conceptual: Say what went wrong, where, and what to check.
+  locational: The last line is the error; the line above it is where.
+  specific: One invoice has no email key.
+questions:
+- ask: Which key is missing?
+  accept:
+  - email
+- ask: On which line did it fail?
+  accept:
+  - '9'
+worked_example:
+  steps:
+  - code: 'KeyError: ''email'''
+    explain: A record without an email.

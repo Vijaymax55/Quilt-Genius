@@ -1,0 +1,33 @@
+id: m1.str.05
+type: predict_output
+module: M1
+topic: m1_strings
+difficulty: 1
+prompt: What does this print?
+code: |
+  name = "  maria lopez "
+  print(name.strip().title())
+  print(len(name))
+answer: |-
+  Maria Lopez
+  14
+hints:
+  conceptual: Methods return a new string; the original is unchanged.
+  locational: strip removes spaces at the ends; title capitalises each word.
+  specific: len counts the original text, spaces included, because strip made a new string.
+questions:
+- ask: Does strip() change name itself?
+  accept:
+  - 'no'
+- ask: What does title() do?
+  accept:
+  - capitalises
+  - capitalize
+  - capital
+worked_example:
+  steps:
+  - code: name.strip().title()
+    explain: '''Maria Lopez'''
+  - code: len(name)
+    explain: The original, spaces included.
+rubric: null

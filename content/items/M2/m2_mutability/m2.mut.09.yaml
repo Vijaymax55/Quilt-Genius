@@ -1,0 +1,49 @@
+id: m2.mut.09
+type: fix_defect
+module: M2
+topic: m2_mutability
+difficulty: 2
+prompt: '`reset(scores)` should return a new dictionary with every score set to 0, without changing `scores`. Fix
+  it.'
+starter: |
+  def reset(scores):
+      out = scores
+      for k in out:
+          out[k] = 0
+      return out
+solution: |
+  def reset(scores):
+      out = scores.copy()
+      for k in out:
+          out[k] = 0
+      return out
+tests:
+- name: t1
+  description: all zero
+  setup: 's = {''a'': 3, ''b'': 4}'
+  check: reset(s)
+  expect:
+    a: 0
+    b: 0
+- name: t2
+  description: original kept
+  setup: 's = {''a'': 3}'
+  check: (reset(s), s)[1]
+  expect:
+    a: 3
+hints:
+  conceptual: out = scores makes a second name for the same dictionary.
+  locational: Changing out changes scores too.
+  specific: Make out a copy first.
+questions:
+- ask: Is out a copy?
+  accept:
+  - 'no'
+- ask: Which method copies a dictionary?
+  accept:
+  - copy
+worked_example:
+  steps:
+  - code: out = scores.copy()
+    explain: A separate dictionary.
+rubric: null

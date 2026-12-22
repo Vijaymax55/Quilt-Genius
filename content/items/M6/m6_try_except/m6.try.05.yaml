@@ -1,0 +1,30 @@
+id: m6.try.05
+type: predict_output
+module: M6
+topic: m6_try_except
+difficulty: 1
+prompt: What does this print?
+code: |
+  def get(d, k):
+      try:
+          return d[k]
+      except KeyError:
+          return "missing"
+  print(get({"a": 1}, "a"), get({"a": 1}, "b"))
+answer: 1 missing
+hints:
+  conceptual: except KeyError runs only when the key is missing.
+  locational: The first call finds 'a'.
+  specific: The second call falls into except.
+questions:
+- ask: What does the first call return?
+  accept:
+  - '1'
+- ask: What does the second?
+  accept:
+  - missing
+worked_example:
+  steps:
+  - code: 'except KeyError:'
+    explain: Only for a missing key.
+rubric: null

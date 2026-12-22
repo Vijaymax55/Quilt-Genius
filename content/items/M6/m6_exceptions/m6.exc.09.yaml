@@ -1,0 +1,40 @@
+id: m6.exc.09
+type: find_defect
+module: M6
+topic: m6_exceptions
+difficulty: 2
+prompt: This script stops with an error. Which line fails, and why?
+code: |
+  rates = {"GBP": 1.0, "EUR": 1.17}
+  def convert(amount, currency):
+      return amount * rates[currency]
+  print(convert(100, "EUR"))
+  print(convert(100, "usd"))
+traceback: |-
+  Traceback (most recent call last):
+    File "fx.py", line 5, in <module>
+      print(convert(100, "usd"))
+    File "fx.py", line 3, in convert
+      return amount * rates[currency]
+  KeyError: 'usd'
+defect_line: 3
+rubric: solo_reason
+model_answer: Line 3 looks up 'usd' in rates, but the keys are upper case ('GBP', 'EUR'), so Python raises a KeyError;
+  the call on line 5 passed lower case, and there is no USD rate at all.
+hints:
+  conceptual: KeyError shows the key that was asked for.
+  locational: The key is shown in quotes at the end of the traceback.
+  specific: Look at the case of the letters and which currencies exist.
+questions:
+- ask: Which key was missing?
+  accept:
+  - usd
+- ask: Which line raised the error?
+  accept:
+  - '3'
+worked_example:
+  steps:
+  - code: rates["EUR"]
+    explain: Exists.
+  - code: rates["usd"]
+    explain: Does not.

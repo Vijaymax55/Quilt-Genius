@@ -1,17 +1,24 @@
 {% extends "layout.html" %}
+{% from "partials/back.html" import back %}
 {% from "partials/icons.html" import icon %}
 {% block title %}Account settings{% endblock %}
 {% block bodyclass %}page-me{% endblock %}
 {% block main %}
-<div class="narrow settings" style="padding-top:20px">
+<div class="settings-wrap">
+<nav class="settings-nav" aria-label="Settings sections">
+  <a href="#picture">Profile picture</a><a href="#name">Name</a><a href="#email-sec">Email</a><a href="#password">Password</a>
+  <a href="#prefs">Preferences</a><a href="#data">Your data</a><a href="#close">Close account</a>
+</nav>
+<div class="narrow settings">
+  {{ back("/me", "Progress") }}
   <h1>Account settings</h1>
   {% if note %}<div class="note">{{ note }}</div>{% endif %}
   {% if error %}<div class="error" role="alert">{{ error }}</div>{% endif %}
 
   <section class="card" id="picture"><h3>{{ icon("solo") }} Profile picture</h3>
     <form method="post" action="/settings/avatar" class="avatar-pick">
-      {% for v, label, src in [("m", "Default (male)", "/static/avatars/m.svg"), ("f", "Default (female)", "/static/avatars/f.svg")] + ([("upload", "Your photo", "/media/avatar?v=" ~ (me.profile_image or "")[-12:])] if me.profile_image else []) %}
-      <label><input type="radio" name="avatar" value="{{ v }}" {% if me.avatar == v or (v == "m" and me.avatar not in ("f", "upload")) %}checked{% endif %} onchange="this.form.submit()"><img src="{{ src }}" alt="" width="72" height="72"><span>{{ label }}</span></label>
+      {% for v, label, src in [("default", "Default", "/static/avatars/default.png")] + ([("upload", "Your photo", "/media/avatar?v=" ~ (me.profile_image or "")[-12:])] if me.profile_image else []) %}
+      <label><input type="radio" name="avatar" value="{{ v }}" {% if (v == "upload" and me.avatar == "upload") or (v == "default" and me.avatar != "upload") %}checked{% endif %} onchange="this.form.submit()"><img src="{{ src }}" alt="" width="72" height="72"><span>{{ label }}</span></label>
       {% endfor %}
       <noscript><button class="btn secondary">Use this picture</button></noscript>
     </form>
@@ -21,34 +28,64 @@
     </form>
   </section>
 
-  <form method="post" action="/settings/profile" class="card"><h3>{{ icon("users") }} Your name</h3>
+  <form method="post" action="/settings/profile" class="card" id="name"><h3>{{ icon("users") }} Your name</h3>
     <div class="field-row">
       <div class="field"><label for="first_name">First name</label><input id="first_name" name="first_name" value="{{ me.first_name or '' }}" maxlength="60" required autocomplete="given-name"></div>
       <div class="field"><label for="last_name">Last name</label><input id="last_name" name="last_name" value="{{ me.last_name or '' }}" maxlength="60" required autocomplete="family-name"></div>
     </div><button class="btn secondary">Save name</button></form>
 
-  <form method="post" action="/settings/email" class="card"><h3>{{ icon("mail") }} Email</h3>
+  <form method="post" action="/settings/email" class="card" id="email-sec"><h3>{{ icon("mail") }} Email</h3>
     <div class="field"><label for="email">Email</label><input id="email" name="email" type="email" value="{{ me.email }}" required></div><button class="btn secondary">Update email</button></form>
 
   <form method="post" action="/settings/password" class="card" id="password"><h3>{{ icon("key") }} Password</h3><p class="small muted">Forgotten it? <a href="/forgot">Reset it with an emailed code</a>.</p>
     <div class="field"><label for="cur">Current password</label><input id="cur" name="current_pw" type="password" required autocomplete="current-password"></div>
     <div class="field"><label for="new">New password</label><input id="new" name="new_pw" type="password" minlength="10" required autocomplete="new-password"></div><button class="btn secondary">Change password</button></form>
 
-  <section class="card"><h3>{{ icon("flask") }} Research study</h3>
-    {% if in_study %}
-      <p class="small">You're taking part in the optional research study. Thank you!</p>
-      <form method="post" action="/study/leave"><button class="btn secondary">Leave the study</button></form>
-    {% else %}
-      <p class="small">Optional: help us measure how well Quilt helps people learn.</p>
-      <a class="btn secondary" href="/study">Learn more</a>
-    {% endif %}
+  <section class="card" id="prefs"><h3>{{ icon("sliders") }} Preferences</h3>
+    <p class="small muted">Saved on this device.</p>
+    <fieldset class="pref">
+      <legend>Appearance</legend>
+      <div class="seg">
+        <label><input type="radio" name="theme" value="light" data-pref-theme> Light</label>
+        <label><input type="radio" name="theme" value="dark" data-pref-theme> Dark</label>
+        <label><input type="radio" name="theme" value="" data-pref-theme> Match device</label>
+      </div>
+    </fieldset>
+    <label class="pref-row"><input type="checkbox" id="pref-pet"> <span><strong>Show {{ me.pet_name or "your companion" }}</strong><small>Your companion on Learn, Map and Progress</small></span></label>
+    <label class="pref-row"><input type="checkbox" id="pref-focus"> <span><strong>Start lessons in focus mode</strong><small>Only the question and your answer. Switch it any time with <kbd>Ctrl</kbd> <kbd>.</kbd></small></span></label>
   </section>
 
-  <section class="card"><h3>{{ icon("layers") }} Your data</h3><p><a class="btn secondary" href="/settings/export">Download my data</a></p></section>
+  <section class="card" id="data"><h3>{{ icon("layers") }} Your data</h3><p><a class="btn secondary" href="/settings/export">Download my data</a></p></section>
 
-  <form method="post" action="/settings/withdraw" class="card danger"><h3>Close my account</h3>
+  <form method="post" action="/settings/withdraw" class="card danger" id="close"><h3>Close account</h3>
     <p class="small">This closes your account and signs you out.</p>
     <div class="field"><label for="confirm">Type <strong>withdraw</strong> to confirm</label><input id="confirm" name="confirm" type="text" required></div>
-    <button class="btn secondary">Close account</button></form>
+    <button class="btn danger">Close account</button></form>
 </div>
+</div>
+<script>
+(function () {
+  var root = document.documentElement, saved = localStorage.getItem("quilt-theme") || "";
+  document.querySelectorAll("[data-pref-theme]").forEach(function (r) {
+    r.checked = r.value === saved;
+    r.addEventListener("change", function () {
+      if (r.value) { localStorage.setItem("quilt-theme", r.value); root.dataset.theme = r.value; }
+      else { localStorage.removeItem("quilt-theme"); delete root.dataset.theme; }
+      document.dispatchEvent(new CustomEvent("quilt:theme", { detail: r.value || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light") }));
+    });
+  });
+  var links = document.querySelectorAll(".settings-nav a");          // mark the section in view
+  if ("IntersectionObserver" in window) {
+    var io = new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting) links.forEach(function (a) {
+      var on = a.getAttribute("href") === "#" + e.target.id; a.classList.toggle("on", on); if (on) a.setAttribute("aria-current", "true"); else a.removeAttribute("aria-current"); }); }); },
+      { rootMargin: "-40% 0px -55% 0px" });
+    links.forEach(function (a) { var t = document.querySelector(a.getAttribute("href")); if (t) io.observe(t); });
+  }
+  var pet = document.getElementById("pref-pet"), focus = document.getElementById("pref-focus");
+  pet.checked = !localStorage.getItem("quilt-pet-hidden");
+  pet.addEventListener("change", function () { localStorage.setItem("quilt-pet-hidden", pet.checked ? "" : "1"); });
+  focus.checked = !!localStorage.getItem("quilt-focus-default");
+  focus.addEventListener("change", function () { localStorage.setItem("quilt-focus-default", focus.checked ? "1" : ""); });
+})();
+</script>
 {% endblock %}

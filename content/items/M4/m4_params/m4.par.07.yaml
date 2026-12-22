@@ -1,0 +1,37 @@
+id: m4.par.07
+type: trace_state
+module: M4
+topic: m4_params
+difficulty: 2
+prompt: Fill in the values after the last line has run.
+code: |
+  def scale(x, factor=2, offset=0):
+      return x * factor + offset
+
+  a = scale(5)
+  b = scale(5, 3)
+  c = scale(5, offset=1)
+  d = scale(offset=1, x=2, factor=10)
+hints:
+  conceptual: Positional arguments fill parameters in order; named ones fill by name.
+  locational: Use the defaults for anything not given.
+  specific: Use the defaults for anything not given, and fill named arguments by name.
+questions:
+- ask: What is c?
+  accept:
+  - '11'
+- ask: What is d?
+  accept:
+  - '21'
+worked_example:
+  steps:
+  - code: scale(5, offset=1)
+    explain: factor stays 2.
+trace:
+  after_line: 7
+  vars:
+    a: '10'
+    b: '15'
+    c: '11'
+    d: '21'
+rubric: null

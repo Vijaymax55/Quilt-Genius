@@ -1,0 +1,23 @@
+{# Landing hero: a small, playable version of the learning screen. The companion is the real one, living in its lane:
+   answer the question and it reacts. If the visitor does nothing, the demo types an answer by itself once. #}
+{% from "partials/icons.html" import icon %}
+<div class="preview" id="hero-preview">
+  <div class="pv-top"><span>Module 3 · <strong>Loops</strong></span><span class="pv-coins" id="pv-coins" aria-label="Coins">24</span></div>
+  <div class="pv-prog" aria-hidden="true"><i id="pv-bar"></i></div>
+  <form class="pv-body" id="pv-form" autocomplete="off">
+    <p class="pv-q" id="pv-q">Try it: what does this program print?</p>
+<pre class="pv-code" aria-describedby="pv-q">total = <span class="n">0</span>
+<span class="k">for</span> n <span class="k">in</span> [<span class="n">4</span>, <span class="n">8</span>, <span class="n">15</span>]:
+    total += n
+<span class="f">print</span>(total)</pre>
+    <div class="pv-row">
+      <label class="sr-only" for="pv-in">Your answer</label>
+      <input class="pv-in" id="pv-in" inputmode="numeric" maxlength="8" placeholder="Type what it prints" spellcheck="false">
+      <button class="btn sm" type="submit">Check</button>
+    </div>
+    <p class="pv-fb" id="pv-fb" role="status" aria-live="polite"></p>
+  </form>
+  <div class="pv-lane" id="pv-lane" data-species="{{ hero_pet|default('cat') }}">
+    <span class="drag-hint" id="pv-hint" aria-hidden="true">{{ icon("hand") }}Drag me</span>
+  </div>
+</div>

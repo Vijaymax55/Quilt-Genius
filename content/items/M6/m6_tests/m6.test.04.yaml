@@ -1,0 +1,30 @@
+id: m6.test.04
+type: predict_output
+module: M6
+topic: m6_tests
+difficulty: 1
+prompt: What does this print?
+code: |
+  def vat(x):
+      return round(x * 1.2, 2)
+  assert vat(10) == 12
+  assert vat(0) == 0
+  print("all passed")
+answer: all passed
+hints:
+  conceptual: assert stops the program only if its condition is false.
+  locational: Check each assert.
+  specific: Both are true, so the print runs.
+questions:
+- ask: Does vat(10) == 12?
+  accept:
+  - 'yes'
+  - 'True'
+- ask: What is printed?
+  accept:
+  - all passed
+worked_example:
+  steps:
+  - code: assert cond
+    explain: Silent when true.
+rubric: null

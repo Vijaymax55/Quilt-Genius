@@ -1,0 +1,51 @@
+id: m2.list.09
+type: write_code
+module: M2
+topic: m2_lists
+difficulty: 2
+prompt: '`amounts` is a list of numbers. Make `big` a list of the amounts over 100, in the same order.'
+starter: |
+  # amounts is already defined
+  big = []
+solution: |
+  big = []
+  for a in amounts:
+      if a > 100:
+          big.append(a)
+tests:
+- name: t1
+  description: keeps 150 and 300
+  setup: amounts = [50, 150, 300, 99]
+  check: big
+  expect:
+  - 150
+  - 300
+- name: t2
+  description: nothing over 100
+  setup: amounts = [1, 2]
+  check: big
+  expect: []
+- name: t3
+  description: exactly 100 is not over
+  setup: amounts = [100, 101]
+  check: big
+  expect:
+  - 101
+hints:
+  conceptual: Build a new list by checking each item.
+  locational: Loop over amounts; decide for each one.
+  specific: Append an amount only when it is greater than 100.
+questions:
+- ask: Is 100 over 100?
+  accept:
+  - 'no'
+- ask: Which method adds to a list?
+  accept:
+  - append
+worked_example:
+  steps:
+  - code: 'for a in amounts:'
+    explain: Visit each amount.
+  - code: big.append(a)
+    explain: Keep it.
+rubric: null

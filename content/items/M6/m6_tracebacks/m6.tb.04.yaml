@@ -1,0 +1,40 @@
+id: m6.tb.04
+type: find_defect
+module: M6
+topic: m6_tracebacks
+difficulty: 2
+prompt: This script stops with an error. Which line fails, and why?
+code: |
+  def parse(row):
+      name, amount = row.split(",")
+      return name, float(amount)
+
+  rows = ["Ana,10", "Ben,12", "Cy"]
+  for r in rows:
+      print(parse(r))
+traceback: |-
+  Traceback (most recent call last):
+    File "load.py", line 7, in <module>
+      print(parse(r))
+    File "load.py", line 2, in parse
+      name, amount = row.split(",")
+  ValueError: not enough values to unpack (expected 2, got 1)
+defect_line: 2
+rubric: solo_reason
+model_answer: The error is raised on line 2 inside parse, for the row 'Cy', which has no comma, so split gives one
+  part and Python cannot unpack it into name and amount; the bad data is on line 5.
+hints:
+  conceptual: Read the last File line for where it broke.
+  locational: Which row is different from the others?
+  specific: '''Cy'' splits into one part, not two.'
+questions:
+- ask: Which line raises the error?
+  accept:
+  - '2'
+- ask: Which row causes it?
+  accept:
+  - Cy
+worked_example:
+  steps:
+  - code: name, amount = "Cy".split(",")
+    explain: Only one value to unpack.

@@ -1,0 +1,40 @@
+id: m8.csv.10
+type: write_code
+module: M8
+topic: m8_spreadsheets
+difficulty: 2
+prompt: Write `money(text)` that turns text like `'£1,200.50'` or `' 30 '` into a float.
+starter: |
+  def money(text):
+      pass
+solution: |
+  def money(text):
+      return float(text.strip().replace('£', '').replace(',', ''))
+tests:
+- name: t1
+  description: pounds and comma
+  setup: ''
+  check: money('£1,200.50')
+  expect: 1200.5
+- name: t2
+  description: spaces
+  setup: ''
+  check: money(' 30 ')
+  expect: 30.0
+hints:
+  conceptual: float only accepts digits, a point and a sign.
+  locational: Remove spaces, the pound sign and commas.
+  specific: strip(), then two replace calls, then float().
+questions:
+- ask: What must be removed?
+  accept:
+  - £ and commas
+  - the pound sign and commas
+- ask: Which function converts at the end?
+  accept:
+  - float
+worked_example:
+  steps:
+  - code: '"1,200".replace(",", "")'
+    explain: '''1200'''
+rubric: null

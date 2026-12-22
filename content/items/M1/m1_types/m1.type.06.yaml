@@ -1,0 +1,32 @@
+id: m1.type.06
+type: predict_output
+module: M1
+topic: m1_types
+difficulty: 1
+prompt: What does this print?
+code: |
+  print("5" + "5")
+  print(5 + 5)
+  print("5" * 3)
+answer: |-
+  55
+  10
+  555
+hints:
+  conceptual: + joins text but adds numbers.
+  locational: Check which values have quotes.
+  specific: Quoted values are joined as text; unquoted ones are added; text times a number repeats it.
+questions:
+- ask: What does "5" + "5" give?
+  accept:
+  - '55'
+- ask: What does "5" * 3 give?
+  accept:
+  - '555'
+worked_example:
+  steps:
+  - code: '"5" + "5"'
+    explain: 'Joined: 55'
+  - code: 5 + 5
+    explain: 'Added: 10'
+rubric: null

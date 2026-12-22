@@ -1,0 +1,33 @@
+id: m4.bi.03
+type: predict_output
+module: M4
+topic: m4_builtins
+difficulty: 2
+prompt: What does this print?
+code: |
+  names = ["Ana", "Ben", "Cy"]
+  scores = [70, 85, 60]
+  for name, s in zip(names, scores):
+      print(name, s)
+  print(list(enumerate(names, 1))[-1])
+answer: |-
+  Ana 70
+  Ben 85
+  Cy 60
+  (3, 'Cy')
+hints:
+  conceptual: zip pairs items from two lists by position.
+  locational: enumerate attaches a count to each item.
+  specific: The last enumerated pair is (3, 'Cy').
+questions:
+- ask: Which score goes with Ben?
+  accept:
+  - '85'
+- ask: What is the last enumerate pair?
+  accept:
+  - (3, 'Cy')
+worked_example:
+  steps:
+  - code: zip(names, scores)
+    explain: ('Ana', 70), ...
+rubric: null

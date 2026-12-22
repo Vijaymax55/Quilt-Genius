@@ -1,0 +1,39 @@
+id: m7.doc.07
+type: write_code
+module: M7
+topic: m7_docs
+difficulty: 1
+prompt: The docs for `str.zfill(width)` say it pads a numeric string with zeros on the left to the given width.
+  Use it to set `code` to `n` as a 5-digit string (e.g. 42 → '00042').
+starter: |
+  # n is already defined
+solution: |
+  code = str(n).zfill(5)
+tests:
+- name: t1
+  description: '42'
+  setup: n = 42
+  check: code
+  expect: '00042'
+- name: t2
+  description: '12345'
+  setup: n = 12345
+  check: code
+  expect: '12345'
+hints:
+  conceptual: zfill is a string method, so n must become text first.
+  locational: Turn the number into a string.
+  specific: Call zfill(5) on it.
+questions:
+- ask: What type must n be for zfill?
+  accept:
+  - str
+  - string
+- ask: What width do you want?
+  accept:
+  - '5'
+worked_example:
+  steps:
+  - code: '"7".zfill(3)'
+    explain: '''007'''
+rubric: null

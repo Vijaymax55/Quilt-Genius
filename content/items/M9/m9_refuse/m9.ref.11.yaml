@@ -1,0 +1,27 @@
+id: m9.ref.11
+type: choose_shape
+module: M9
+topic: m9_refuse
+difficulty: 2
+prompt: An AI's script works, but sends your company's sales data to a third-party website you have never heard
+  of 'to format it'. What should you do?
+choices:
+- Use it; the output looks good
+- 'Refuse it: company data must not go to unapproved services, and ask for local formatting'
+- Use it for small files only
+answer: 1
+rubric: solo_justification
+model_answer: Refuse it, because it sends company data to an unknown outside service, which breaks data rules regardless
+  of how good the result looks; formatting can be done locally.
+hints:
+  conceptual: Where does the data go?
+  locational: Is the website approved by your organisation?
+  specific: Data should not leave for unapproved services.
+questions:
+- ask: Is it acceptable to send company data to an unknown site?
+  accept:
+  - 'no'
+worked_example:
+  steps:
+  - code: Format locally
+    explain: Data stays inside.

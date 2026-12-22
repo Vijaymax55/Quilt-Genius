@@ -1,0 +1,26 @@
+id: m7.sec.01
+type: choose_shape
+module: M7
+topic: m7_secrets
+difficulty: 1
+prompt: Your script needs an API key. Where should the key live?
+choices:
+- Typed directly in the script
+- In an environment variable (or a .env file that is never committed), read with os.environ
+- In a comment at the top of the script
+answer: 1
+rubric: solo_justification
+model_answer: In an environment variable or an uncommitted .env file, because the script can be shared or committed
+  safely while the key stays on the machine that runs it.
+hints:
+  conceptual: Code gets shared, committed and pasted.
+  locational: Anything in the file travels with it.
+  specific: Keep the key outside the code and read it when the script runs.
+questions:
+- ask: Should the key be in the code?
+  accept:
+  - 'no'
+worked_example:
+  steps:
+  - code: os.environ["API_KEY"]
+    explain: Read at run time.

@@ -39,8 +39,10 @@ judge-sample:    ## stratified sample of judged responses for human coding
 schedule:        ## reminder emails + arm-integrity check (run from cron)
 	$(PY) scripts/schedule.py
 
-pets:            ## rebuild companion SVGs from content/pets.yaml
-	$(PY) scripts/build_pets.py
+pets:            ## re-render companion thumbnails from the 3D engine (server running; needs Node + Chrome)
+	cd tools/pets && npm install --no-audit --no-fund --silent
+	node tools/pets/render_stills.mjs var/pet-renders
+	uv run --with pillow python tools/pets/prepare_pets.py var/pet-renders
 
 ports:           ## show whether the configured port is free
 	@if lsof -nP -iTCP:$(PORT) -sTCP:LISTEN >/dev/null 2>&1; then echo "port $(PORT) is IN USE:"; lsof -nP -iTCP:$(PORT) -sTCP:LISTEN; else echo "port $(PORT) is free"; fi

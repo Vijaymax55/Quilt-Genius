@@ -1,0 +1,27 @@
+id: m10.vcs.06
+type: choose_shape
+module: M10
+topic: m10_vcs
+difficulty: 2
+prompt: An engineer asks you to 'look at the diff'. What will you see?
+choices:
+- The whole project
+- The lines that were added and removed by a change
+- A list of who works on the project
+answer: 1
+rubric: solo_justification
+model_answer: A diff shows exactly which lines a change added and removed, usually marked with + and -, so you can
+  review just what is different instead of the whole code.
+hints:
+  conceptual: Diff is short for difference.
+  locational: It compares before and after.
+  specific: + lines added, - lines removed.
+questions:
+- ask: What does + mean in a diff?
+  accept:
+  - added
+  - added line
+worked_example:
+  steps:
+  - code: Commit, branch, PR, merge
+    explain: The basic vocabulary.

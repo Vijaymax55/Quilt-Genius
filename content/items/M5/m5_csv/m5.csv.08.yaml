@@ -1,0 +1,47 @@
+id: m5.csv.08
+type: write_code
+module: M5
+topic: m5_csv
+difficulty: 3
+prompt: Write `write_rows(path, rows)` that writes a list of dictionaries with keys `name` and `score` to a CSV
+  file with a header row.
+starter: |
+  import csv
+
+  def write_rows(path, rows):
+      pass
+solution: |
+  import csv
+
+  def write_rows(path, rows):
+      with open(path, 'w', newline='') as f:
+          w = csv.DictWriter(f, fieldnames=['name', 'score'])
+          w.writeheader()
+          w.writerows(rows)
+tests:
+- name: t1
+  description: two rows
+  setup: ''
+  check: '(write_rows(''o.csv'', [{''name'': ''Ana'', ''score'': 5}, {''name'': ''Ben'', ''score'': 7}]), open(''o.csv'').read().splitlines())[1]'
+  expect:
+  - name,score
+  - Ana,5
+  - Ben,7
+hints:
+  conceptual: DictWriter writes dictionaries; it needs the column names.
+  locational: Write the header first, then the rows.
+  specific: writeheader() then writerows(rows).
+questions:
+- ask: What does DictWriter need to know?
+  accept:
+  - fieldnames
+  - column names
+  - the columns
+- ask: What writes the header?
+  accept:
+  - writeheader
+worked_example:
+  steps:
+  - code: csv.DictWriter(f, fieldnames=[...])
+    explain: Column order.
+rubric: null

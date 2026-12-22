@@ -1,0 +1,33 @@
+id: m0.err.07
+type: predict_output
+module: M0
+topic: m0_error_anatomy
+difficulty: 2
+prompt: Python stops at the first error. What is printed before it stops?
+code: |
+  print("Loading")
+  n = int("12")
+  print("Got", n)
+  m = int("twelve")
+  print("Got", m)
+answer: |-
+  Loading
+  Got 12
+hints:
+  conceptual: Python stops at the first error; lines after it never run.
+  locational: int('twelve') cannot be turned into a number.
+  specific: Two lines are printed before line 4 fails.
+questions:
+- ask: Which line fails?
+  accept:
+  - '4'
+- ask: Is 'Got twelve' printed?
+  accept:
+  - 'no'
+worked_example:
+  steps:
+  - code: int("12")
+    explain: 'Works: 12.'
+  - code: int("twelve")
+    explain: Fails with ValueError, so the program stops.
+rubric: null

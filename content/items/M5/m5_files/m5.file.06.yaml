@@ -1,0 +1,36 @@
+id: m5.file.06
+type: trace_state
+module: M5
+topic: m5_files
+difficulty: 2
+prompt: Fill in the values after the last line has run.
+code: |
+  with open("n.txt", "w") as f:
+      f.write("10\n20\n30\n")
+  total = 0
+  with open("n.txt") as f:
+      for line in f:
+          total += int(line)
+  lines = len(open("n.txt").readlines())
+hints:
+  conceptual: Each line read from a file is text, ending in a newline.
+  locational: int() ignores the newline at the end.
+  specific: 10 + 20 + 30 across three lines.
+questions:
+- ask: What type is each line?
+  accept:
+  - str
+  - text
+- ask: What is total?
+  accept:
+  - '60'
+worked_example:
+  steps:
+  - code: int("10\n")
+    explain: '10'
+trace:
+  after_line: 7
+  vars:
+    total: '60'
+    lines: '3'
+rubric: null

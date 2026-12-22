@@ -1,0 +1,44 @@
+id: m3.nest.09
+type: write_code
+module: M3
+topic: m3_nesting
+difficulty: 2
+prompt: '`sheets` is a list of lists of numbers. Set `negatives` to how many numbers across all sheets are below
+  zero.'
+starter: |
+  # sheets is already defined
+  negatives = 0
+solution: |
+  negatives = 0
+  for sheet in sheets:
+      for x in sheet:
+          if x < 0:
+              negatives += 1
+tests:
+- name: t1
+  description: two negatives
+  setup: sheets = [[1, -2], [-3, 4]]
+  check: negatives
+  expect: 2
+- name: t2
+  description: an empty sheet
+  setup: sheets = [[], [5]]
+  check: negatives
+  expect: 0
+hints:
+  conceptual: You need to visit every number inside every sheet.
+  locational: One loop over sheets, one loop inside it over numbers.
+  specific: Add one each time a number is below zero.
+questions:
+- ask: How many loops do you need?
+  accept:
+  - '2'
+  - two
+- ask: What test finds a negative?
+  accept:
+  - x < 0
+worked_example:
+  steps:
+  - code: 'for sheet in sheets: for x in sheet:'
+    explain: Every number.
+rubric: null

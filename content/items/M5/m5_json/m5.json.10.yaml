@@ -1,0 +1,42 @@
+id: m5.json.10
+type: fix_defect
+module: M5
+topic: m5_json
+difficulty: 2
+prompt: '`active_names(text)` should return the names of active users from a JSON list, but it crashes because it
+  treats the text as data. Fix it.'
+starter: |
+  import json
+
+  def active_names(text):
+      return [u['name'] for u in text if u['active']]
+solution: |
+  import json
+
+  def active_names(text):
+      return [u['name'] for u in json.loads(text) if u['active']]
+tests:
+- name: t1
+  description: one active
+  setup: ''
+  check: 'active_names(''[{"name": "Ana", "active": true}, {"name": "Ben", "active": false}]'')'
+  expect:
+  - Ana
+hints:
+  conceptual: JSON arrives as text and must be parsed first.
+  locational: Looping over text gives single characters.
+  specific: Parse it with json.loads before looping.
+questions:
+- ask: What type is text?
+  accept:
+  - str
+  - string
+- ask: Which function parses JSON text?
+  accept:
+  - json.loads
+  - loads
+worked_example:
+  steps:
+  - code: json.loads(text)
+    explain: A list of dictionaries.
+rubric: null

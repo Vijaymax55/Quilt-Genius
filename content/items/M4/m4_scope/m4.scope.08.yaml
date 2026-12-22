@@ -1,0 +1,44 @@
+id: m4.scope.08
+type: fix_defect
+module: M4
+topic: m4_scope
+difficulty: 1
+prompt: '`add_score(scores, s)` should return the new list of scores. It uses a name that only exists outside the
+  function and fails when it is used elsewhere. Fix it so it only uses its parameters.'
+starter: |
+  def add_score(scores, s):
+      return all_scores + [s]
+solution: |
+  def add_score(scores, s):
+      return scores + [s]
+tests:
+- name: t1
+  description: adds to the list given
+  setup: ''
+  check: add_score([1, 2], 3)
+  expect:
+  - 1
+  - 2
+  - 3
+- name: t2
+  description: empty list
+  setup: ''
+  check: add_score([], 5)
+  expect:
+  - 5
+hints:
+  conceptual: A function should get its data through its parameters.
+  locational: all_scores is not a parameter.
+  specific: Use scores, the list that was passed in.
+questions:
+- ask: Which parameter holds the list?
+  accept:
+  - scores
+- ask: Is all_scores a parameter?
+  accept:
+  - 'no'
+worked_example:
+  steps:
+  - code: scores + [s]
+    explain: Only what was passed in.
+rubric: null

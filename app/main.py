@@ -12,7 +12,7 @@ from fastapi.responses import FileResponse, HTMLResponse, JSONResponse, Redirect
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 from pydantic import BaseModel, Field
-from sqlalchemy import inspect, select
+from sqlalchemy import func, inspect, select
 from sqlalchemy.orm import Session
 from starlette.middleware.sessions import SessionMiddleware
 
@@ -20,6 +20,8 @@ from app.learning import adaptive, capstone, economy, learn, policy
 from app.accounts import auth
 from app.research import instruments
 from app.companion import pets
+from app.companion.vitals import vitals as pet_vitals
+from app.accounts import dashboard
 from app.core.config import ROOT, check_startup, settings
 from app.core.content import get_content, public_item
 from app.core.db import SessionLocal, engine, get_db, now
@@ -36,34 +38,39 @@ templates.env.filters["md"] = md
 templates.env.globals.update(t=t, S=S)
 
 
+RETIRED_SPECIES = {"muse": "owl"}   # species retired from the registry -> the artwork shown instead (the name is kept)
+PET_EXPRESSION_FOR_STATE = {"idle": "happy", "pleased": "happy", "proud": "celebrate", "concerned": "think",
+                            "thinking": "think", "resting": "sleep"}
+
+
 def pet_species(species: str | None) -> str | None:
-    """A learner's companion species; species retired from the registry fall back to the first one (their name is kept)."""
+    """A learner's companion species; retired species map to their replacement, unknown ones to the first species."""
     if not species:
         return None
+    species = RETIRED_SPECIES.get(species, species)
     ids = [s["id"] for s in get_content().pets]
     return species if species in ids else ids[0]
 
 
-def pet_svg(species: str | None):
-    from markupsafe import Markup
-    species = pet_species(species)
-    p = HERE / "static" / "pets" / f"{species}.svg"
-    return Markup(p.read_text()) if species and p.exists() and p.parent == HERE / "static" / "pets" else Markup("")
+def pet_src(species: str | None, expression: str = "happy") -> str:
+    sp = pet_species(species) or get_content().pets[0]["id"]
+    if expression not in get_content().pet_expressions:
+        expression = PET_EXPRESSION_FOR_STATE.get(expression, "happy")
+    return f"/static/pets/{sp}/{expression}.webp"
 
 
-def pet_layers(species: str | None):
-    """The sprite's layers without its outer <svg>, for drawing inside another SVG (160-unit coordinate system)."""
-    from markupsafe import Markup
-    svg = str(pet_svg(species))
-    return Markup(svg[svg.index(">") + 1:svg.rindex("</svg>")]) if svg else Markup("")
+def pet_img(species: str | None, expression: str = "happy", size: int = 96, cls: str = "", alt: str = "", lazy: bool = False):
+    """The companion as an <img>: one rendered sprite per expression (see content/pets.yaml)."""
+    from markupsafe import Markup, escape
+    return Markup('<img class="pet-img {cls}" src="{src}" width="{n}" height="{n}" alt="{alt}" draggable="false"{lz} data-species="{sp}">').format(
+        cls=escape(cls), src=pet_src(species, expression), n=size, alt=escape(alt), sp=escape(pet_species(species) or ""),
+        lz=Markup(' loading="lazy" decoding="async"') if lazy else Markup(""))
 
 
 def avatar_url(l: Learner | None) -> str:
-    if l is None:
-        return "/static/avatars/m.svg"
-    if l.avatar == "upload" and l.profile_image:
+    if l is not None and l.avatar == "upload" and l.profile_image:
         return f"/media/avatar?v={l.profile_image[-12:]}"
-    return f"/static/avatars/{'f' if l.avatar == 'f' else 'm'}.svg"
+    return "/static/avatars/default.png"
 
 
 def display_name(l: Learner | None) -> str:
@@ -73,10 +80,60 @@ def display_name(l: Learner | None) -> str:
 
 
 templates.env.globals["avatar_url"] = avatar_url
+
+
+DAILY_GOAL = dashboard.DAILY_GOAL   # practice answers a day; shown as a ring on Learn and Progress
+
+
+def palette_items(signed_in: bool) -> list[dict]:
+    """Entries for the command palette (Ctrl/Cmd+K): pages, every module, and a few actions."""
+    c = get_content()
+    if signed_in:
+        pages = [("Continue learning", "/learn"), ("Learning map", "/map"), ("My pet", "/pet"), ("Profile & progress", "/me"),
+                 ("Account settings", "/settings"), ("Curriculum", "/curriculum")]
+        mod_href = "/map#{}"
+    else:
+        pages = [("Start learning", "/signup"), ("Sign in", "/login"), ("How it works", "/journey"), ("Curriculum", "/curriculum"),
+                 ("About", "/about")]
+        mod_href = "/curriculum"
+    items = [{"group": "Go to", "label": label, "href": href} for label, href in pages]
+    topics: dict[str, list[str]] = {}
+    for tp in c.topics.values():
+        topics.setdefault(tp["module"], []).append(tp["title"])
+    items += [{"group": "Modules", "label": f"Module {m['id'][1:]} · {m['title']}", "href": mod_href.format(m["id"]),
+               "keys": " ".join(topics.get(m["id"], []))} for m in c.modules]
+    items += [{"group": "Actions", "label": "Switch light / dark theme", "action": "theme", "keys": "night day mode eclipse"},
+              {"group": "Actions", "label": "Hide or show your companion", "action": "pet", "keys": "pet"},
+              {"group": "Actions", "label": "Focus mode", "action": "focus", "keys": "focus quiet distraction zen", "hint": "Ctrl ."},
+              {"group": "Help", "label": "Keyboard shortcuts", "action": "shortcuts", "hint": "?"}]
+    return items
+
+
+templates.env.globals["palette_items"] = palette_items
 templates.env.globals["display_name"] = display_name
-templates.env.globals["pet_svg"] = pet_svg
-templates.env.globals["pet_layers"] = pet_layers
+templates.env.globals["pet_img"] = pet_img
+templates.env.globals["pet_src"] = pet_src
+EXPR_LABELS = {"happy": "Happy", "wave": "Wave", "think": "Think", "study": "Study", "celebrate": "Celebrate", "love": "Love",
+               "eat": "Eat", "hungry": "Hungry", "sleep": "Sleep", "sad": "Sad", "cry": "Cry", "sick": "Unwell"}
+templates.env.globals["expr_labels"] = EXPR_LABELS
+templates.env.globals["expressions"] = list(EXPR_LABELS)
 templates.env.globals["contact_email"] = settings.contact_email
+
+
+STATIC_DIR = Path(__file__).parent / "static"
+
+
+def asset(path: str) -> str:
+    """URL for a static file with a version stamp (its last-modified time), so a browser never shows a stale copy."""
+    f = STATIC_DIR / path
+    try:
+        v = int(f.stat().st_mtime)
+    except OSError:
+        v = 0
+    return f"/static/{path}?v={v}"
+
+
+templates.env.globals["asset"] = asset
 
 
 @asynccontextmanager
@@ -93,7 +150,8 @@ async def lifespan(app: FastAPI):
     if c.errors:
         log.warning("Content has %d validation problems; run make check-content", len(c.errors))
     log.warning("Quilt is running at http://%s:%s  (LLM: %s)", settings.host, settings.port,
-                "stub" if settings.use_stub_llm else f"OpenAI judge={settings.judge_model} chat={settings.chat_model}")
+                "stub" if settings.use_stub_llm else (f"local model={settings.local_model}" if settings.llm_provider == "local"
+                                                      else f"OpenAI judge={settings.judge_model} chat={settings.chat_model}"))
     yield
 
 
@@ -102,6 +160,16 @@ app.add_middleware(GZipMiddleware, minimum_size=1000)
 app.add_middleware(SessionMiddleware, secret_key=settings.secret_key, session_cookie="quilt", same_site="lax",
                    https_only=not settings.is_dev, max_age=60 * 60 * 24 * 30)
 app.mount("/static", StaticFiles(directory=str(HERE / "static")), name="static")
+
+
+@app.middleware("http")
+async def security_headers(request: Request, call_next):
+    resp = await call_next(request)
+    # pages may be framed only by Quilt itself (the 3D companion is a same-origin frame)
+    resp.headers.setdefault("X-Frame-Options", "SAMEORIGIN")
+    resp.headers.setdefault("X-Content-Type-Options", "nosniff")
+    resp.headers.setdefault("Referrer-Policy", "same-origin")
+    return resp
 
 
 # ------------------------------------------------------------------ helpers ---
@@ -157,7 +225,7 @@ def pet_ctx(l: Learner | None) -> dict:
     if not l or not l.pet_species:
         return {}
     sp = pet_species(l.pet_species)
-    return {"species": sp, "name": l.pet_name or "", "svg": f"/static/pets/{sp}.svg"}
+    return {"species": sp, "name": l.pet_name or "", "base": f"/static/pets/{sp}/"}
 
 
 # ------------------------------------------------------------- public pages ---
@@ -174,7 +242,7 @@ def healthz():
 
 @app.get("/", response_class=HTMLResponse)
 def landing(request: Request):
-    return render(request, "public/landing.html", species=pets.species())
+    return render(request, "public/landing.html", species=pets.species(), stats=get_content().summary())
 
 
 @app.get("/about", response_class=HTMLResponse)
@@ -294,7 +362,8 @@ def forgot_verify(request: Request, email: str = Form(...), code: str = Form(...
 # One step: choose a companion and give it a name (suggested names offered). Then straight into learning.
 
 NAME_IDEAS = {"cat": ["Mochi", "Luna", "Pixel"], "dog": ["Biscuit", "Max", "Scout"], "rabbit": ["Clover", "Hops", "Nimbus"],
-              "bot": ["Bolt", "Byte", "Sprocket"], "muse": ["Nova", "Aura", "Wisp"]}
+              "bot": ["Bolt", "Byte", "Sprocket"], "owl": ["Hoot", "Sage", "Atlas"],
+              "panda": ["Bao", "Bamboo", "Mei"]}
 
 
 def name_ideas() -> dict:
@@ -360,7 +429,7 @@ def study_decline(request: Request, l: Learner = Depends(learner_dep), db: Sessi
 def study_leave(request: Request, l: Learner = Depends(learner_dep), db: Session = Depends(get_db)):
     auth.leave_study(db, l, request.client.host if request.client else "")
     db.commit()
-    return RedirectResponse("/settings?note=You+have+left+the+research+study.+Your+account+stays+as+it+is.", 303)
+    return RedirectResponse("/settings", 303)
 
 
 class TrackEvent(BaseModel):
@@ -410,8 +479,11 @@ def learn_page(request: Request, l: Learner = Depends(learner_dep), db: Session 
                       text=t("module.no_content", l.pet_name, module=scr.module["title"]))
     page = {"item": public_item(scr.item), "context": scr.context, "assist": scr.assistance_enabled,
             "skip": scr.skip_allowed, "skip_cost": settings.skip_cost, "pyodide": settings.pyodide_url,
-            "draft": scr.draft, "idle_stop": settings.idle_stop_seconds, "in_study": in_study(l)}
+            "draft": scr.draft, "idle_stop": settings.idle_stop_seconds, "in_study": in_study(l),
+            "vitals": pet_vitals(db, l.id)}
+    done_today = dashboard.done_today(db, l.id)
     return render(request, "learn/learn.html", scr=scr, page=page, pet=pet_ctx(l), balance=economy.balance(db, l.id),
+                  today={"done": done_today, "goal": DAILY_GOAL},
                   prog=learn.progress_view(db, l, scr),
                   framing=t(f"tier.{scr.tier}", l.pet_name) if scr.tier else t("panel.disabled", l.pet_name))
 
@@ -579,7 +651,7 @@ def api_paste(body: PasteIn, l: Learner = Depends(learner_dep), db: Session = De
 # ---------------------------------------------------------------- assessment ---
 
 ASSESS_TITLES = {"pretest": "Starting point", "post_assisted": "End-of-programme check (with help)",
-                 "post_unassisted": "End-of-programme check (on your own)", "delayed": "Three-week check-in"}
+                 "post_unassisted": "End-of-programme check (on your own)", "delayed": "Three-week skill check"}
 
 
 @app.get("/assess/home", response_class=HTMLResponse)
@@ -690,22 +762,32 @@ async def survey_post(wave: str, request: Request, l: Learner = Depends(learner_
 
 # ------------------------------------------------------------ progress pages ---
 
-@app.get("/map", response_class=HTMLResponse)
-def map_page(request: Request, l: Learner = Depends(learner_dep), db: Session = Depends(get_db)):
+def _module_views(db: Session, l: Learner) -> list[dict]:
+    """Read-only progress per module and topic, for the Map and the Progress quilt (no policy or help state)."""
     c = get_content()
     cur = adaptive.current_module(db, l, c)
+    tried = dict(db.execute(select(Attempt.topic, func.count()).where(Attempt.learner_id == l.id, Attempt.assessment_id.is_(None))
+                            .group_by(Attempt.topic)).all())
     mods = []
     for m in c.modules:
         st = adaptive.module_status(db, l, c, m["id"]) if c.has_content(m["id"]) else None
         topics = []
         for tp in m["topics"]:
-            tier = policy.current_tier(db, l, tp["id"])
+            # how much help a topic currently gets is not shown here: the map shows progress only
             topics.append({"title": tp["title"], "mastery": adaptive.effective_mastery(db, l.id, tp["id"]),
-                           "advanced": bool(st and st["progress"][tp["id"]].advanced),
-                           "framing": t(f"tier.{tier}", l.pet_name) if tier else ""})
+                           "advanced": bool(st and st["progress"][tp["id"]].advanced), "attempts": tried.get(tp["id"], 0)})
         mods.append({**m, "status": st, "topics_view": topics, "current": m["id"] == cur,
                      "passed": adaptive.gate_passed(db, l.id, m["id"]), "has_content": c.has_content(m["id"])})
-    return render(request, "learn/map.html", modules=mods, pet=pet_ctx(l))
+    for m in mods:   # how much of the patch is stitched: the average mastery of its topics (0..100)
+        tv = m["topics_view"]
+        # an untried topic is an empty patch (the mastery estimate starts from a prior, not from evidence)
+        m["fill"] = 100 if m["passed"] else round(100 * sum(t["mastery"] for t in tv if t["attempts"]) / len(tv)) if tv else 0
+    return mods
+
+
+@app.get("/map", response_class=HTMLResponse)
+def map_page(request: Request, l: Learner = Depends(learner_dep), db: Session = Depends(get_db)):
+    return render(request, "learn/map.html", modules=_module_views(db, l), pet=pet_ctx(l))
 
 
 @app.get("/me", response_class=HTMLResponse)
@@ -745,17 +827,20 @@ def me_page(request: Request, l: Learner = Depends(learner_dep), db: Session = D
                          "count": adaptive.module_practice_count(db, l.id, c, m["id"]), "floor": c.item_floor,
                          "framing": t(f"tier.{round(sum(tiers) / len(tiers))}", l.pet_name) if tiers else ""})
     return render(request, "account/me.html", pet=pet_ctx(l), mood=pets.current_mood(db, l.id), coins=economy.totals(db, l.id),
+                  quilt=_module_views(db, l), today=dashboard.today_view(db, l.id, c), vitals=pet_vitals(db, l.id),
                   attempted=len(atts), correct=sum(1 for a in atts if a.correct), skipped=skips,
                   strengths=[c.topics[x]["title"] for x in ranked[::-1][:3]],
                   growth=[c.topics[x]["title"] for x in ranked[:3] if x not in ranked[::-1][:3]],
                   gates=[{"module": c.module_by_id[g.module]["title"] if g.module in c.module_by_id else "Capstone", "date": g.created_at.date()} for g in gates],
                   week_streak=streak, progress=progress, in_study=in_study(l), done=request.query_params.get("done") == "1",
-                  programme_done=_programme_done(db, l) and capstone.passed(db, l.id))
+                  programme_done=_programme_done(db, l) and capstone.passed(db, l.id),
+                  milestones=dashboard.milestones(db, l.id, len(gates), len(c.modules), _programme_done(db, l) and capstone.passed(db, l.id)))
 
 
 def _pet_page(request: Request, db: Session, l: Learner, error: str | None = None, note: str | None = None):
     return render(request, "companion/pet.html", pet=pet_ctx(l), mood=pets.current_mood(db, l.id), history=pets.mood_history(db, l.id, 8),
-                  species=pets.species(), ideas=name_ideas(), error=error, note=note or request.query_params.get("note"))
+                  species=pets.species(), ideas=name_ideas(), error=error, note=note or request.query_params.get("note"),
+                  vitals=pet_vitals(db, l.id))
 
 
 @app.get("/pet", response_class=HTMLResponse)
@@ -800,7 +885,8 @@ def settings_profile(request: Request, first_name: str = Form(""), last_name: st
 
 @app.post("/settings/avatar")
 def settings_avatar(request: Request, avatar: str = Form(""), l: Learner = Depends(learner_dep), db: Session = Depends(get_db)):
-    if avatar not in ("m", "f", "upload") or (avatar == "upload" and not l.profile_image):
+    avatar = "default" if avatar in ("m", "f") else avatar   # the old male/female defaults are now one picture
+    if avatar not in ("default", "upload") or (avatar == "upload" and not l.profile_image):
         return render(request, "account/settings.html", note=None, error="Choose one of the pictures.", in_study=in_study(l))
     l.avatar = avatar
     db.commit()

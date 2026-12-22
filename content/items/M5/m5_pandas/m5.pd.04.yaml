@@ -1,0 +1,30 @@
+id: m5.pd.04
+type: predict_output
+module: M5
+topic: m5_pandas
+difficulty: 1
+prompt: What does this print?
+code: |
+  import pandas as pd
+  df = pd.DataFrame({"region": ["N", "S", "N"], "amount": [10, 5, 7]})
+  print(len(df), df["amount"].sum())
+  print(df[df["region"] == "N"]["amount"].max())
+answer: |-
+  3 22
+  10
+hints:
+  conceptual: len(df) counts rows; a column behaves like a list of values.
+  locational: df[condition] keeps the matching rows.
+  specific: Keep only the N rows, then take the biggest amount among them.
+questions:
+- ask: How many rows?
+  accept:
+  - '3'
+- ask: What is the largest N amount?
+  accept:
+  - '10'
+worked_example:
+  steps:
+  - code: df[df["region"] == "N"]
+    explain: Only the N rows.
+rubric: null

@@ -1,0 +1,34 @@
+id: m2.dict.07
+type: trace_state
+module: M2
+topic: m2_dicts
+difficulty: 2
+prompt: Fill in the values after the last line has run.
+code: |
+  words = ["a", "b", "a", "c", "a"]
+  counts = {}
+  for w in words:
+      counts[w] = counts.get(w, 0) + 1
+  a = counts["a"]
+  keys = len(counts)
+hints:
+  conceptual: Each word's count starts at 0 and goes up by one.
+  locational: Count how often each letter appears.
+  specific: a appears three times; there are three different letters.
+questions:
+- ask: How many times does 'a' appear?
+  accept:
+  - '3'
+- ask: How many different words?
+  accept:
+  - '3'
+worked_example:
+  steps:
+  - code: counts.get(w, 0) + 1
+    explain: Current count, or 0, plus one.
+trace:
+  after_line: 6
+  vars:
+    a: '3'
+    keys: '3'
+rubric: null

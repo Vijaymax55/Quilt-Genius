@@ -1,0 +1,40 @@
+id: m9.rev.06
+type: find_defect
+module: M9
+topic: m9_review
+difficulty: 2
+prompt: This script stops with an error. Which line fails, and why?
+code: |
+  def top_customer(orders):
+      best = None
+      for o in orders:
+          if best is None or o["total"] > best["total"]:
+              best = o
+      return best["name"]
+  print(top_customer([]))
+traceback: |-
+  Traceback (most recent call last):
+    File "top.py", line 7, in <module>
+      print(top_customer([]))
+    File "top.py", line 6, in top_customer
+      return best["name"]
+  TypeError: 'NoneType' object is not subscriptable
+defect_line: 6
+rubric: solo_reason
+model_answer: Line 6 reads best['name'], but with no orders best is still None, so Python raises a TypeError; the
+  function needs to handle an empty list, for example by returning None.
+hints:
+  conceptual: Generated code is often only tried on its happy example.
+  locational: What is best when the loop never runs?
+  specific: Indexing None fails.
+questions:
+- ask: What is best for an empty list?
+  accept:
+  - None
+- ask: Which line fails?
+  accept:
+  - '6'
+worked_example:
+  steps:
+  - code: 'if best is None: return None'
+    explain: Handle no orders.

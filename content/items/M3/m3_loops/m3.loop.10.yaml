@@ -1,0 +1,38 @@
+id: m3.loop.10
+type: write_code
+module: M3
+topic: m3_loops
+difficulty: 2
+prompt: '`balance` starts at 1000 and grows by 5% a year. Set `years` to how many years it takes to reach 2000 or
+  more.'
+starter: |
+  balance = 1000
+  years = 0
+solution: |
+  balance = 1000
+  years = 0
+  while balance < 2000:
+      balance = balance * 1.05
+      years += 1
+tests:
+- name: t1
+  description: doubling time at 5%
+  setup: ''
+  check: years
+  expect: 15
+hints:
+  conceptual: You do not know how many passes are needed, so use while.
+  locational: Repeat while the balance is still under 2000.
+  specific: Each pass multiplies by 1.05 and adds one year.
+questions:
+- ask: Which loop repeats until a condition changes?
+  accept:
+  - while
+- ask: What multiplies by 5% more?
+  accept:
+  - '1.05'
+worked_example:
+  steps:
+  - code: 'while balance < 2000:'
+    explain: Keep going until 2000.
+rubric: null

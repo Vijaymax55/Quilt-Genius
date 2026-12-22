@@ -1,0 +1,39 @@
+id: m10.repo.cg
+type: explain_plain
+module: M10
+topic: m10_repo
+difficulty: 2
+prompt: Explain what this project does, where it starts, and what the main parts are for.
+comprehension_gate: true
+code: |
+  invoice-bot/
+    README.md            # what it does and how to run it
+    requirements.txt     # requests==2.32.0, python-dotenv==1.0.1
+    .env.example         # INVOICE_API_URL=, SMTP_HOST=
+    main.py              # if __name__ == "__main__": run()
+    invoices/
+      fetch.py           # get_unpaid(): calls the invoice API
+      remind.py          # send_reminder(inv): builds and sends the email
+      templates/reminder.txt
+    tests/
+      test_remind.py
+rubric: solo_explain
+model_answer: 'It is a small project that fetches unpaid invoices from an API and emails reminders: it starts in
+  main.py, fetch.py gets the unpaid invoices, remind.py builds and sends each email from a template, and tests check
+  the reminders; you set it up from requirements.txt and .env.example.'
+hints:
+  conceptual: Say what the project does, where it starts, and what each part is for.
+  locational: Start from main.py and follow what it uses.
+  specific: fetch gets the data, remind sends the email.
+questions:
+- ask: Where does it start?
+  accept:
+  - main.py
+- ask: Which file fetches invoices?
+  accept:
+  - fetch.py
+  - invoices/fetch.py
+worked_example:
+  steps:
+  - code: README, entry point, modules, tests
+    explain: The usual parts.

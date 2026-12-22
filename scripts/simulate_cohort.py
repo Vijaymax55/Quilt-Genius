@@ -86,7 +86,7 @@ def run_learner(base: str, n: int, rng: random.Random) -> dict:
     c = httpx.Client(base_url=base, follow_redirects=True, timeout=60)
     email = f"sim-{uuid.uuid4().hex[:8]}@sim.quilt"
     r = c.post("/signup", data={"first_name": "Sim", "last_name": f"Learner{n}", "email": email, "password": "simulated learner pass"})
-    check("Pick your learning buddy" in r.text, "signup did not reach the companion step")
+    check("Choose your companion" in r.text, "signup did not reach the companion step")
     sp = rng.choice(C.pets)["id"]
     r = c.post("/welcome", data={"species": sp, "name": f"Sim{n}"})
     check(f"Meet Sim{n}" in r.text, "meet screen missing")

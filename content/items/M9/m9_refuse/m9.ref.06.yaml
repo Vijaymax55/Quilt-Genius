@@ -1,0 +1,39 @@
+id: m9.ref.06
+type: review_generated
+module: M9
+topic: m9_refuse
+difficulty: 2
+prompt: You asked for a function that saves a report, never overwriting an existing file. Which version should you
+  refuse?
+variants:
+- |
+  def save(path, text):
+      if Path(path).exists():
+          raise FileExistsError(path)
+      Path(path).write_text(text)
+- |
+  def save(path, text):
+      with open(path, 'x') as f:
+          f.write(text)
+- |
+  def save(path, text):
+      with open(path, 'w') as f:
+          f.write(text)
+defective: 2
+rubric: solo_review
+model_answer: Version 3 opens with 'w', which silently replaces an existing file, so an old report would be lost;
+  the requirement was never to overwrite, which versions 1 and 2 enforce.
+hints:
+  conceptual: Know what each file mode does.
+  locational: '''x'' fails if the file exists; ''w'' replaces.'
+  specific: Which version would destroy an existing report?
+questions:
+- ask: What does mode 'w' do to an existing file?
+  accept:
+  - replaces it
+  - overwrites
+  - wipes
+worked_example:
+  steps:
+  - code: open(path, 'x')
+    explain: Refuses to overwrite.

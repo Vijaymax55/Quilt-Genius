@@ -1,0 +1,53 @@
+id: m3.cond.08
+type: write_code
+module: M3
+topic: m3_conditionals
+difficulty: 2
+prompt: Write `band(age)` returning `'child'` under 13, `'teen'` from 13 to 17, and `'adult'` from 18.
+starter: |
+  def band(age):
+      pass
+solution: |
+  def band(age):
+      if age < 13:
+          return 'child'
+      elif age < 18:
+          return 'teen'
+      return 'adult'
+tests:
+- name: t1
+  description: 12 is a child
+  setup: ''
+  check: band(12)
+  expect: child
+- name: t2
+  description: 13 is a teen
+  setup: ''
+  check: band(13)
+  expect: teen
+- name: t3
+  description: 17 is a teen
+  setup: ''
+  check: band(17)
+  expect: teen
+- name: t4
+  description: 18 is an adult
+  setup: ''
+  check: band(18)
+  expect: adult
+hints:
+  conceptual: Check the ranges in order, from the lowest up.
+  locational: After 'under 13', the next test only needs 'under 18'.
+  specific: if age < 13 ... elif age < 18 ... otherwise adult.
+questions:
+- ask: What band is 13?
+  accept:
+  - teen
+- ask: What band is 18?
+  accept:
+  - adult
+worked_example:
+  steps:
+  - code: 'if age < 13: return ''child'''
+    explain: The first range.
+rubric: null

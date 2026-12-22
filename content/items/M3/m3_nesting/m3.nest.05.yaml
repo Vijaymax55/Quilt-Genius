@@ -1,0 +1,31 @@
+id: m3.nest.05
+type: trace_state
+module: M3
+topic: m3_nesting
+difficulty: 2
+prompt: Fill in the values after the last line has run.
+code: |
+  count = 0
+  for i in range(4):
+      for j in range(i):
+          count += 1
+hints:
+  conceptual: The inner loop's length depends on i.
+  locational: i = 0 gives 0 passes, i = 1 gives 1, and so on.
+  specific: 0 + 1 + 2 + 3.
+questions:
+- ask: How many inner passes when i is 2?
+  accept:
+  - '2'
+- ask: What is count?
+  accept:
+  - '6'
+worked_example:
+  steps:
+  - code: range(i)
+    explain: 0 items when i is 0.
+trace:
+  after_line: 4
+  vars:
+    count: '6'
+rubric: null

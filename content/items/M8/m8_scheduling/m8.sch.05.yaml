@@ -1,0 +1,49 @@
+id: m8.sch.05
+type: write_code
+module: M8
+topic: m8_scheduling
+difficulty: 3
+prompt: Write `is_month_end(d)` that returns True if `d` (a date) is the last day of its month.
+starter: |
+  from datetime import date, timedelta
+
+  def is_month_end(d):
+      pass
+solution: |
+  from datetime import date, timedelta
+
+  def is_month_end(d):
+      return (d + timedelta(days=1)).month != d.month
+tests:
+- name: t1
+  description: 31 January
+  setup: from datetime import date
+  check: is_month_end(date(2026, 1, 31))
+  expect: true
+- name: t2
+  description: 28 Feb 2026
+  setup: from datetime import date
+  check: is_month_end(date(2026, 2, 28))
+  expect: true
+- name: t3
+  description: mid month
+  setup: from datetime import date
+  check: is_month_end(date(2026, 3, 15))
+  expect: false
+hints:
+  conceptual: Months have different lengths, so do not count days by hand.
+  locational: What is true about the day after a month's last day?
+  specific: If tomorrow is in a different month, today is the last day.
+questions:
+- ask: What day follows 28 Feb 2026?
+  accept:
+  - 1 March
+  - March 1
+- ask: Do all months have 31 days?
+  accept:
+  - 'no'
+worked_example:
+  steps:
+  - code: (d + timedelta(days=1)).month
+    explain: Tomorrow's month.
+rubric: null

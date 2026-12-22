@@ -1,0 +1,30 @@
+id: m1.var.05
+type: predict_output
+module: M1
+topic: m1_variables
+difficulty: 1
+prompt: What does this print?
+code: |
+  a = 5
+  b = a
+  a = 9
+  print(a, b)
+answer: 9 5
+hints:
+  conceptual: b = a copies the value a has at that moment.
+  locational: Changing a afterwards does not reach back into b.
+  specific: a is 9, b is still 5.
+questions:
+- ask: What is b?
+  accept:
+  - '5'
+- ask: What is a?
+  accept:
+  - '9'
+worked_example:
+  steps:
+  - code: b = a
+    explain: b gets 5.
+  - code: a = 9
+    explain: a changes; b keeps 5.
+rubric: null

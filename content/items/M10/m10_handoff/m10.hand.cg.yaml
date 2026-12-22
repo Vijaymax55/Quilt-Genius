@@ -1,0 +1,31 @@
+id: m10.hand.cg
+type: explain_plain
+module: M10
+topic: m10_handoff
+difficulty: 2
+prompt: Explain why this request is easy for an engineer to act on.
+comprehension_gate: true
+code: |
+  Subject: Reminder bot - invoices with no email
+  What happens: invoices with no email address are skipped with no warning.
+  Example: INV-2044 (customer Acme) was 40 days overdue on 3 June and got nothing.
+  Expected: skip it, but list it in the daily summary so finance can chase by phone.
+  Impact: about 15 invoices a month.
+rubric: solo_explain
+model_answer: 'It is a clear request: it describes the problem (invoices without an email are skipped silently),
+  gives a real example to check, says exactly what should happen instead, and shows how much it matters, so an engineer
+  can act on it straight away.'
+hints:
+  conceptual: Say what makes this easy for an engineer to act on.
+  locational: Which parts are the problem, the example, the expectation and the impact?
+  specific: Each line answers a question they would otherwise ask.
+questions:
+- ask: What should happen to such invoices?
+  accept:
+  - listed in the daily summary
+  - reported
+  - listed
+worked_example:
+  steps:
+  - code: What, example, expected, impact
+    explain: An actionable request.

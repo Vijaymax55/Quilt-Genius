@@ -1,0 +1,50 @@
+id: m3.truth.11
+type: write_code
+module: M3
+topic: m3_truthiness
+difficulty: 2
+prompt: Write `valid(row)` that returns True only when `row['email']` is non-empty and `row['age']` is between 18
+  and 99 inclusive.
+starter: |
+  def valid(row):
+      pass
+solution: |
+  def valid(row):
+      return bool(row['email']) and 18 <= row['age'] <= 99
+tests:
+- name: t1
+  description: good row
+  setup: ''
+  check: 'valid({''email'': ''a@b.c'', ''age'': 30})'
+  expect: true
+- name: t2
+  description: empty email
+  setup: ''
+  check: 'valid({''email'': '''', ''age'': 30})'
+  expect: false
+- name: t3
+  description: too young
+  setup: ''
+  check: 'valid({''email'': ''a@b.c'', ''age'': 17})'
+  expect: false
+- name: t4
+  description: 99 is fine
+  setup: ''
+  check: 'valid({''email'': ''x@y.z'', ''age'': 99})'
+  expect: true
+hints:
+  conceptual: Both conditions must hold, so join them with and.
+  locational: An empty string counts as false.
+  specific: Check the email's truth and use a chained comparison for the age.
+questions:
+- ask: Which word needs both to be true?
+  accept:
+  - and
+- ask: Is 99 inside the range?
+  accept:
+  - 'yes'
+worked_example:
+  steps:
+  - code: 18 <= age <= 99
+    explain: Both bounds included.
+rubric: null

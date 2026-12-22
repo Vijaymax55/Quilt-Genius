@@ -1,0 +1,36 @@
+id: m7.obj.06
+type: find_defect
+module: M7
+topic: m7_objects
+difficulty: 2
+prompt: This prints something like `<bound method Report.heading ...>` instead of SALES. Which line is wrong, and
+  why?
+code: |
+  class Report:
+      def __init__(self, title):
+          self.title = title
+      def heading(self):
+          return self.title.upper()
+
+  r = Report("Sales")
+  print(r.heading)
+defect_line: 8
+rubric: solo_reason
+model_answer: Line 8 refers to r.heading without brackets, so it prints the method itself rather than calling it;
+  it should be r.heading() to get 'SALES'.
+hints:
+  conceptual: A method has to be called with brackets.
+  locational: What does line 8 print?
+  specific: Without () you get the method, not its result.
+questions:
+- ask: What is missing on line 8?
+  accept:
+  - ()
+  - brackets
+- ask: What should it print?
+  accept:
+  - SALES
+worked_example:
+  steps:
+  - code: r.heading()
+    explain: Calls the method.

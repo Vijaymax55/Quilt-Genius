@@ -1,0 +1,32 @@
+id: m6.tb.12
+type: predict_output
+module: M6
+topic: m6_tracebacks
+difficulty: 2
+prompt: What does this print?
+code: |
+  def safe_div(a, b):
+      if b == 0:
+          raise ValueError("b must not be zero")
+      return a / b
+  try:
+      safe_div(1, 0)
+  except ValueError as e:
+      print("Problem:", e)
+answer: 'Problem: b must not be zero'
+hints:
+  conceptual: raise creates an error with your own message.
+  locational: The except catches it and prints its message.
+  specific: The message is the text passed to ValueError.
+questions:
+- ask: Which error is raised?
+  accept:
+  - ValueError
+- ask: What is the message?
+  accept:
+  - b must not be zero
+worked_example:
+  steps:
+  - code: raise ValueError("...")
+    explain: Your own error and message.
+rubric: null

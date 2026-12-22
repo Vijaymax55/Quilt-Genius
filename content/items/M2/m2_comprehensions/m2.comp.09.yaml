@@ -1,0 +1,41 @@
+id: m2.comp.09
+type: write_code
+module: M2
+topic: m2_comprehensions
+difficulty: 2
+prompt: '`scores` is a dictionary from name to score. Make `passed` a dictionary of only the people who scored 50
+  or more.'
+starter: |
+  # scores is already defined
+solution: |
+  passed = {k: v for k, v in scores.items() if v >= 50}
+tests:
+- name: t1
+  description: two pass
+  setup: 'scores = {''Ana'': 70, ''Ben'': 40, ''Cy'': 50}'
+  check: passed
+  expect:
+    Ana: 70
+    Cy: 50
+- name: t2
+  description: nobody
+  setup: 'scores = {''Dan'': 10}'
+  check: passed
+  expect: {}
+hints:
+  conceptual: A dictionary comprehension can filter too.
+  locational: Loop over items() to get name and score together.
+  specific: Keep the pair when the score is at least 50.
+questions:
+- ask: Does 50 pass?
+  accept:
+  - 'yes'
+- ask: What do you loop over?
+  accept:
+  - items
+  - scores.items()
+worked_example:
+  steps:
+  - code: '{k: v for k, v in d.items() if ...}'
+    explain: Keep matching pairs.
+rubric: null

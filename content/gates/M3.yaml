@@ -18,3 +18,39 @@ items:
     vars:
       busy: '3'
       d: '4'
+- id: m3.gate.02
+  type: predict_output
+  module: M3
+  topic: m3_loops
+  difficulty: 2
+  prompt: What does this print?
+  code: |
+    total = 0
+    for n in [3, 8, 0, 12, 5]:
+        if n == 0:
+            continue
+        if n > 10:
+            break
+        total += n
+    print(total)
+  answer: '11'
+  rubric: null
+- id: m3.gate.03
+  type: predict_output
+  module: M3
+  topic: m3_nesting
+  difficulty: 3
+  prompt: What does this print?
+  code: |
+    count = 0
+    for row in [[1, 0], [2, 3], []]:
+        if not row:
+            print("skip")
+        for x in row:
+            if x:
+                count += x
+    print(count)
+  answer: |-
+    skip
+    6
+  rubric: null

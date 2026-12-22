@@ -1,0 +1,35 @@
+id: m5.pd.07
+type: trace_state
+module: M5
+topic: m5_pandas
+difficulty: 2
+prompt: Fill in the values after the last line has run.
+code: |
+  import pandas as pd
+  df = pd.DataFrame({"qty": [2, 3, 1], "price": [5.0, 2.0, 10.0]})
+  df["total"] = df["qty"] * df["price"]
+  rows = len(df)
+  grand = int(df["total"].sum())
+  cols = len(df.columns)
+hints:
+  conceptual: Column arithmetic works row by row.
+  locational: The new column adds one to the column count.
+  specific: 10 + 6 + 10.
+questions:
+- ask: How many columns now?
+  accept:
+  - '3'
+- ask: What is the grand total?
+  accept:
+  - '26'
+worked_example:
+  steps:
+  - code: df["total"] = df["qty"] * df["price"]
+    explain: A new column.
+trace:
+  after_line: 6
+  vars:
+    rows: '3'
+    grand: '26'
+    cols: '3'
+rubric: null

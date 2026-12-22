@@ -1,0 +1,35 @@
+id: m3.cond.10
+type: trace_state
+module: M3
+topic: m3_conditionals
+difficulty: 2
+prompt: Fill in the values after the last line has run.
+code: |
+  n = 17
+  kind = 0
+  if n % 2 == 0:
+      kind = 20
+  else:
+      kind = 10
+  big = n > 5 and kind == 10
+hints:
+  conceptual: '% 2 gives 0 for even numbers.'
+  locational: Is 17 even? That decides which branch runs.
+  specific: 17 % 2 is not 0, so the if branch is skipped.
+questions:
+- ask: Is 17 even?
+  accept:
+  - 'no'
+- ask: Which branch runs?
+  accept:
+  - else
+  - the else
+worked_example:
+  steps:
+  - code: n % 2 == 0
+    explain: True only for even numbers.
+trace:
+  after_line: 7
+  vars:
+    kind: '10'
+rubric: null

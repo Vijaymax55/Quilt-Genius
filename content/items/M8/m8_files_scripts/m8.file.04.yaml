@@ -1,0 +1,29 @@
+id: m8.file.04
+type: predict_output
+module: M8
+topic: m8_files_scripts
+difficulty: 1
+prompt: What does this print?
+code: |
+  from pathlib import Path
+  Path("in").mkdir()
+  for name in ["a.txt", "b.csv", "c.txt"]:
+      (Path("in") / name).write_text("x")
+  print(sorted(p.name for p in Path("in").glob("*.txt")))
+answer: '[''a.txt'', ''c.txt'']'
+hints:
+  conceptual: glob('*.txt') matches files ending in .txt.
+  locational: Three files are made; one is a CSV.
+  specific: Only a.txt and c.txt match.
+questions:
+- ask: How many files match?
+  accept:
+  - '2'
+- ask: Is b.csv included?
+  accept:
+  - 'no'
+worked_example:
+  steps:
+  - code: Path("in").glob("*.txt")
+    explain: Only .txt files.
+rubric: null

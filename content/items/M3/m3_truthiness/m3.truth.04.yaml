@@ -1,0 +1,35 @@
+id: m3.truth.04
+type: predict_output
+module: M3
+topic: m3_truthiness
+difficulty: 2
+prompt: What does this print?
+code: |
+  for v in [0, 7, "", "hi", [], [0], None]:
+      print(bool(v))
+answer: |-
+  False
+  True
+  False
+  True
+  False
+  True
+  False
+hints:
+  conceptual: Zero, empty text, empty lists and None behave like "no" in a test; most other values behave like "yes".
+  locational: A list with one item is not empty, even if that item is 0.
+  specific: 'Check each value: is it zero, empty or None?'
+questions:
+- ask: Is [0] true or false?
+  accept:
+  - 'True'
+- ask: Is "" true or false?
+  accept:
+  - 'False'
+worked_example:
+  steps:
+  - code: bool([])
+    explain: 'False: empty.'
+  - code: bool([0])
+    explain: 'True: one item.'
+rubric: null

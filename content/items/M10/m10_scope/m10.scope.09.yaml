@@ -1,0 +1,27 @@
+id: m10.scope.09
+type: explain_plain
+module: M10
+topic: m10_scope
+difficulty: 2
+prompt: Explain why the engineer's reply means this is not a small change.
+code: |
+  Request: "Add a 'paid' button to the reminder email so customers can mark an invoice as paid."
+  Engineer: "That needs a secure link per invoice, a page to handle it, a change to the
+  accounting system to record it, and checks so nobody can mark someone else's invoice."
+rubric: solo_explain
+model_answer: 'The engineer is explaining that a simple-sounding button needs a lot behind it: a unique secure link
+  for each invoice, a new page, a change to the accounting system, and security checks, which is why it costs far
+  more than adding text to an email.'
+hints:
+  conceptual: Say why the request is bigger than it looks.
+  locational: List the pieces the engineer names.
+  specific: Security and a second system make it expensive.
+questions:
+- ask: Which other system must change?
+  accept:
+  - accounting
+  - the accounting system
+worked_example:
+  steps:
+  - code: Button
+    explain: link + page + system change + security

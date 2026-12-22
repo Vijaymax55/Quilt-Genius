@@ -1,0 +1,29 @@
+id: m10.scope.04
+type: choose_shape
+module: M10
+topic: m10_scope
+difficulty: 2
+prompt: An engineer estimates '2 days to build, 3 more to test and release'. Why might testing take longer than
+  building?
+choices:
+- They are padding the estimate
+- The change touches emails to real customers, so mistakes are costly and it must be checked carefully in every
+  case
+- Testing is always slower
+answer: 1
+rubric: solo_justification
+model_answer: Because the change affects emails to real customers, a mistake reaches people directly, so checking
+  every case and releasing carefully is a real part of the cost, not padding.
+hints:
+  conceptual: Consider the cost of getting it wrong.
+  locational: Who is affected if there is a bug?
+  specific: Customer-facing changes need careful checks.
+questions:
+- ask: Who is affected by a bug here?
+  accept:
+  - customers
+  - real customers
+worked_example:
+  steps:
+  - code: Reach, data, risk
+    explain: What drives cost.

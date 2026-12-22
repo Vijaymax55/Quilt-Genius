@@ -1,0 +1,31 @@
+id: m7.doc.08
+type: find_defect
+module: M7
+topic: m7_docs
+difficulty: 2
+prompt: This crashes with a TypeError. Which line is wrong, and what do the docs say to use?
+code: |
+  import json
+  data = json.loads(open("config.json"))
+  print(data)
+defect_line: 2
+rubric: solo_reason
+model_answer: Line 2 passes an open file to json.loads, but loads reads from a string, so Python raises a TypeError;
+  the docs show json.load reads from a file and json.loads reads from text.
+hints:
+  conceptual: Similar names in docs often differ in what they accept.
+  locational: What does the s in loads stand for?
+  specific: loads wants a string; load wants a file.
+questions:
+- ask: Which function reads a file?
+  accept:
+  - json.load
+  - load
+- ask: Which reads text?
+  accept:
+  - json.loads
+  - loads
+worked_example:
+  steps:
+  - code: json.load(f)
+    explain: From a file.

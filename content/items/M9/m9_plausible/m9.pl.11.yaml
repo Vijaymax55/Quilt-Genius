@@ -1,0 +1,34 @@
+id: m9.pl.11
+type: review_generated
+module: M9
+topic: m9_plausible
+difficulty: 2
+prompt: You asked for the percentage of tickets that are closed. Which version is plausible but wrong?
+variants:
+- |
+  def closed_pct(t):
+      return 100 * sum(1 for x in t if x['closed']) / len(t)
+- |
+  def closed_pct(t):
+      closed = [x for x in t if x['closed']]
+      return 100 * len(closed) / len(t)
+- |
+  def closed_pct(t):
+      closed = [x for x in t if x['closed']]
+      return 100 * len(closed) // len(t)
+defective: 2
+rubric: solo_review
+model_answer: Version 3 uses //, floor division, so 2 closed out of 3 gives 66 instead of 66.7, and small percentages
+  are rounded down without any sign that anything was lost.
+hints:
+  conceptual: Look for a single character that changes the maths.
+  locational: Compare the division operators.
+  specific: // drops the fraction.
+questions:
+- ask: Which operator drops the fraction?
+  accept:
+  - //
+worked_example:
+  steps:
+  - code: 100 * 2 // 3
+    explain: 66, not 66.67.

@@ -1,0 +1,27 @@
+id: m7.pip.05
+type: choose_shape
+module: M7
+topic: m7_pip_venv
+difficulty: 1
+prompt: A colleague sends you a project with a `requirements.txt`. What is the quickest correct way to get the libraries
+  it needs?
+choices:
+- Read the file and install each library by hand
+- Create a venv, activate it, then run pip install -r requirements.txt
+- Run the script and install whatever it complains about
+answer: 1
+rubric: solo_justification
+model_answer: pip install -r requirements.txt inside a new venv, because it installs exactly the listed libraries
+  and versions in one step and keeps them isolated for that project.
+hints:
+  conceptual: requirements.txt lists what the project needs.
+  locational: pip can read the whole list at once.
+  specific: The -r flag means read requirements from a file.
+questions:
+- ask: Which flag reads a requirements file?
+  accept:
+  - -r
+worked_example:
+  steps:
+  - code: pip install -r requirements.txt
+    explain: Everything listed.

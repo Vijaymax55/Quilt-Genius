@@ -1,0 +1,30 @@
+id: m4.bi.05
+type: predict_output
+module: M4
+topic: m4_builtins
+difficulty: 1
+prompt: What does this print?
+code: |
+  checks = [True, True, False]
+  print(all(checks), any(checks))
+  nums = [3, 8, 12]
+  print(any(n > 10 for n in nums), all(n > 2 for n in nums))
+answer: |-
+  False True
+  True True
+hints:
+  conceptual: all needs every value true; any needs at least one.
+  locational: One check is False.
+  specific: 12 is over 10; every number is over 2.
+questions:
+- ask: What is all(checks)?
+  accept:
+  - 'False'
+- ask: What is any(n > 10 ...)?
+  accept:
+  - 'True'
+worked_example:
+  steps:
+  - code: all([...])
+    explain: False if any item is false.
+rubric: null

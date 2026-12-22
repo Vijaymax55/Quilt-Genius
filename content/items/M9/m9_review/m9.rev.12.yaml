@@ -1,0 +1,35 @@
+id: m9.rev.12
+type: trace_state
+module: M9
+topic: m9_review
+difficulty: 2
+prompt: 'An AI wrote `total`. Trace it: fill in the values after the last line has run.'
+code: |
+  def total(lines):
+      t = 0
+      for qty, price in lines:
+          t = qty * price
+      return t
+  a = total([(2, 5), (1, 3)])
+  b = total([])
+hints:
+  conceptual: Trace it rather than trusting the name.
+  locational: t is replaced on each pass, not added to.
+  specific: 'So only the last line counts: 1 * 3.'
+questions:
+- ask: What is a?
+  accept:
+  - '3'
+- ask: What should a have been?
+  accept:
+  - '13'
+worked_example:
+  steps:
+  - code: t += qty * price
+    explain: The fix.
+trace:
+  after_line: 7
+  vars:
+    a: '3'
+    b: '0'
+rubric: null

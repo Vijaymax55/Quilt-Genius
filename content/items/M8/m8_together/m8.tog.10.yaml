@@ -1,0 +1,43 @@
+id: m8.tog.10
+type: write_code
+module: M8
+topic: m8_together
+difficulty: 2
+prompt: Write `report(rows)` where `rows` is a list of `(name, amount)` pairs. Return the text `'N rows, total T'`,
+  where T is shown with two decimal places.
+starter: |
+  def report(rows):
+      pass
+solution: |
+  def report(rows):
+      total = sum(a for _, a in rows)
+      return f'{len(rows)} rows, total {total:.2f}'
+tests:
+- name: t1
+  description: two rows
+  setup: ''
+  check: report([('a', 10), ('b', 2.5)])
+  expect: 2 rows, total 12.50
+- name: t2
+  description: none
+  setup: ''
+  check: report([])
+  expect: 0 rows, total 0.00
+hints:
+  conceptual: Count the rows and add the amounts.
+  locational: Format the total with :.2f.
+  specific: An f-string with both values.
+questions:
+- ask: What does :.2f do?
+  accept:
+  - two decimal places
+  - 2 decimal places
+- ask: What is the total of 10 and 2.5?
+  accept:
+  - '12.50'
+  - '12.5'
+worked_example:
+  steps:
+  - code: f"{x:.2f}"
+    explain: '12.50'
+rubric: null

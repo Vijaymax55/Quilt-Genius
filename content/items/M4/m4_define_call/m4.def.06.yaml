@@ -1,0 +1,44 @@
+id: m4.def.06
+type: write_code
+module: M4
+topic: m4_define_call
+difficulty: 1
+prompt: Write `minutes(hours)` that returns the number of minutes in `hours` hours.
+starter: |
+  def minutes(hours):
+      pass
+solution: |
+  def minutes(hours):
+      return hours * 60
+tests:
+- name: t1
+  description: 2 hours
+  setup: ''
+  check: minutes(2)
+  expect: 120
+- name: t2
+  description: half an hour
+  setup: ''
+  check: minutes(0.5)
+  expect: 30.0
+- name: t3
+  description: zero
+  setup: ''
+  check: minutes(0)
+  expect: 0
+hints:
+  conceptual: A function's result comes back through return.
+  locational: One hour is 60 minutes.
+  specific: Multiply hours by 60 and return it.
+questions:
+- ask: How many minutes in an hour?
+  accept:
+  - '60'
+- ask: Which keyword gives the result back?
+  accept:
+  - return
+worked_example:
+  steps:
+  - code: return hours * 60
+    explain: The value the caller gets.
+rubric: null

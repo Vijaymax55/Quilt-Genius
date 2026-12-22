@@ -5,6 +5,7 @@ Assistance is only ever produced through `assist`, which logs the event before r
 """
 from __future__ import annotations
 
+import threading
 from dataclasses import dataclass
 
 from sqlalchemy import select
@@ -20,6 +21,8 @@ from app.learning.grading import grade_item
 from app.core.models import AssistanceEvent, AssistancePayload, Attempt, Draft, Enrolment, GateAttempt, LearnSession, Learner
 from app.core.strings import t
 
+_WARMING: set = set()
+_WARM_LOCK = threading.Lock()
 NO_ASSIST_CONTEXTS = {"gate", "comprehension", "pretest", "post_unassisted", "delayed"}
 SESSION_GAP_MIN = 30
 
@@ -122,7 +125,12 @@ def screen(db: Session, learner: Learner, sess: LearnSession) -> Screen:
         return Screen("no_content", module=content.module_by_id[mod])
     status = adaptive.module_status(db, learner, content, mod)
     if status["gate_ready"]:
-        g = content.gates[mod][0]
+        # Rotate through the module's gate variants, so a learner who fails never meets the same gate item again
+        # (until every variant has been used).
+        tries = db.query(GateAttempt).filter(GateAttempt.learner_id == learner.id, GateAttempt.module == mod,
+                                             GateAttempt.gate_kind == "module").count()
+        gs = content.gates[mod]
+        g = gs[tries % len(gs)]
         _set_current(learner, "gate", g["id"])
         adaptive.decision(db, learner.id, "gate_ready", {"count": status["count"], "all_advanced": status["all_advanced"]}, {"gate": g["id"]})
         return _make(db, learner, content, g, "gate", intro=t("gate.intro", learner.pet_name, module=content.module_by_id[mod]["title"]))
@@ -140,11 +148,39 @@ def screen(db: Session, learner: Learner, sess: LearnSession) -> Screen:
     return _make(db, learner, content, it, ctx, intro=intro)
 
 
+def _warm_help(learner_id: int, item: dict, tier: int | None) -> None:
+    """Prepare the 'I'm stuck' nudge for this item in the background while the learner reads it, so that asking
+    for help answers instantly. Nothing is shown unless the learner asks. Skipped with no live model."""
+    from app.core.config import settings
+    if tier is None or tier >= 5 or settings.use_stub_llm or not item.get("hints"):
+        return
+    key = (item["id"], tier)
+    with _WARM_LOCK:
+        if key in _WARMING:
+            return
+        _WARMING.add(key)
+
+    def run():
+        from app.core.db import SessionLocal
+        try:
+            with SessionLocal() as db:
+                llm.prepare_hint(db, learner_id, item, tier)
+        except Exception:  # noqa: BLE001  (best effort: help still works live if this fails)
+            pass
+        finally:
+            with _WARM_LOCK:
+                _WARMING.discard(key)
+
+    threading.Thread(target=run, name=f"warm-{item['id']}", daemon=True).start()
+
+
 def _make(db, learner, content, item, ctx, intro="") -> Screen:
     mod = content.module_by_id[item["module"]]
     status_count = adaptive.module_practice_count(db, learner.id, content, item["module"])
     d = db.get(Draft, {"learner_id": learner.id, "item_id": item["id"]})
-    return Screen("item", item=item, context=ctx, tier=tier_for(db, learner, content, item, ctx), intro=intro, module=mod,
+    tier = tier_for(db, learner, content, item, ctx)
+    _warm_help(learner.id, item, tier)
+    return Screen("item", item=item, context=ctx, tier=tier, intro=intro, module=mod,
                   topic=content.topics[item["topic"]], position=min(status_count + 1, max(content.item_floor, status_count + 1)),
                   floor=content.item_floor, draft=(d.code if d else item.get("starter", "")))
 

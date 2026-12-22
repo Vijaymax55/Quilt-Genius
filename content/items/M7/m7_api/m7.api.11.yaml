@@ -1,0 +1,31 @@
+id: m7.api.11
+type: explain_plain
+module: M7
+topic: m7_api
+difficulty: 2
+prompt: Explain what this code produces and how.
+code: |
+  import json
+  r = json.loads(body)
+  if "error" in r:
+      raise RuntimeError(r["error"])
+  for o in r["orders"]:
+      if o["total"] > 1000:
+          print(o["id"], "needs approval")
+rubric: solo_explain
+model_answer: It reads an API reply, stops with the API's error message if the reply is an error, and otherwise
+  prints the id of every order over 1000 as needing approval.
+hints:
+  conceptual: Say what happens for an error reply and for a good one.
+  locational: What does the raise do?
+  specific: Only big orders are printed.
+questions:
+- ask: Which orders are printed?
+  accept:
+  - over 1000
+  - totals over 1000
+  - big ones
+worked_example:
+  steps:
+  - code: raise RuntimeError(...)
+    explain: Stop with the API's message.

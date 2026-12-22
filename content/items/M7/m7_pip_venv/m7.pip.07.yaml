@@ -1,0 +1,47 @@
+id: m7.pip.07
+type: write_code
+module: M7
+topic: m7_pip_venv
+difficulty: 2
+prompt: '`text` is the contents of a requirements file, with lines like `pandas==2.2.1`. Build `pins`: a dictionary
+  from library name to version. Skip blank lines and lines starting with `#`.'
+starter: |
+  # text is already defined
+solution: |
+  pins = {}
+  for line in text.splitlines():
+      line = line.strip()
+      if line and not line.startswith('#'):
+          name, version = line.split('==')
+          pins[name] = version
+tests:
+- name: t1
+  description: two pins and a comment
+  setup: text = '# data\npandas==2.2.1\n\nrequests==2.32.0\n'
+  check: pins
+  expect:
+    pandas: 2.2.1
+    requests: 2.32.0
+- name: t2
+  description: empty
+  setup: text = ''
+  check: pins
+  expect: {}
+hints:
+  conceptual: Each pinned line is name==version.
+  locational: Skip lines that are empty or comments.
+  specific: Split each remaining line on '=='.
+questions:
+- ask: What separates name and version?
+  accept:
+  - ==
+- ask: Which lines are skipped?
+  accept:
+  - blank and comments
+  - '# lines and blanks'
+  - comments
+worked_example:
+  steps:
+  - code: '"pandas==2.2.1".split("==")'
+    explain: '[''pandas'', ''2.2.1'']'
+rubric: null

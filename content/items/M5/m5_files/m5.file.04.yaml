@@ -1,0 +1,30 @@
+id: m5.file.04
+type: predict_output
+module: M5
+topic: m5_files
+difficulty: 1
+prompt: What does this print?
+code: |
+  with open("notes.txt", "w") as f:
+      f.write("one\n")
+      f.write("two\n")
+  with open("notes.txt") as f:
+      lines = f.read().splitlines()
+  print(lines, len(lines))
+answer: '[''one'', ''two''] 2'
+hints:
+  conceptual: '''w'' creates or replaces a file; reading gives back text.'
+  locational: Two lines were written, each ending with a newline.
+  specific: splitlines gives the lines without the newline.
+questions:
+- ask: How many lines?
+  accept:
+  - '2'
+- ask: What is the first line?
+  accept:
+  - one
+worked_example:
+  steps:
+  - code: 'with open(p, "w") as f:'
+    explain: Write, then close automatically.
+rubric: null

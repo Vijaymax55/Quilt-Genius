@@ -1,0 +1,41 @@
+id: m7.obj.05
+type: trace_state
+module: M7
+topic: m7_objects
+difficulty: 2
+prompt: Fill in the values after the last line has run.
+code: |
+  class Basket:
+      def __init__(self):
+          self.items = []
+      def add(self, name, price):
+          self.items.append((name, price))
+      def total(self):
+          return sum(p for _, p in self.items)
+
+  b = Basket()
+  b.add("pen", 2)
+  b.add("pad", 5)
+  n = len(b.items)
+  t = b.total()
+hints:
+  conceptual: Read each method to see what it does to self.
+  locational: add appends a pair; total adds the prices.
+  specific: Two items costing 2 and 5.
+questions:
+- ask: How many items?
+  accept:
+  - '2'
+- ask: What does total() return?
+  accept:
+  - '7'
+worked_example:
+  steps:
+  - code: b.total()
+    explain: Sums this basket's prices.
+trace:
+  after_line: 13
+  vars:
+    n: '2'
+    t: '7'
+rubric: null

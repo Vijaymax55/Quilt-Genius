@@ -1,0 +1,30 @@
+id: m5.date.01
+type: predict_output
+module: M5
+topic: m5_dates
+difficulty: 1
+prompt: What does this print?
+code: |
+  from datetime import date
+  d = date(2026, 3, 9)
+  print(d.year, d.month, d.day)
+  print(d.isoformat())
+answer: |-
+  2026 3 9
+  2026-03-09
+hints:
+  conceptual: A date stores year, month and day separately.
+  locational: isoformat writes it as YYYY-MM-DD.
+  specific: Month 3 is March.
+questions:
+- ask: What is d.month?
+  accept:
+  - '3'
+- ask: What does isoformat give?
+  accept:
+  - '2026-03-09'
+worked_example:
+  steps:
+  - code: date(2026, 3, 9).isoformat()
+    explain: '''2026-03-09'''
+rubric: null

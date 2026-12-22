@@ -1,0 +1,35 @@
+id: m9.ref.10
+type: review_generated
+module: M9
+topic: m9_refuse
+difficulty: 2
+prompt: You asked for a script that emails each customer their own statement. Which version should you refuse?
+variants:
+- |
+  for c in customers:
+      send(c['email'], statement_for(c))
+- |
+  for c in customers:
+      send(c['email'], statement_for(customers))
+- |
+  for c in customers:
+      body = statement_for(c)
+      send(c['email'], body)
+defective: 1
+rubric: solo_review
+model_answer: Version 2 builds the statement from the whole customer list, so every customer would receive everyone's
+  statements, which is a serious data leak.
+hints:
+  conceptual: Check what is passed into statement_for.
+  locational: Each customer should get only their own data.
+  specific: One version passes the whole list.
+questions:
+- ask: What should each statement be built from?
+  accept:
+  - that customer
+  - c
+  - the customer
+worked_example:
+  steps:
+  - code: statement_for(c)
+    explain: One customer's data.

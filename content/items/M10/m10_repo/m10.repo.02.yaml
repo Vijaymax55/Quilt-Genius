@@ -1,0 +1,35 @@
+id: m10.repo.02
+type: predict_output
+module: M10
+topic: m10_repo
+difficulty: 1
+prompt: This file is run directly. What does it print?
+code: |
+  def main():
+      print("report sent")
+
+  def helper():
+      print("helper ran")
+
+  print("starting")
+  if __name__ == "__main__":
+      main()
+answer: |-
+  starting
+  report sent
+hints:
+  conceptual: Defining a function does not run it; only calls do.
+  locational: Which functions are actually called?
+  specific: Only main is called, from the __main__ block.
+questions:
+- ask: Is helper ever called?
+  accept:
+  - 'no'
+- ask: How many lines are printed?
+  accept:
+  - '2'
+worked_example:
+  steps:
+  - code: 'if __name__ == "__main__": main()'
+    explain: Only main runs.
+rubric: null

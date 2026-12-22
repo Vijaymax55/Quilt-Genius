@@ -1,0 +1,28 @@
+id: m10.hand.02
+type: choose_shape
+module: M10
+topic: m10_handoff
+difficulty: 1
+prompt: An engineer replies 'it's an idempotency issue in the retry logic'. You do not understand. What is the best
+  response?
+choices:
+- Say 'OK, thanks' and move on
+- 'Ask what that means for customers: what goes wrong, who is affected, and what the fix changes'
+- Ask them to fix it without explaining
+answer: 1
+rubric: solo_justification
+model_answer: Ask what it means in terms of impact, because you need to know what customers experience and what
+  the fix changes to make decisions, and engineers can usually explain that plainly.
+hints:
+  conceptual: You own the decision, so you need the impact.
+  locational: Ask about effects, not jargon.
+  specific: Who is affected, and how?
+questions:
+- ask: What should you ask about?
+  accept:
+  - impact
+  - what it means for customers
+worked_example:
+  steps:
+  - code: What, when, example, expected
+    explain: A request someone can act on.

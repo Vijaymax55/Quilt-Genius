@@ -1,0 +1,29 @@
+id: m7.api.05
+type: predict_output
+module: M7
+topic: m7_api
+difficulty: 2
+prompt: What does this print?
+code: |
+  import json
+  body = '{"page": 1, "pages": 3, "items": [5, 6]}'
+  r = json.loads(body)
+  print(r["page"] < r["pages"], sum(r["items"]))
+answer: True 11
+hints:
+  conceptual: Many APIs return data one page at a time.
+  locational: page is less than pages, so there are more pages.
+  specific: 5 + 6.
+questions:
+- ask: Are there more pages?
+  accept:
+  - 'yes'
+  - 'True'
+- ask: What is the sum of items?
+  accept:
+  - '11'
+worked_example:
+  steps:
+  - code: r["page"] < r["pages"]
+    explain: More to fetch.
+rubric: null

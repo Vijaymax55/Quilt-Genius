@@ -1,0 +1,68 @@
+module: M10
+items:
+- id: m10.gate.01
+  type: explain_plain
+  module: M10
+  topic: m10_repo
+  difficulty: 3
+  prompt: Explain what this project does, where it starts, and what it would take to make the requested change.
+  code: |
+    invoice-bot/
+      README.md            # what it does and how to run it
+      requirements.txt     # requests==2.32.0, python-dotenv==1.0.1
+      .env.example         # INVOICE_API_URL=, SMTP_HOST=
+      main.py              # if __name__ == "__main__": run()
+      invoices/
+        fetch.py           # get_unpaid(): calls the invoice API
+        remind.py          # send_reminder(inv): builds and sends the email
+        templates/reminder.txt
+      tests/
+        test_remind.py
+
+    Change requested: "Send reminders after 14 days overdue instead of 7."
+  rubric: solo_explain
+  model_answer: It is a bot that fetches unpaid invoices and emails reminders; it starts in main.py, which calls
+    fetch.py for unpaid invoices and remind.py to send each email; the 7-day threshold lives in send_reminder in
+    invoices/remind.py, so the change is likely one line there plus updating tests/test_remind.py.
+- id: m10.gate.02
+  type: explain_plain
+  module: M10
+  topic: m10_scope
+  difficulty: 3
+  prompt: Explain what this project does, where it starts, and what it would take to make the requested change.
+  code: |
+    expense-checker/
+      README.md            # flags expense claims that break policy
+      requirements.txt     # pandas==2.2.1
+      policy.json          # {"max_meal": 30, "max_hotel": 150}
+      check.py             # if __name__ == "__main__": main("claims.csv")
+      rules.py             # over_limit(claim, policy): compares amounts to policy.json
+      tests/test_rules.py
+
+    Change requested: "Raise the hotel limit to 180."
+  rubric: solo_explain
+  model_answer: It reads expense claims from a CSV and flags any that break the policy limits; it starts in check.py,
+    which uses rules.py to compare each claim against policy.json; raising the hotel limit is a settings change
+    in policy.json, plus checking the test that uses 150.
+- id: m10.gate.03
+  type: explain_plain
+  module: M10
+  topic: m10_handoff
+  difficulty: 3
+  prompt: Explain what this project does, where it starts, and what it would take to make the requested change.
+  code: |
+    rota-maker/
+      README.md            # builds the weekly support rota and posts it to Slack
+      requirements.txt     # requests==2.32.0
+      .env.example         # SLACK_WEBHOOK=
+      people.csv           # name, team, days_off
+      make_rota.py         # if __name__ == "__main__": post(build(load("people.csv")))
+      slack.py             # post(rota): sends the message to the webhook
+      tests/test_build.py
+
+    Change requested: "Also email the rota to the team leads."
+  rubric: solo_explain
+  model_answer: It builds a weekly support rota from people.csv and posts it to Slack; it starts in make_rota.py,
+    which loads the people, builds the rota and posts it with slack.py; emailing leads is a new feature, needing
+    an email module like slack.py, the leads' addresses, email settings in .env and a test, so it is bigger than
+    a settings change.

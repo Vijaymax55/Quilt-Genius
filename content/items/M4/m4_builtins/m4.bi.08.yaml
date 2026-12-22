@@ -1,0 +1,45 @@
+id: m4.bi.08
+type: write_code
+module: M4
+topic: m4_builtins
+difficulty: 3
+prompt: '`orders` is a list of dictionaries with an `''amount''` key. Set `biggest` to the order (the whole dictionary)
+  with the largest amount.'
+starter: |
+  # orders is already defined
+solution: |
+  biggest = max(orders, key=lambda o: o['amount'])
+tests:
+- name: t1
+  description: three orders
+  setup: 'orders = [{''id'': 1, ''amount'': 5}, {''id'': 2, ''amount'': 30}, {''id'': 3, ''amount'': 12}]'
+  check: biggest
+  expect:
+    id: 2
+    amount: 30
+- name: t2
+  description: one order
+  setup: 'orders = [{''id'': 9, ''amount'': 1}]'
+  check: biggest
+  expect:
+    id: 9
+    amount: 1
+hints:
+  conceptual: max can compare by a key, just like sorted.
+  locational: The key picks the amount out of each order.
+  specific: 'key=lambda o: o[''amount''] tells max what to compare.'
+questions:
+- ask: What should max compare?
+  accept:
+  - amount
+  - the amount
+- ask: What does max return?
+  accept:
+  - the order
+  - dictionary
+  - whole order
+worked_example:
+  steps:
+  - code: max(xs, key=len)
+    explain: The longest item.
+rubric: null

@@ -1,0 +1,42 @@
+id: m0.err.08
+type: fix_defect
+module: M0
+topic: m0_error_anatomy
+difficulty: 1
+prompt: This should print the number of days left, but it crashes with a TypeError. Fix it.
+starter: |
+  days = "30"
+  used = 12
+  print(days - used)
+solution: |
+  days = 30
+  used = 12
+  print(days - used)
+tests:
+- name: t1
+  description: prints 18
+  setup: ''
+  check: __stdout__.strip()
+  expect: '18'
+hints:
+  conceptual: TypeError means an operation got the wrong kind of value.
+  locational: Look at how days is written on line 1.
+  specific: days is text because of the quotes; make it a number.
+questions:
+- ask: What kind of value is "30"?
+  accept:
+  - text
+  - str
+  - string
+- ask: What should days be?
+  accept:
+  - '30'
+  - a number
+  - number
+worked_example:
+  steps:
+  - code: '"30"'
+    explain: Text, not a number.
+  - code: '30'
+    explain: A number, so subtraction works.
+rubric: null

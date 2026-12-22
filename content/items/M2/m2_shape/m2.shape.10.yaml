@@ -1,0 +1,47 @@
+id: m2.shape.10
+type: write_code
+module: M2
+topic: m2_shape
+difficulty: 3
+prompt: '`rows` is a list of `(name, score)` pairs. Build `best`: a dictionary from name to that person''s highest
+  score.'
+starter: |
+  # rows is already defined
+  best = {}
+solution: |
+  best = {}
+  for name, score in rows:
+      if name not in best or score > best[name]:
+          best[name] = score
+tests:
+- name: t1
+  description: two attempts each
+  setup: rows = [('Ana', 5), ('Ben', 7), ('Ana', 9), ('Ben', 6)]
+  check: best
+  expect:
+    Ana: 9
+    Ben: 7
+- name: t2
+  description: one row
+  setup: rows = [('Cy', 3)]
+  check: best
+  expect:
+    Cy: 3
+hints:
+  conceptual: Keep one value per name, replacing it only when a higher score comes along.
+  locational: First time a name appears, store its score.
+  specific: Store the score if the name is new or the score beats what is stored.
+questions:
+- ask: What is the key?
+  accept:
+  - name
+- ask: When do you replace the stored score?
+  accept:
+  - higher
+  - when it is higher
+  - bigger
+worked_example:
+  steps:
+  - code: 'if name not in best or score > best[name]:'
+    explain: New name, or a better score.
+rubric: null

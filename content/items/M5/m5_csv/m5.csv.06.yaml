@@ -1,0 +1,38 @@
+id: m5.csv.06
+type: find_defect
+module: M5
+topic: m5_csv
+difficulty: 2
+prompt: This script stops with an error. Which line fails, and why?
+code: |
+  import csv, io
+  text = "name,amount\nAna,30\nBen,12\n"
+  total = 0
+  for row in csv.DictReader(io.StringIO(text)):
+      total = total + row["amount"]
+  print(total)
+traceback: |-
+  Traceback (most recent call last):
+    File "total.py", line 5, in <module>
+      total = total + row["amount"]
+  TypeError: unsupported operand type(s) for +: 'int' and 'str'
+defect_line: 5
+rubric: solo_reason
+model_answer: Line 5 adds row['amount'], which is text from the CSV, to a number, so Python raises a TypeError;
+  convert it with float() or int() first.
+hints:
+  conceptual: CSV values are always text.
+  locational: Line 5 adds total (a number) to row['amount'].
+  specific: Convert the amount before adding.
+questions:
+- ask: What type is row['amount']?
+  accept:
+  - str
+  - text
+- ask: Which line fails?
+  accept:
+  - '5'
+worked_example:
+  steps:
+  - code: total + float(row["amount"])
+    explain: Number + number.

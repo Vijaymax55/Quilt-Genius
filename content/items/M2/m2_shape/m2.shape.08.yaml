@@ -1,0 +1,28 @@
+id: m2.shape.08
+type: predict_output
+module: M2
+topic: m2_shape
+difficulty: 3
+prompt: What does this print?
+code: |
+  data = {"north": [10, 20], "south": [5]}
+  data["south"].append(15)
+  data["east"] = []
+  print({k: sum(v) for k, v in data.items()})
+answer: '{''north'': 30, ''south'': 20, ''east'': 0}'
+hints:
+  conceptual: A dictionary's values can be lists, which you can change in place.
+  locational: south's list grows by one item; east starts empty.
+  specific: 'Sum each list: 30, 20 and 0.'
+questions:
+- ask: What is south's total?
+  accept:
+  - '20'
+- ask: What is east's total?
+  accept:
+  - '0'
+worked_example:
+  steps:
+  - code: data["south"].append(15)
+    explain: Changes the list inside the dictionary.
+rubric: null

@@ -1,0 +1,41 @@
+id: m4.par.08
+type: fix_defect
+module: M4
+topic: m4_params
+difficulty: 1
+prompt: '`split_bill(total, people=2)` should share the bill between people, but `split_bill(90, 3)` gives 45. Fix
+  it.'
+starter: |
+  def split_bill(total, people=2):
+      return total / 2
+solution: |
+  def split_bill(total, people=2):
+      return total / people
+tests:
+- name: t1
+  description: three people
+  setup: ''
+  check: split_bill(90, 3)
+  expect: 30.0
+- name: t2
+  description: default two
+  setup: ''
+  check: split_bill(90)
+  expect: 45.0
+hints:
+  conceptual: A parameter only matters if the body uses it.
+  locational: The body ignores people.
+  specific: Divide by the parameter, not the number 2.
+questions:
+- ask: What should total be divided by?
+  accept:
+  - people
+- ask: What is split_bill(90, 3)?
+  accept:
+  - '30'
+  - '30.0'
+worked_example:
+  steps:
+  - code: total / people
+    explain: Uses the argument.
+rubric: null

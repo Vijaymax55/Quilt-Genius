@@ -1,0 +1,38 @@
+id: m1.str.10
+type: write_code
+module: M1
+topic: m1_strings
+difficulty: 2
+prompt: Write `initials` for a full name in `full`, such as `'ada lovelace'` → `'AL'` (two words, upper case).
+starter: |
+  # full is already defined
+solution: |
+  first, last = full.split()
+  initials = (first[0] + last[0]).upper()
+tests:
+- name: t1
+  description: ada lovelace → AL
+  setup: full = 'ada lovelace'
+  check: initials
+  expect: AL
+- name: t2
+  description: Grace Hopper → GH
+  setup: full = 'Grace Hopper'
+  check: initials
+  expect: GH
+hints:
+  conceptual: Split the name into words, then take the first letter of each.
+  locational: split() with nothing inside splits on spaces.
+  specific: Index 0 of each word, joined, then upper().
+questions:
+- ask: Which position is a word's first letter?
+  accept:
+  - '0'
+- ask: Which method makes letters capital?
+  accept:
+  - upper
+worked_example:
+  steps:
+  - code: '"ada"[0]'
+    explain: '''a'''
+rubric: null

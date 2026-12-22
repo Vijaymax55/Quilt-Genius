@@ -1,0 +1,27 @@
+id: m9.ref.08
+type: choose_shape
+module: M9
+topic: m9_refuse
+difficulty: 1
+prompt: An AI gives you 80 lines that 'work' but you cannot explain what about half of them do. The script will
+  update customer records. What should you do?
+choices:
+- Run it; it works
+- Refuse it until you can explain each part, or ask for a simpler version you can follow
+- Run it on all records, then check a few
+answer: 1
+rubric: solo_justification
+model_answer: Refuse it until you can explain it, because you own whatever it does to customer records, and code
+  you cannot explain cannot be checked, fixed or trusted when something goes wrong.
+hints:
+  conceptual: You are responsible for code you run.
+  locational: Could you spot a bug in lines you cannot read?
+  specific: Ask for something you can follow.
+questions:
+- ask: Should you run code you cannot explain on real records?
+  accept:
+  - 'no'
+worked_example:
+  steps:
+  - code: Ask for a smaller version
+    explain: Code you can own.

@@ -1,0 +1,31 @@
+id: m8.sch.04
+type: predict_output
+module: M8
+topic: m8_scheduling
+difficulty: 2
+prompt: What does this print?
+code: |
+  from datetime import date, timedelta
+  d = date(2026, 5, 29)
+  print(d.strftime("%A"))
+  print((d + timedelta(days=3)).strftime("%A %d %B"))
+answer: |-
+  Friday
+  Monday 01 June
+hints:
+  conceptual: strftime('%A') gives the weekday name.
+  locational: Check which weekday the first run falls on.
+  specific: Three days later is Monday 1 June.
+questions:
+- ask: What day is 29 May 2026?
+  accept:
+  - Friday
+- ask: What date is three days later?
+  accept:
+  - Monday 01 June
+  - 1 June
+worked_example:
+  steps:
+  - code: '%A %d %B'
+    explain: '''Monday 01 June'''
+rubric: null

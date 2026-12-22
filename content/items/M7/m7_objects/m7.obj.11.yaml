@@ -1,0 +1,35 @@
+id: m7.obj.11
+type: review_generated
+module: M7
+topic: m7_objects
+difficulty: 3
+prompt: You asked an AI for a function that returns an account's balance after a withdrawal, without changing the
+  account. Which version should you refuse, and why?
+variants:
+- |
+  def after(acc, amount):
+      return acc.balance - amount
+- |
+  def after(acc, amount):
+      acc.balance -= amount
+      return acc.balance
+- |
+  def after(acc, amount):
+      new = acc.balance - amount
+      return new
+defective: 1
+rubric: solo_review
+model_answer: Version 2 subtracts directly from acc.balance, which changes the real account object, so every caller's
+  account loses money just by asking; the request was to calculate without changing it.
+hints:
+  conceptual: 'Objects are shared: changing an attribute changes it for everyone.'
+  locational: Which version assigns to acc.balance?
+  specific: -= on an attribute changes the object.
+questions:
+- ask: Does version 2 change the account?
+  accept:
+  - 'yes'
+worked_example:
+  steps:
+  - code: acc.balance - amount
+    explain: Calculates only.

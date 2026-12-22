@@ -1,0 +1,28 @@
+id: m7.sec.11
+type: predict_output
+module: M7
+topic: m7_secrets
+difficulty: 2
+prompt: This prints settings safely for a log. What does it print?
+code: |
+  settings = {"user": "ana", "api_key": "k-29f8", "region": "eu", "db_password": "pw1"}
+  SECRET_WORDS = ("key", "password", "token")
+  safe = {k: ("***" if any(w in k for w in SECRET_WORDS) else v) for k, v in settings.items()}
+  print(safe)
+answer: '{''user'': ''ana'', ''api_key'': ''***'', ''region'': ''eu'', ''db_password'': ''***''}'
+hints:
+  conceptual: Mask any setting whose name suggests a secret.
+  locational: Check each key for key, password or token.
+  specific: api_key and db_password are masked.
+questions:
+- ask: How many values are masked?
+  accept:
+  - '2'
+- ask: Is region masked?
+  accept:
+  - 'no'
+worked_example:
+  steps:
+  - code: '"***" if secret else v'
+    explain: Hide secrets before printing.
+rubric: null

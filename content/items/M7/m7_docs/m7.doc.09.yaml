@@ -1,0 +1,35 @@
+id: m7.doc.09
+type: fix_defect
+module: M7
+topic: m7_docs
+difficulty: 1
+prompt: The docs say `dict.get(key, default)` returns the default when the key is missing. This should count missing
+  ages as 0 but crashes. Fix it.
+starter: |
+  people = [{'age': 30}, {}]
+  total = sum(p['age'] for p in people)
+solution: |
+  people = [{'age': 30}, {}]
+  total = sum(p.get('age', 0) for p in people)
+tests:
+- name: t1
+  description: total of ages
+  setup: ''
+  check: total
+  expect: 30
+hints:
+  conceptual: Use the method the docs describe for missing keys.
+  locational: The second person has no 'age' key.
+  specific: p.get('age', 0) gives 0 instead of an error.
+questions:
+- ask: Which method has a default?
+  accept:
+  - get
+- ask: What should a missing age count as?
+  accept:
+  - '0'
+worked_example:
+  steps:
+  - code: p.get("age", 0)
+    explain: 0 when missing.
+rubric: null

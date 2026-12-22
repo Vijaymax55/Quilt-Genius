@@ -1,0 +1,27 @@
+id: m8.sch.08
+type: choose_shape
+module: M8
+topic: m8_scheduling
+difficulty: 2
+prompt: A script runs every hour and emails a reminder if invoices are overdue. How do you stop it sending the same
+  reminder 24 times a day?
+choices:
+- Run it once a day instead and hope
+- Record which invoices were already reminded (for example in a small file) and skip them
+- Delete overdue invoices after the first email
+answer: 1
+rubric: solo_justification
+model_answer: Record what has already been sent and skip those, because the script can then run as often as you
+  like and each reminder still goes out once; that makes it safe to re-run.
+hints:
+  conceptual: Scripts on a schedule should be safe to run again.
+  locational: How would the script know it already sent one?
+  specific: Keep a record and check it first.
+questions:
+- ask: Should a reminder be sent twice?
+  accept:
+  - 'no'
+worked_example:
+  steps:
+  - code: 'if inv_id in already_sent: continue'
+    explain: Safe to re-run.

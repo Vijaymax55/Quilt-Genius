@@ -1,0 +1,31 @@
+id: m8.csv.08
+type: predict_output
+module: M8
+topic: m8_spreadsheets
+difficulty: 2
+prompt: What does this print?
+code: |
+  rows = [{"name": "Ana", "score": 70}, {"name": "Ben", "score": 92}, {"name": "Cy", "score": 85}]
+  rows.sort(key=lambda r: r["score"], reverse=True)
+  for rank, r in enumerate(rows, 1):
+      print(rank, r["name"])
+answer: |-
+  1 Ben
+  2 Cy
+  3 Ana
+hints:
+  conceptual: Sort the rows by score, highest first.
+  locational: enumerate numbers them from 1.
+  specific: Ben, Cy, Ana.
+questions:
+- ask: Who is first?
+  accept:
+  - Ben
+- ask: Who is last?
+  accept:
+  - Ana
+worked_example:
+  steps:
+  - code: rows.sort(key=..., reverse=True)
+    explain: Highest first.
+rubric: null

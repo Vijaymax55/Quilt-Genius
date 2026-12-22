@@ -1,0 +1,39 @@
+id: m10.repo.07
+type: choose_shape
+module: M10
+topic: m10_repo
+difficulty: 2
+prompt: |
+  What is `.env.example` most likely for?
+
+  invoice-bot/
+    README.md            # what it does and how to run it
+    requirements.txt     # requests==2.32.0, python-dotenv==1.0.1
+    .env.example         # INVOICE_API_URL=, SMTP_HOST=
+    main.py              # if __name__ == "__main__": run()
+    invoices/
+      fetch.py           # get_unpaid(): calls the invoice API
+      remind.py          # send_reminder(inv): builds and sends the email
+      templates/reminder.txt
+    tests/
+      test_remind.py
+choices:
+- It is the real settings file with the passwords
+- It shows which settings are needed, without real values, so you can make your own .env
+- It is an old file to delete
+answer: 1
+rubric: solo_justification
+model_answer: It is a template listing the settings the project needs, with blank values, so each person can create
+  their own private .env; the real values are kept out of the repository.
+hints:
+  conceptual: 'Look at what it contains: names with empty values.'
+  locational: Real secrets are never committed.
+  specific: It tells you what to fill in.
+questions:
+- ask: Does it contain real passwords?
+  accept:
+  - 'no'
+worked_example:
+  steps:
+  - code: cp .env.example .env
+    explain: Then fill in your own values.

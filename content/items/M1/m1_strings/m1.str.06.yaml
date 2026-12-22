@@ -1,0 +1,33 @@
+id: m1.str.06
+type: predict_output
+module: M1
+topic: m1_strings
+difficulty: 2
+prompt: What does this print?
+code: |
+  code = "INV-2024-0042"
+  print(code[0:3])
+  print(code[4:8])
+  print(code[-4:])
+answer: |-
+  INV
+  2024
+  0042
+hints:
+  conceptual: Slices count from 0 and stop before the second number.
+  locational: Count the characters, starting at 0.
+  specific: '[-4:] means the last four characters.'
+questions:
+- ask: What is code[0:3]?
+  accept:
+  - INV
+- ask: What is code[-4:]?
+  accept:
+  - '0042'
+worked_example:
+  steps:
+  - code: code[0:3]
+    explain: Positions 0, 1, 2.
+  - code: code[-4:]
+    explain: The last four.
+rubric: null

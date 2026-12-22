@@ -1,0 +1,28 @@
+id: m2.mut.03
+type: predict_output
+module: M2
+topic: m2_mutability
+difficulty: 1
+prompt: What does this print?
+code: |
+  s = "data"
+  t = s
+  t = t.upper()
+  print(s, t)
+answer: data DATA
+hints:
+  conceptual: Strings cannot be changed; methods return a new string.
+  locational: t = t.upper() makes t name a new string.
+  specific: s still names the original.
+questions:
+- ask: Does s change?
+  accept:
+  - 'no'
+- ask: What is t?
+  accept:
+  - DATA
+worked_example:
+  steps:
+  - code: t.upper()
+    explain: A new string; s is untouched.
+rubric: null

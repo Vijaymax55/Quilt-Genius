@@ -1,12 +1,15 @@
-"""OpenAI integration: exactly three uses.
+"""AI integration (a local model through Ollama, or the OpenAI API): exactly three uses.
 
 1. SOLO judge (temperature 0, Structured Outputs, pinned model, cached, every call persisted).
 2. Conversational help, constrained by tier in the system prompt AND validated server-side after generation:
    code-shaped text at tier >= 3 is rejected, regenerated once, then replaced by the authored hint.
+   "I'm stuck" nudges are PREPARED in the background while the learner reads the question (one per item and tier,
+   shared, validated, cached in judge_cache), so asking for help feels instant; anything else is generated live.
 3. write_spec: generate code from the learner's specification so it can be run against the assertions.
 
 Never sent: names, emails, IPs. Only the pseudonymous id, code and response text.
-The API key is read from the environment (config.settings) and never logged or exposed to the browser.
+The provider is chosen in .env (QUILT_LLM_PROVIDER) and never shown to learners. The OpenAI key, when used, is read from
+the environment (config.settings) and never logged or exposed to the browser. The local provider sends nothing off the machine.
 """
 from __future__ import annotations
 
@@ -84,6 +87,26 @@ class LLMUnavailable(RuntimeError):
     pass
 
 
+def _local_call(messages: list[dict], *, temperature: float, response_format, max_tokens: int, timeout: float) -> Completion:
+    """One call to the local model through Ollama's chat API. Structured output uses the same JSON schema as OpenAI;
+    thinking is switched off so small models answer quickly."""
+    import httpx
+    body = {"model": settings.local_model, "messages": messages, "stream": False, "think": False, "keep_alive": "30m",
+            "options": {"temperature": temperature, "num_predict": max_tokens}}
+    if response_format and response_format.get("type") == "json_schema":
+        body["format"] = response_format["json_schema"]["schema"]
+    t0 = time.monotonic()
+    r = httpx.post(settings.local_llm_url.rstrip("/") + "/api/chat", json=body, timeout=timeout)
+    if r.status_code == 501 and "format" in body:          # model without structured output: plain JSON mode
+        body["format"] = "json"
+        r = httpx.post(settings.local_llm_url.rstrip("/") + "/api/chat", json=body, timeout=timeout)
+    r.raise_for_status()
+    d = r.json()
+    text = re.sub(r"<think>.*?</think>", "", (d.get("message") or {}).get("content") or "", flags=re.S).strip()
+    return Completion(text, "local:" + settings.local_model, int(d.get("prompt_eval_count") or 0),
+                      int(d.get("eval_count") or 0), int((time.monotonic() - t0) * 1000))
+
+
 def _is_reasoning(model: str) -> bool:
     return model.startswith(("gpt-5", "o1", "o3", "o4"))
 
@@ -101,6 +124,11 @@ def _call(messages: list[dict], *, model: str, temperature: float, response_form
     for attempt in range(retries + 1):
         t0 = time.monotonic()
         try:
+            if settings.llm_provider == "local":
+                c = _local_call(messages, temperature=temperature, response_format=response_format, max_tokens=max_tokens,
+                                timeout=max(timeout or 0, settings.local_timeout))
+                breaker.ok()
+                return c
             kw = {"model": model, "messages": messages}
             if _is_reasoning(model):
                 kw["max_completion_tokens"] = max_tokens + 2000  # room for hidden reasoning tokens
@@ -263,14 +291,7 @@ TIER_RULES = {
 }
 
 
-def chat(db: Session, learner, item: dict, tier: int, message: str, history: list[dict], pet: str,
-         fallback_text: str) -> dict:
-    """Returns {text, source, rejections, degraded}. Caller logs the assistance event BEFORE returning it to the page."""
-    if tier >= 5:
-        return {"text": fallback_text, "source": "fallback", "rejections": 0, "degraded": "tier5"}
-    if over_budget(db, learner.id):
-        _record(db, learner.id, "chat", settings.chat_model, False, degraded="budget")
-        return {"text": fallback_text, "source": "fallback", "rejections": 0, "degraded": "budget"}
+def _chat_messages(item: dict, tier: int, message: str, history: list[dict], pet: str) -> list[dict]:
     sys_prompt = (
         f"You are {pet}, a calm, curious, slightly dry companion helping a working professional learn to READ and "
         "check Python. You never write code for them: they type everything. Plain English, at most 3 short sentences. "
@@ -282,31 +303,94 @@ def chat(db: Session, learner, item: dict, tier: int, message: str, history: lis
     for h in history[-6:]:
         msgs.append({"role": h["role"], "content": h["content"][:2000]})
     msgs.append({"role": "user", "content": message[:2000]})
+    return msgs
+
+
+def _generate(db, learner_id, item: dict, tier: int, msgs: list[dict]) -> tuple[str | None, int, str]:
+    """(text or None, rejections, degraded reason). Generate, then regenerate once if the validator rejects it."""
     rejections = 0
-    for _ in range(2):  # generate, then regenerate once
+    for _ in range(2):
         try:
             c = _call(msgs, model=settings.chat_model, temperature=0.3, max_tokens=200, retries=1,
                       reasoning=settings.chat_reasoning)
         except LLMUnavailable as e:
-            _record(db, learner.id, "chat", settings.chat_model, False, degraded=str(e)[:40])
-            return {"text": fallback_text, "source": "fallback", "rejections": rejections, "degraded": str(e)}
+            _record(db, learner_id, "chat", settings.chat_model, False, degraded=str(e)[:40])
+            return None, rejections, str(e)
         reason = validate(c.text, tier, item.get("solution", ""))
         if reason is None:
-            _record(db, learner.id, "chat", c.model, True, rejections=rejections, c=c)
-            return {"text": c.text.strip(), "source": "llm", "rejections": rejections, "degraded": None, "model": c.model}
+            _record(db, learner_id, "chat", c.model, True, rejections=rejections, c=c)
+            return c.text.strip(), rejections, ""
         rejections += 1
         log.info("validator rejected chat response (%s) for item %s", reason, item["id"])
-        msgs.append({"role": "system", "content": "Your last reply broke the rules (it contained code or the answer). "
-                                                  "Reply again in plain words only."})
-    _record(db, learner.id, "chat", settings.chat_model, False, degraded="validator", rejections=rejections)
-    return {"text": fallback_text, "source": "fallback", "rejections": rejections, "degraded": "validator"}
+        msgs = msgs + [{"role": "system", "content": "Your last reply broke the rules (it contained code or the answer). "
+                                                      "Reply again in plain words only."}]
+    _record(db, learner_id, "chat", settings.chat_model, False, degraded="validator", rejections=rejections)
+    return None, rejections, "validator"
+
+
+def chat(db: Session, learner, item: dict, tier: int, message: str, history: list[dict], pet: str,
+         fallback_text: str) -> dict:
+    """Returns {text, source, rejections, degraded}. Caller logs the assistance event BEFORE returning it to the page."""
+    if tier >= 5:
+        return {"text": fallback_text, "source": "fallback", "rejections": 0, "degraded": "tier5"}
+    if not history and is_stuck_message(message):
+        ready = prepared_hint(db, item["id"], tier)
+        if ready:
+            return {"text": ready, "source": "llm", "rejections": 0, "degraded": None, "prepared": True}
+    if over_budget(db, learner.id):
+        _record(db, learner.id, "chat", settings.chat_model, False, degraded="budget")
+        return {"text": fallback_text, "source": "fallback", "rejections": 0, "degraded": "budget"}
+    text, rejections, why = _generate(db, learner.id, item, tier, _chat_messages(item, tier, message, history, pet))
+    if text is None:
+        return {"text": fallback_text, "source": "fallback", "rejections": rejections, "degraded": why}
+    return {"text": text, "source": "llm", "rejections": rejections, "degraded": None}
+
+
+# ---------------------------------------------------------- prepared help ---
+STUCK_MESSAGE = "I'm stuck. Can you give me a nudge?"
+_STUCK = re.compile(r"^\W*(i'?m stuck|stuck|help|hint|a hint|nudge|give me a (hint|nudge)|i don'?t (know|get it|understand)|"
+                    r"idk|no idea|what do i do|where do i start|\?+)\W*$", re.I)
+
+
+def is_stuck_message(message: str) -> bool:
+    """A generic 'help me' with nothing question-specific in it: the prepared nudge answers it as well as a live call."""
+    m = (message or "").strip()
+    return m == STUCK_MESSAGE or bool(_STUCK.match(m))
+
+
+def _prepared_key(item_id: str, tier: int) -> str:
+    return hashlib.sha256(f"prepared|{CHAT_PROMPT_VERSION}|{settings.chat_model}|{item_id}|{tier}".encode()).hexdigest()
+
+
+def prepared_hint(db: Session, item_id: str, tier: int) -> str | None:
+    row = db.get(JudgeCache, _prepared_key(item_id, tier))
+    return (row.response_json or {}).get("text") if row else None
+
+
+def prepare_hint(db: Session, learner_id: int, item: dict, tier: int) -> bool:
+    """Generate and store the 'I'm stuck' nudge for this item at this tier. Returns True when one is ready."""
+    if tier >= 5 or settings.use_stub_llm or not breaker.allow():
+        return False
+    if prepared_hint(db, item["id"], tier):
+        return True
+    msgs = _chat_messages(item, tier, STUCK_MESSAGE, [], "your companion")
+    text, _, _ = _generate(db, learner_id, item, tier, msgs)
+    from app.learning.fading import leaks
+    if not text or leaks(item, text):  # never keep a nudge that spells out the answer
+        return False
+    db.merge(JudgeCache(cache_key=_prepared_key(item["id"], tier), response_json={"text": text, "tier": tier, "kind": "prepared_hint"},
+                        model=settings.chat_model))
+    db.commit()
+    return True
 
 
 # ------------------------------------------------------------ write_spec ---
 
 def available() -> bool:
     """Whether a live model can be reached right now (used to hold back items that cannot be marked without one)."""
-    return not settings.use_stub_llm and bool(settings.openai_api_key) and breaker.allow()
+    if settings.use_stub_llm or not breaker.allow():
+        return False
+    return settings.llm_provider == "local" or bool(settings.openai_api_key)
 
 
 def code_from_spec(spec: str, learner_pseudo: str = "") -> str | None:

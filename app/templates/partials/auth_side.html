@@ -1,10 +1,16 @@
-{# Left panel of the sign-in / sign-up / password pages: a static crowd of the five companions. #}
-<div class="side" aria-hidden="true">
+{# Left panel of the sign-in / sign-up / password pages. #}
+{% from "partials/icons.html" import icon %}
+<div class="side">
   <div>
     <span class="kicker">{{ side_kicker|default("Quilt") }}</span>
     <h2>{{ side_title|default("Learn Python with fun.") }}</h2>
+    <ul>
+      <li>{{ icon("check") }}<span>Short, practical challenges you can do in minutes</span></li>
+      <li>{{ icon("check") }}<span>Help that adapts to you and fades as you improve</span></li>
+      <li>{{ icon("check") }}<span>Code runs safely in your browser, nothing to install</span></li>
+    </ul>
   </div>
-  <div class="crowd">
-    {% for sp, st in [("cat", "idle"), ("dog", "pleased"), ("muse", "proud"), ("bot", "pleased"), ("rabbit", "idle")] %}<span class="pet" data-state="{{ st }}">{{ pet_svg(sp) }}</span>{% endfor %}
+  <div class="crowd" aria-hidden="true">
+    {% for sp, ex in [("cat", "happy"), ("dog", "wave"), ("owl", "study"), ("bot", "happy"), ("rabbit", "love"), ("panda", "celebrate")] %}{{ pet_img(sp, ex, 72) }}{% endfor %}
   </div>
 </div>

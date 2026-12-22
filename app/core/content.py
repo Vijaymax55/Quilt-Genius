@@ -117,7 +117,9 @@ class Content:
             if it.get("rubric") and it["rubric"] not in self.rubrics:
                 self.errors.append(f"{it['id']}: unknown rubric {it['rubric']}")
         self.instruments = yaml.safe_load((root / "instruments.yaml").read_text())["instruments"]
-        self.pets = yaml.safe_load((root / "pets.yaml").read_text())["species"]
+        _pets = yaml.safe_load((root / "pets.yaml").read_text())
+        self.pets = _pets["species"]
+        self.pet_expressions = _pets.get("expressions", ["happy"])
         self.pet_by_id = {p["id"]: p for p in self.pets}
         self.hash = self._hash()
 

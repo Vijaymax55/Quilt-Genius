@@ -1,0 +1,37 @@
+id: m6.tb.08
+type: find_defect
+module: M6
+topic: m6_tracebacks
+difficulty: 2
+prompt: This script stops with an error. Which line fails, and why?
+code: |
+  prices = {"pen": "1.20", "pad": "3.50"}
+  total = 0
+  for item in ["pen", "pad"]:
+      total += prices[item]
+  print(total)
+traceback: |-
+  Traceback (most recent call last):
+    File "till.py", line 4, in <module>
+      total += prices[item]
+  TypeError: unsupported operand type(s) for +=: 'int' and 'str'
+defect_line: 4
+rubric: solo_reason
+model_answer: Line 4 adds prices[item], which is the text '1.20', to the number total, so Python raises a TypeError;
+  the prices are stored as text and must be converted with float().
+hints:
+  conceptual: The traceback's last line names the two types involved.
+  locational: What type are the dictionary's values?
+  specific: They are in quotes, so they are text.
+questions:
+- ask: What type is prices['pen']?
+  accept:
+  - str
+  - text
+- ask: Which line fails?
+  accept:
+  - '4'
+worked_example:
+  steps:
+  - code: total += float(prices[item])
+    explain: Number + number.

@@ -30,3 +30,76 @@ items:
     check: team_hours
     expect:
       IT: 7.5
+- id: m8.gate.02
+  type: write_code
+  module: M8
+  topic: m8_together
+  difficulty: 3
+  prompt: Write `weekly(path)` for a CSV with columns `date,amount` (dates like `2026-06-01`). Return a dictionary
+    from weekday name (e.g. `'Monday'`) to total amount, skipping rows whose amount is not a number.
+  starter: |
+    import csv
+    from datetime import date
+
+    def weekly(path):
+        pass
+  solution: |
+    import csv
+    from datetime import date
+
+    def weekly(path):
+        out = {}
+        with open(path, newline='') as f:
+            for r in csv.DictReader(f):
+                try:
+                    amt = float(r['amount'])
+                except ValueError:
+                    continue
+                day = date.fromisoformat(r['date']).strftime('%A')
+                out[day] = out.get(day, 0) + amt
+        return out
+  tests:
+  - name: t1
+    description: two Mondays and a Tuesday
+    setup: open('w.csv', 'w').write('date,amount\n2026-06-01,10\n2026-06-02,5\n2026-06-08,2.5\n2026-06-09,n/a\n')
+    check: weekly('w.csv')
+    expect:
+      Monday: 12.5
+      Tuesday: 5.0
+  rubric: null
+- id: m8.gate.03
+  type: write_code
+  module: M8
+  topic: m8_together
+  difficulty: 3
+  prompt: Write `copy_new(src, dst)` that copies every `.txt` file from folder `src` into folder `dst` (creating
+    `dst` if needed) unless a file with that name is already in `dst`. Return the sorted list of names copied.
+  starter: |
+    from pathlib import Path
+
+    def copy_new(src, dst):
+        pass
+  solution: |
+    from pathlib import Path
+
+    def copy_new(src, dst):
+        d = Path(dst)
+        d.mkdir(exist_ok=True)
+        done = []
+        for p in sorted(Path(src).glob('*.txt')):
+            if not (d / p.name).exists():
+                (d / p.name).write_text(p.read_text())
+                done.append(p.name)
+        return done
+  tests:
+  - name: t1
+    description: one already there
+    setup: |-
+      from pathlib import Path
+      Path('s').mkdir(); Path('t').mkdir()
+      Path('s/a.txt').write_text('1'); Path('s/b.txt').write_text('2'); Path('s/c.md').write_text('3')
+      Path('t/a.txt').write_text('old')
+    check: copy_new('s', 't')
+    expect:
+    - b.txt
+  rubric: null

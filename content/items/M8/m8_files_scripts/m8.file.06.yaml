@@ -1,0 +1,46 @@
+id: m8.file.06
+type: fix_defect
+module: M8
+topic: m8_files_scripts
+difficulty: 2
+prompt: '`rename_all(names)` should return new names with a date prefix, like `''2026-05-01_report.txt''`, but every
+  name gets the same prefix twice. Fix it.'
+starter: |
+  def rename_all(names, day='2026-05-01'):
+      out = []
+      prefix = day + '_'
+      for n in names:
+          prefix = prefix + day + '_'
+          out.append(prefix + n)
+      return out
+solution: |
+  def rename_all(names, day='2026-05-01'):
+      out = []
+      prefix = day + '_'
+      for n in names:
+          out.append(prefix + n)
+      return out
+tests:
+- name: t1
+  description: two files
+  setup: ''
+  check: rename_all(['report.txt', 'data.csv'])
+  expect:
+  - 2026-05-01_report.txt
+  - 2026-05-01_data.csv
+hints:
+  conceptual: Something inside the loop changes on every pass when it should not.
+  locational: Look at what happens to prefix each time.
+  specific: Build the prefix once, outside the loop, and do not change it.
+questions:
+- ask: Should prefix change inside the loop?
+  accept:
+  - 'no'
+- ask: What is the first new name?
+  accept:
+  - 2026-05-01_report.txt
+worked_example:
+  steps:
+  - code: prefix = day + "_"
+    explain: Set once.
+rubric: null

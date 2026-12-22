@@ -1,0 +1,28 @@
+id: m6.dbg.05
+type: choose_shape
+module: M6
+topic: m6_debugging
+difficulty: 1
+prompt: A function returns the wrong total. You do not know where it goes wrong. What is the best first step?
+choices:
+- Rewrite the whole function
+- Print the inputs and the running total at each step and compare with what you expect
+- Ask for a different function
+answer: 1
+rubric: solo_justification
+model_answer: Print the values at each step, because the first place where what you see differs from what you expect
+  shows exactly where the bug is.
+hints:
+  conceptual: Debugging means making the program show you what it is doing.
+  locational: Compare each step with your own expectation.
+  specific: The first difference points to the bug.
+questions:
+- ask: What do you compare the printed values with?
+  accept:
+  - what you expect
+  - expected
+  - expectations
+worked_example:
+  steps:
+  - code: print(i, x, total)
+    explain: One line per step.

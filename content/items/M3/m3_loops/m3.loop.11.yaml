@@ -1,0 +1,30 @@
+id: m3.loop.11
+type: find_defect
+module: M3
+topic: m3_loops
+difficulty: 2
+prompt: This never prints 'finished'. Which line starts the problem, and why?
+code: |
+  count = 0
+  while count < 3:
+      print("checking", count)
+  print("finished")
+defect_line: 2
+rubric: solo_reason
+model_answer: Line 2's loop never ends because count is never increased inside it, so count < 3 stays true for ever;
+  add count += 1 inside the loop.
+hints:
+  conceptual: A while loop must change something its test depends on.
+  locational: 'Look inside the loop body: what changes?'
+  specific: count stays 0, so the test never becomes false.
+questions:
+- ask: Does count ever change?
+  accept:
+  - 'no'
+- ask: What should be added inside the loop?
+  accept:
+  - count += 1
+worked_example:
+  steps:
+  - code: count += 1
+    explain: Moves the loop towards stopping.

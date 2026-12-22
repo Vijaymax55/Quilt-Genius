@@ -1,0 +1,1 @@
+Libraries hand you **objects**: a value bundled with its own functions. `obj.name` reads an **attribute** (no brackets); `obj.method()` calls a **method** (brackets). A `class` is the template; `self` inside it means *this particular object*. You only need to read classes, not write them: look at `__init__` to see what is stored, then each method to see what it gives back.

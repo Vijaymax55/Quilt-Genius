@@ -1,14 +1,21 @@
 {% extends "layout.html" %}
+{% from "partials/icons.html" import icon %}
 {% block title %}{{ scr.topic.title }}{% endblock %}
 {% block bodyclass %}page-learn{% endblock %}
-{% set hide_invite = true %}
+{% set code_item = scr.item.type in ("write_code", "fix_defect") %}
 {% block nav %}{% endblock %}
 {% block footer %}{% endblock %}
 {% block main %}
-<div class="loop-top"><div class="wrap">
-  <a href="/" class="brand brand-sm" aria-label="Quilt home">{% include "partials/logo.html" %}<span>Quilt</span></a>
+<div class="loop-top"><div class="wrap bar">
+  <a href="/" class="brand-sm" aria-label="Quilt home">{% include "partials/logo.html" %}<span>Quilt</span></a>
   <a href="/map" class="crumb">{{ scr.module.title }} · <strong>{{ scr.topic.title }}</strong></a>
   <div class="right">
+    {% set gpct = [100, (today.done * 100 / today.goal)|round|int]|min %}
+    <span class="goal" id="goal" data-done="{{ today.done }}" data-goal="{{ today.goal }}" title="Today's goal: {{ today.goal }} questions" role="img" aria-label="{{ today.done }} of {{ today.goal }} questions today">
+      <span class="goal-ring" style="--p:{{ gpct }}"></span><span class="goal-txt"><b>{{ today.done }}</b>/{{ today.goal }} today</span></span>
+    <button class="pal-btn icon-only focus-btn" type="button" data-focus-toggle aria-pressed="false" aria-keyshortcuts="Control+Period Meta+Period" title="Focus mode (Ctrl .)">{{ icon("focus") }}<span class="sr-only">Focus mode</span></button>
+    <button class="pal-btn icon-only" type="button" data-palette aria-keyshortcuts="Control+K Meta+K" title="Search pages and modules (Ctrl K)">{{ icon("search") }}<span class="sr-only">Search pages and modules</span></button>
+    {% include "partials/eclipse.html" %}
     <span class="coins" aria-label="Coin balance" id="balance">{{ balance }}</span>
     <a href="/me" aria-label="Your profile and progress"><img class="avatar-sm" src="{{ avatar_url(me) }}" alt="" width="32" height="32"></a>
   </div>
@@ -30,48 +37,54 @@
       {% endfor %}
     </ol>
     {% if prog.concept and scr.context in ("practice", "interleave", "warmup") %}
-    <div class="prog-streak" aria-label="{{ prog.concept.streak }} of {{ prog.need }} correct in a row on this concept">
+    <div class="prog-streak" role="img" aria-label="{{ prog.concept.streak }} of {{ prog.need }} correct in a row on this topic">
       {% for i in range(prog.need) %}<span class="{% if i < prog.concept.streak or prog.concept.done %}on{% endif %}"></span>{% endfor %}
-      <small>{% if prog.concept.done %}concept mastered{% else %}{{ prog.need }} in a row to master{% endif %}</small>
+      <small>{% if prog.concept.done %}Topic mastered{% else %}{{ prog.need }} in a row to master{% endif %}</small>
     </div>
-    {% elif scr.context == "gate" %}<div class="prog-streak"><small>{{ "Checkpoint: on your own" }}</small></div>{% endif %}
+    {% elif scr.context == "gate" %}<div class="prog-streak"><small>Checkpoint: on your own</small></div>{% endif %}
   </div>
 </div>
 {% endif %}
 </div>
 
-<div class="loop-main">
-  {% if scr.intro %}<div class="intro-banner">{{ scr.intro }}</div>{% endif %}
-  {% include "partials/item.html" %}
-  <div class="actions">
-    {% if scr.item.type in ("write_code", "fix_defect") %}<button class="btn secondary" id="run" type="button">Run</button>{% endif %}
-    <button class="btn" id="submit" type="button">{{ "Check" if scr.context not in ("gate",) else "Submit" }}</button>
-    <button class="btn" id="next" type="button" hidden>Next question →</button>
-    <button class="btn quiet" id="retry" type="button" hidden>Try again</button>
-    <button class="btn quiet" id="move-on" type="button" hidden>Move on</button>
-    {% if scr.skip_allowed %}<button class="btn quiet" id="skip" type="button" style="margin-left:auto">Skip ({{ page.skip_cost }} coins)</button>{% endif %}
+<div class="loop-main{% if code_item %} split{% endif %}">
+  <div class="q-brief">
+    {% if scr.intro %}<div class="intro-banner">{{ scr.intro }}</div>{% endif %}
+    {% set item_part = "brief" %}{% include "partials/item.html" %}
   </div>
-  <div id="result" aria-live="polite"></div>
-  <div class="output" id="output" hidden><pre id="output-pre"></pre></div>
+  <div class="q-work">
+    {% set item_part = "work" %}{% include "partials/item.html" %}
+    <div class="actions{% if code_item %} sticky{% endif %}">
+      {% if code_item %}<button class="btn secondary" id="run" type="button">{{ icon("play") }}Run</button>{% endif %}
+      <button class="btn" id="submit" type="button">{{ "Check" if scr.context not in ("gate",) else "Submit" }}</button>
+      <button class="btn" id="next" type="button" hidden>Next question {{ icon("arrow") }}</button>
+      <button class="btn quiet" id="retry" type="button" hidden>Try again</button>
+      <button class="btn quiet" id="move-on" type="button" hidden>Move on</button>
+      {% if scr.skip_allowed %}<button class="btn quiet" id="skip" type="button" style="margin-left:auto">Skip ({{ page.skip_cost }} coins)</button>{% endif %}
+    </div>
+    <div id="result" aria-live="polite"></div>
+    <div class="output" id="output" hidden><pre id="output-pre"></pre></div>
+  </div>
 </div>
 
-<div class="pet-lane" id="pet-lane">
-  <div class="lane-ground" aria-hidden="true"></div>
-  <div class="pet-walker" id="walker">
-    <div class="pet-bubble" id="bubble" role="status" aria-live="polite" hidden></div>
-    <button class="pet-btn" id="pet-btn" type="button" {% if not scr.assistance_enabled %}disabled aria-label="{{ pet.name }} is cheering you on (no help on this one)"{% else %}aria-label="Ask {{ pet.name }} for a nudge" aria-controls="panel" aria-expanded="false"{% endif %}>
-      <span class="walk-flip"><span class="pet" id="pet" data-state="idle" aria-hidden="true">{{ pet_svg(pet.species) }}</span></span>
-    </button>
-    <span class="pet-tag">{{ pet.name }}</span>
+<div class="pet-lane" id="pet-lane" aria-label="{{ pet.name }}, your companion">
+  <div class="lane-stage" id="lane-stage" data-species="{{ pet.species }}" data-name="{{ pet.name }}"></div>
+  <div class="lane-tools">
+    {% if scr.assistance_enabled %}
+    <button class="icon-btn" id="pet-btn" type="button" aria-label="Ask {{ pet.name }} for a nudge" aria-controls="panel" aria-expanded="false" title="Ask for a nudge">{{ icon("chat") }}</button>
+    {% else %}
+    <button class="icon-btn" id="pet-btn" type="button" disabled aria-label="{{ pet.name }} is cheering you on (no help on this one)" title="No help on this one">{{ icon("chat") }}</button>
+    {% endif %}
+    <button class="icon-btn" id="pet-hide" type="button" aria-label="Hide {{ pet.name }}" title="Hide companion">{{ icon("hide") }}</button>
   </div>
-  <span class="sr-only" id="pet-state-label" aria-live="polite">{{ pet.name }} is idle</span>
+  <span class="sr-only" id="pet-state-label" aria-live="polite">{{ pet.name }} is ready</span>
 </div>
-<div class="fx-layer" id="fx" aria-hidden="true"></div>
+<button class="pet-restore" id="pet-restore" type="button" aria-label="Show {{ pet.name }}" hidden>{{ pet_img(pet.species, "wave", 48) }}</button>
 
 {% if scr.assistance_enabled %}
 <aside class="panel" id="panel" aria-label="Help from {{ pet.name }}" aria-hidden="true">
-  <header><span class="pet" data-state="idle">{{ pet_svg(pet.species) }}</span><strong>{{ pet.name }}</strong>
-    <button class="btn quiet" id="panel-close" type="button" style="margin-left:auto" aria-label="Close help">Close</button></header>
+  <header>{{ pet_img(pet.species, "study", 36) }}<strong>{{ pet.name }}</strong>
+    <button class="btn quiet sm" id="panel-close" type="button" style="margin-left:auto" aria-label="Close help">Close</button></header>
   <div class="framing">{{ framing }}<br><span class="small">{{ t("panel.typing_note", pet.name) }}</span></div>
   <div class="stream" id="stream" oncopy="return false" oncut="return false" oncontextmenu="return false"></div>
   <footer>
@@ -81,11 +94,12 @@
       {% if scr.tier and scr.tier < 5 %}<a class="btn quiet" href="https://docs.python.org/3/" target="_blank" rel="noopener" id="docs">{{ t("panel.docs") }}</a>{% endif %}
     </div>
     {% if scr.tier and scr.tier < 5 %}
+    <div class="row"><button class="btn quiet sm" id="chat-stuck" type="button" data-msg="I'm stuck. Can you give me a nudge?">I'm stuck</button></div>
     <div class="row"><input id="chat-input" type="text" maxlength="500" placeholder="Ask about this question in your own words" aria-label="Ask {{ pet.name }}"><button class="btn secondary" id="chat-send" type="button">Send</button></div>
     {% else %}<a href="https://docs.python.org/3/" target="_blank" rel="noopener">{{ t("panel.docs") }}</a>{% endif %}
   </footer>
 </aside>
 {% endif %}
-{% set _ = page.update({"pet_name": pet.name, "context": scr.context}) %}<script id="page-data" type="application/json">{{ page|tojson }}</script>
+{% set _ = page.update({"pet_name": pet.name, "pet_species": pet.species, "context": scr.context}) %}<script id="page-data" type="application/json">{{ page|tojson }}</script>
 {% endblock %}
-{% block scripts %}<script type="module" src="/static/js/learn.js"></script>{% endblock %}
+{% block scripts %}<script type="module" src="{{ asset('js/learn.js') }}"></script>{% endblock %}

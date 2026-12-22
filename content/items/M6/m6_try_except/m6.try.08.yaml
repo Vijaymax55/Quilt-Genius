@@ -1,0 +1,34 @@
+id: m6.try.08
+type: find_defect
+module: M6
+topic: m6_try_except
+difficulty: 3
+prompt: This never crashes, but it can silently give wrong results. Which line is the problem, and why?
+code: |
+  def load(path):
+      try:
+          return open(path).read()
+      except Exception:
+          return ""
+
+  text = load("report.txt")
+  print(len(text), "characters")
+defect_line: 4
+rubric: solo_reason
+model_answer: Line 4 catches every possible error and quietly returns empty text, so a missing file, a permissions
+  problem or a typo all look like an empty report; it should catch FileNotFoundError only, or report the problem.
+hints:
+  conceptual: Catching everything hides problems you need to know about.
+  locational: What would happen if the file did not exist?
+  specific: The program would carry on as if the report were empty.
+questions:
+- ask: Which line is too broad?
+  accept:
+  - '4'
+- ask: Which error do you actually expect?
+  accept:
+  - FileNotFoundError
+worked_example:
+  steps:
+  - code: 'except FileNotFoundError:'
+    explain: Only the expected case.

@@ -1,0 +1,38 @@
+id: m7.api.06
+type: write_code
+module: M7
+topic: m7_api
+difficulty: 2
+prompt: '`reply` is a dictionary from an API. Set `rate` to `reply[''rates''][''EUR'']` if `reply[''ok'']` is true,
+  otherwise `None`.'
+starter: |
+  # reply is already defined
+solution: |
+  rate = reply['rates']['EUR'] if reply['ok'] else None
+tests:
+- name: t1
+  description: success
+  setup: 'reply = {''ok'': True, ''rates'': {''EUR'': 1.17}}'
+  check: rate
+  expect: 1.17
+- name: t2
+  description: failure
+  setup: 'reply = {''ok'': False, ''error'': ''limit''}'
+  check: rate
+  expect: null
+hints:
+  conceptual: Never use the data before checking the reply succeeded.
+  locational: On failure there is no 'rates' key.
+  specific: Check reply['ok'] first.
+questions:
+- ask: What should rate be on failure?
+  accept:
+  - None
+- ask: Which key says it worked?
+  accept:
+  - ok
+worked_example:
+  steps:
+  - code: x if cond else None
+    explain: Only use x when cond holds.
+rubric: null

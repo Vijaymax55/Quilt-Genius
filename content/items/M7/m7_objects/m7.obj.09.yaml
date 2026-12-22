@@ -1,0 +1,30 @@
+id: m7.obj.09
+type: choose_shape
+module: M7
+topic: m7_objects
+difficulty: 2
+prompt: A library gives you `resp = client.get(url)`. The docs say `resp` has `.status_code` (a number) and `.json()`
+  (a method that returns the data). Which line correctly gets the data only on success?
+choices:
+- data = resp.json if resp.status_code == 200 else None
+- data = resp.json() if resp.status_code == 200 else None
+- data = resp.status_code.json()
+answer: 1
+rubric: solo_justification
+model_answer: The second, because json is a method and must be called with brackets to return the data, while status_code
+  is an attribute read without brackets and checked first.
+hints:
+  conceptual: The docs tell you which names are methods and which are attributes.
+  locational: json() is a method; status_code is a value.
+  specific: Call the method, read the attribute.
+questions:
+- ask: Is json a method?
+  accept:
+  - 'yes'
+- ask: Is status_code a method?
+  accept:
+  - 'no'
+worked_example:
+  steps:
+  - code: resp.json()
+    explain: Calls the method.

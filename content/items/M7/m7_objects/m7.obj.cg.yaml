@@ -1,0 +1,27 @@
+id: m7.obj.cg
+type: explain_plain
+module: M7
+topic: m7_objects
+difficulty: 2
+prompt: Explain what this code produces and how.
+comprehension_gate: true
+code: |
+  from pathlib import Path
+  p = Path("reports") / "2026" / "q1.csv"
+  print(p.name, p.suffix, p.parent)
+  print(p.exists())
+rubric: solo_explain
+model_answer: It builds a path object for reports/2026/q1.csv using / to join folder names, then prints the file's
+  name, its extension and its folder, and whether the file actually exists.
+hints:
+  conceptual: Path is a class; p is an object with attributes and methods.
+  locational: Which are attributes (no brackets) and which are methods?
+  specific: name, suffix and parent are attributes; exists() is a method that checks the disk.
+questions:
+- ask: What is p.suffix?
+  accept:
+  - .csv
+worked_example:
+  steps:
+  - code: p.exists()
+    explain: 'A method: checks the disk.'

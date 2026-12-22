@@ -1,0 +1,47 @@
+id: m6.exc.12
+type: write_code
+module: M6
+topic: m6_exceptions
+difficulty: 2
+prompt: Write `safe_get(items, i)` that returns `items[i]`, or `None` if there is no item at that position.
+starter: |
+  def safe_get(items, i):
+      pass
+solution: |
+  def safe_get(items, i):
+      try:
+          return items[i]
+      except IndexError:
+          return None
+tests:
+- name: t1
+  description: valid position
+  setup: ''
+  check: safe_get(['a', 'b'], 1)
+  expect: b
+- name: t2
+  description: past the end
+  setup: ''
+  check: safe_get(['a'], 3)
+  expect: null
+- name: t3
+  description: empty list
+  setup: ''
+  check: safe_get([], 0)
+  expect: null
+hints:
+  conceptual: A missing position raises one specific error.
+  locational: Which error does items[5] raise on a short list?
+  specific: Catch IndexError and return None.
+questions:
+- ask: Which error is raised for a missing position?
+  accept:
+  - IndexError
+- ask: What should be returned then?
+  accept:
+  - None
+worked_example:
+  steps:
+  - code: 'except IndexError:'
+    explain: Only that problem.
+rubric: null

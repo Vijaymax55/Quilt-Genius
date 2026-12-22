@@ -1,0 +1,40 @@
+id: m0.nb.09
+type: fix_defect
+module: M0
+topic: m0_scripts_notebooks
+difficulty: 1
+prompt: This script works out the average but shows nothing when run. Make it print the average.
+starter: |
+  scores = [70, 85, 90]
+  avg = sum(scores) / len(scores)
+  avg
+solution: |
+  scores = [70, 85, 90]
+  avg = sum(scores) / len(scores)
+  print(avg)
+tests:
+- name: t1
+  description: prints the average
+  setup: ''
+  check: __stdout__.strip()
+  expect: '81.66666666666667'
+hints:
+  conceptual: A bare value on its own line shows nothing in a script.
+  locational: The last line is the one that should show something.
+  specific: Wrap the last line in print( ).
+questions:
+- ask: Which line should show the result?
+  accept:
+  - '3'
+  - the last
+  - last
+- ask: What do you wrap it in?
+  accept:
+  - print
+worked_example:
+  steps:
+  - code: avg
+    explain: In a notebook this shows; in a script it does not.
+  - code: print(avg)
+    explain: Shows it in both.
+rubric: null

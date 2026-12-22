@@ -1,0 +1,33 @@
+id: m3.loop.07
+type: trace_state
+module: M3
+topic: m3_loops
+difficulty: 2
+prompt: Fill in the values after the last line has run.
+code: |
+  n = 100
+  steps = 0
+  while n > 1:
+      n = n // 2
+      steps += 1
+hints:
+  conceptual: A while loop repeats while its test is true.
+  locational: Halve n each time (whole-number division).
+  specific: Keep halving with // and counting until n is no longer above one.
+questions:
+- ask: What is n at the end?
+  accept:
+  - '1'
+- ask: How many halvings?
+  accept:
+  - '6'
+worked_example:
+  steps:
+  - code: 'while n > 1:'
+    explain: Stops once n is 1.
+trace:
+  after_line: 5
+  vars:
+    n: '1'
+    steps: '6'
+rubric: null

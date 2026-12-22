@@ -1,0 +1,52 @@
+id: m4.scope.07
+type: write_code
+module: M4
+topic: m4_scope
+difficulty: 2
+prompt: 'Split the job into two functions: `clean(s)` returns `s` stripped and lower case; `same(a, b)` returns
+  True if the cleaned values are equal. Use `clean` inside `same`.'
+starter: |
+  def clean(s):
+      pass
+
+  def same(a, b):
+      pass
+solution: |
+  def clean(s):
+      return s.strip().lower()
+
+  def same(a, b):
+      return clean(a) == clean(b)
+tests:
+- name: t1
+  description: spaces and case differ
+  setup: ''
+  check: same(' Ana ', 'ana')
+  expect: true
+- name: t2
+  description: different names
+  setup: ''
+  check: same('Ana', 'Ben')
+  expect: false
+- name: t3
+  description: clean alone
+  setup: ''
+  check: clean('  HI ')
+  expect: hi
+hints:
+  conceptual: Each function does one small job.
+  locational: same should not repeat the cleaning code; it calls clean.
+  specific: Compare clean(a) with clean(b).
+questions:
+- ask: Which function does the cleaning?
+  accept:
+  - clean
+- ask: What does same compare?
+  accept:
+  - cleaned values
+  - clean(a) and clean(b)
+worked_example:
+  steps:
+  - code: clean(a) == clean(b)
+    explain: Reuse, not repeat.
+rubric: null

@@ -1,0 +1,32 @@
+id: m8.file.09
+type: find_defect
+module: M8
+topic: m8_files_scripts
+difficulty: 2
+prompt: This crashes on its first run with FileNotFoundError. Which line fails, and why?
+code: |
+  from pathlib import Path
+  for p in Path("inbox").glob("*.txt"):
+      text = p.read_text()
+      out = Path("done") / p.name
+      out.write_text(text.upper())
+defect_line: 5
+rubric: solo_reason
+model_answer: Line 5 writes into a folder called done that has never been created, so Python raises FileNotFoundError;
+  create it first with Path('done').mkdir(exist_ok=True).
+hints:
+  conceptual: Writing a file needs its folder to exist.
+  locational: Which folder does line 5 write into?
+  specific: Nothing creates done.
+questions:
+- ask: Which folder is missing?
+  accept:
+  - done
+- ask: What creates it?
+  accept:
+  - mkdir
+  - Path('done').mkdir()
+worked_example:
+  steps:
+  - code: Path("done").mkdir(exist_ok=True)
+    explain: Safe to run again.

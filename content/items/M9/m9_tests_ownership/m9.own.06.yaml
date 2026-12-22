@@ -1,0 +1,28 @@
+id: m9.own.06
+type: predict_output
+module: M9
+topic: m9_tests_ownership
+difficulty: 2
+prompt: These are your tests for an AI's function. What does this print?
+code: |
+  def initials(name):
+      return "".join(w[0].upper() for w in name.split())
+  tests = [("ada lovelace", "AL"), ("Grace", "G"), ("", "")]
+  print([initials(n) == want for n, want in tests])
+answer: '[True, True, True]'
+hints:
+  conceptual: Each test is an input and the answer you expect.
+  locational: Work out initials for each input.
+  specific: '''''.split() is an empty list, so the result is ''''.'
+questions:
+- ask: Does initials('') work?
+  accept:
+  - 'yes'
+- ask: How many tests pass?
+  accept:
+  - '3'
+worked_example:
+  steps:
+  - code: '"".split()'
+    explain: '[]'
+rubric: null

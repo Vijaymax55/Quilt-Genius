@@ -1,0 +1,40 @@
+id: m9.pl.09
+type: fix_defect
+module: M9
+topic: m9_plausible
+difficulty: 1
+prompt: 'An AI wrote `vat(net)`: 20% VAT rounded to 2 places. `vat(19.99)` gives 23.988 instead of 23.99. Fix it
+  so it always rounds to 2 places.'
+starter: |
+  def vat(net):
+      return net * 1.2
+solution: |
+  def vat(net):
+      return round(net * 1.2, 2)
+tests:
+- name: t1
+  description: '19.99'
+  setup: ''
+  check: vat(19.99)
+  expect: 23.99
+- name: t2
+  description: '100'
+  setup: ''
+  check: vat(100)
+  expect: 120.0
+hints:
+  conceptual: The requirement said 2 decimal places.
+  locational: The function never rounds.
+  specific: round(value, 2).
+questions:
+- ask: How many places?
+  accept:
+  - '2'
+- ask: Which built-in rounds?
+  accept:
+  - round
+worked_example:
+  steps:
+  - code: round(x, 2)
+    explain: Two decimal places.
+rubric: null

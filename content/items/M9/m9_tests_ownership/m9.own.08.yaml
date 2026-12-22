@@ -1,0 +1,29 @@
+id: m9.own.08
+type: explain_plain
+module: M9
+topic: m9_tests_ownership
+difficulty: 3
+prompt: Explain what these tests prove about parse_date.
+code: |
+  def test_parse_date():
+      assert parse_date("03/04/2026") == date(2026, 4, 3)
+      assert parse_date("31/12/2026") == date(2026, 12, 31)
+      with pytest.raises(ValueError):
+          parse_date("2026-04-03")
+rubric: solo_explain
+model_answer: It checks that parse_date reads day-first dates correctly, including the last day of the year, and
+  that it refuses a date in the wrong format with a ValueError rather than guessing.
+hints:
+  conceptual: Say what each check proves.
+  locational: Why is 03/04 a good test case?
+  specific: The last check makes sure bad input fails loudly.
+questions:
+- ask: What should happen with the wrong format?
+  accept:
+  - ValueError
+  - an error
+  - raise ValueError
+worked_example:
+  steps:
+  - code: pytest.raises(ValueError)
+    explain: The code must refuse.

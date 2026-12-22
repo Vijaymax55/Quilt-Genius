@@ -1,0 +1,33 @@
+id: m2.comp.06
+type: trace_state
+module: M2
+topic: m2_comprehensions
+difficulty: 2
+prompt: Fill in the values after the last line has run.
+code: |
+  xs = [3, -1, 4, -5, 9]
+  pos = [x for x in xs if x > 0]
+  sq = [x * x for x in pos]
+  n = len(pos)
+  top = max(sq)
+hints:
+  conceptual: 'Do the comprehensions in order: filter first, then square.'
+  locational: pos keeps 3, 4 and 9.
+  specific: The biggest square is 81.
+questions:
+- ask: How many positive numbers?
+  accept:
+  - '3'
+- ask: What is the largest square?
+  accept:
+  - '81'
+worked_example:
+  steps:
+  - code: '[x for x in xs if x > 0]'
+    explain: '[3, 4, 9]'
+trace:
+  after_line: 5
+  vars:
+    n: '3'
+    top: '81'
+rubric: null

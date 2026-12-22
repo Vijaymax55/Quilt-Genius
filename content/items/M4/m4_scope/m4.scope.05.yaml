@@ -1,0 +1,40 @@
+id: m4.scope.05
+type: find_defect
+module: M4
+topic: m4_scope
+difficulty: 3
+prompt: This script stops with an error. Which line fails, and why?
+code: |
+  def add_item(item):
+      basket.append(item)
+      count = count + 1
+
+  basket = []
+  count = 0
+  add_item("pen")
+traceback: |-
+  Traceback (most recent call last):
+    File "basket.py", line 7, in <module>
+      add_item("pen")
+    File "basket.py", line 3, in add_item
+      count = count + 1
+  UnboundLocalError: cannot access local variable 'count' where it is not associated with a value
+defect_line: 3
+rubric: solo_reason
+model_answer: Line 3 assigns to count inside the function, which makes count local, so reading it on the right before
+  it has a value raises an UnboundLocalError; pass count in and return it instead.
+hints:
+  conceptual: Assigning to a name inside a function makes it local to that function.
+  locational: basket is only changed, but count is assigned.
+  specific: The local count has no value yet when count + 1 is worked out.
+questions:
+- ask: Which line fails?
+  accept:
+  - '3'
+- ask: Is count local inside the function?
+  accept:
+  - 'yes'
+worked_example:
+  steps:
+  - code: return count + 1
+    explain: Pass data in and out instead.

@@ -1,0 +1,28 @@
+id: m7.api.04
+type: predict_output
+module: M7
+topic: m7_api
+difficulty: 1
+prompt: What does this print?
+code: |
+  reply = {"status": 200, "data": {"users": [{"name": "Ana"}, {"name": "Ben"}]}}
+  if reply["status"] == 200:
+      print([u["name"] for u in reply["data"]["users"]])
+answer: '[''Ana'', ''Ben'']'
+hints:
+  conceptual: Check the status before using the data.
+  locational: 200 means success.
+  specific: The names are two levels down.
+questions:
+- ask: What does 200 mean?
+  accept:
+  - success
+  - ok
+- ask: How many users?
+  accept:
+  - '2'
+worked_example:
+  steps:
+  - code: reply["data"]["users"]
+    explain: The list of users.
+rubric: null

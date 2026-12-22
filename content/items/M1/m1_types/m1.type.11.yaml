@@ -1,0 +1,29 @@
+id: m1.type.11
+type: predict_output
+module: M1
+topic: m1_types
+difficulty: 3
+prompt: What does this print?
+code: |
+  print(0.1 + 0.2 == 0.3)
+  print(round(0.1 + 0.2, 2) == 0.3)
+answer: |-
+  False
+  True
+hints:
+  conceptual: Decimals are stored approximately, so tiny errors can appear.
+  locational: 0.1 + 0.2 is very slightly more than 0.3.
+  specific: Rounding first removes the tiny error.
+questions:
+- ask: Is 0.1 + 0.2 == 0.3 True or False?
+  accept:
+  - 'False'
+- ask: What helps compare money amounts?
+  accept:
+  - round
+  - rounding
+worked_example:
+  steps:
+  - code: 0.1 + 0.2
+    explain: '0.30000000000000004'
+rubric: null

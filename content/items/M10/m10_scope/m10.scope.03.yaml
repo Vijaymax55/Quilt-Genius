@@ -1,0 +1,27 @@
+id: m10.scope.03
+type: choose_shape
+module: M10
+topic: m10_scope
+difficulty: 2
+prompt: Which question most helps you judge the size of a change?
+choices:
+- How many lines of code will it be?
+- Which parts of the system it touches, and whether it needs new data, new services or changes to existing users'
+  data
+- Which engineer is fastest?
+answer: 1
+rubric: solo_justification
+model_answer: Which parts it touches and whether it needs new data or services, because cost grows with the number
+  of systems involved and the risk to existing data, not with lines of code.
+hints:
+  conceptual: Size depends on reach, not typing.
+  locational: Does it touch one file or several systems?
+  specific: New data or services multiply the work.
+questions:
+- ask: Does size depend on lines of code?
+  accept:
+  - 'no'
+worked_example:
+  steps:
+  - code: Reach, data, risk
+    explain: What drives cost.

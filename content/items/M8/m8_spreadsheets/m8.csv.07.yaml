@@ -1,0 +1,38 @@
+id: m8.csv.07
+type: trace_state
+module: M8
+topic: m8_spreadsheets
+difficulty: 2
+prompt: Fill in the values after the last line has run.
+code: |
+  import csv, io
+  data = "item,qty,price\npen,2,1.50\npad,1,3.00\nink,,4.00\n"
+  total = 0.0
+  skipped = 0
+  for r in csv.DictReader(io.StringIO(data)):
+      if not r["qty"]:
+          skipped += 1
+          continue
+      total += int(r["qty"]) * float(r["price"])
+hints:
+  conceptual: A missing quantity arrives as empty text.
+  locational: ink has no qty, so it is skipped.
+  specific: 2 * 1.5 + 1 * 3.0.
+questions:
+- ask: How many rows are skipped?
+  accept:
+  - '1'
+- ask: What is the total?
+  accept:
+  - '6.0'
+  - '6'
+worked_example:
+  steps:
+  - code: 'if not r["qty"]: continue'
+    explain: Skip blanks.
+trace:
+  after_line: 9
+  vars:
+    total: '6.0'
+    skipped: '1'
+rubric: null

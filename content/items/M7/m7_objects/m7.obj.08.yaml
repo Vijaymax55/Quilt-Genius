@@ -1,0 +1,50 @@
+id: m7.obj.08
+type: write_code
+module: M7
+topic: m7_objects
+difficulty: 2
+prompt: '`shelf` is an object with a method `.books()` that returns a list of book objects, and each book has attributes
+  `.title` and `.year`. Make `old` a list of the titles of books from before 2000.'
+starter: |
+  # shelf is already defined
+solution: |
+  old = [b.title for b in shelf.books() if b.year < 2000]
+tests:
+- name: t1
+  description: two old books
+  setup: |-
+    class B:
+        def __init__(s, t, y): s.title, s.year = t, y
+    class S:
+        def books(s): return [B('Dune', 1965), B('Educated', 2018), B('Emma', 1815)]
+    shelf = S()
+  check: old
+  expect:
+  - Dune
+  - Emma
+- name: t2
+  description: none old
+  setup: |-
+    class B:
+        def __init__(s, t, y): s.title, s.year = t, y
+    class S:
+        def books(s): return [B('New', 2020)]
+    shelf = S()
+  check: old
+  expect: []
+hints:
+  conceptual: Call the method to get the list; read attributes with a dot.
+  locational: .books() needs brackets; .title and .year do not.
+  specific: Keep a book's title when its year is under 2000.
+questions:
+- ask: Does .books need brackets?
+  accept:
+  - 'yes'
+- ask: Does .year need brackets?
+  accept:
+  - 'no'
+worked_example:
+  steps:
+  - code: b.title
+    explain: An attribute, no brackets.
+rubric: null

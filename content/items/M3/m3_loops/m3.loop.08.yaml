@@ -1,0 +1,39 @@
+id: m3.loop.08
+type: predict_output
+module: M3
+topic: m3_loops
+difficulty: 2
+prompt: What does this print?
+code: |
+  for word in ["ok", "stop", "never"]:
+      if word == "stop":
+          break
+      print(word)
+  for n in range(5):
+      if n % 2:
+          continue
+      print(n)
+answer: |-
+  ok
+  0
+  2
+  4
+hints:
+  conceptual: break leaves the loop; continue skips to the next pass.
+  locational: The first loop stops at 'stop'.
+  specific: The second prints only even numbers.
+questions:
+- ask: Is 'never' printed?
+  accept:
+  - 'no'
+- ask: Which numbers does the second loop print?
+  accept:
+  - 0 2 4
+  - 0, 2, 4
+worked_example:
+  steps:
+  - code: break
+    explain: Leave the loop now.
+  - code: continue
+    explain: Skip the rest of this pass.
+rubric: null

@@ -1,0 +1,34 @@
+id: m9.rev.11
+type: review_generated
+module: M9
+topic: m9_review
+difficulty: 2
+prompt: You asked for a function that returns True if a password is at least 12 characters and contains a digit.
+  Which version is wrong?
+variants:
+- |
+  def ok(p):
+      return len(p) >= 12 and any(c.isdigit() for c in p)
+- |
+  def ok(p):
+      return len(p) > 12 and any(c.isdigit() for c in p)
+- |
+  def ok(p):
+      has_digit = any(ch.isdigit() for ch in p)
+      return has_digit and len(p) >= 12
+defective: 1
+rubric: solo_review
+model_answer: Version 2 uses > 12, so a 12-character password with a digit is rejected even though the requirement
+  says at least 12 is fine; it is an off-by-one at the boundary.
+hints:
+  conceptual: 'Check the boundary: exactly 12 characters.'
+  locational: Compare the length tests.
+  specific: '> 12 excludes 12.'
+questions:
+- ask: Does 'at least 12' include 12?
+  accept:
+  - 'yes'
+worked_example:
+  steps:
+  - code: len(p) >= 12
+    explain: Includes 12.

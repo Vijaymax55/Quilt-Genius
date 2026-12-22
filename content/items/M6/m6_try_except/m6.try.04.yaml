@@ -1,0 +1,38 @@
+id: m6.try.04
+type: predict_output
+module: M6
+topic: m6_try_except
+difficulty: 2
+prompt: What does this print?
+code: |
+  try:
+      n = int("7")
+      print("got", n)
+  except ValueError:
+      print("bad")
+  else:
+      print("no error")
+  finally:
+      print("done")
+answer: |-
+  got 7
+  no error
+  done
+hints:
+  conceptual: else runs only if no error happened; finally always runs.
+  locational: int('7') works.
+  specific: So the try, else and finally parts all print.
+questions:
+- ask: Does 'bad' print?
+  accept:
+  - 'no'
+- ask: Does finally always run?
+  accept:
+  - 'yes'
+worked_example:
+  steps:
+  - code: 'else:'
+    explain: Only when the try succeeded.
+  - code: 'finally:'
+    explain: Always.
+rubric: null

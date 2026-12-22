@@ -1,0 +1,32 @@
+id: m3.truth.06
+type: predict_output
+module: M3
+topic: m3_truthiness
+difficulty: 1
+prompt: What does this print?
+code: |
+  a = 5
+  b = 0
+  print(a > 3 and b > 3)
+  print(a > 3 or b > 3)
+  print(not b)
+answer: |-
+  False
+  True
+  True
+hints:
+  conceptual: '''and'' needs both sides to hold; ''or'' needs at least one.'
+  locational: Work out a > 3 and b > 3 separately first.
+  specific: not flips truth, and the number zero counts as false.
+questions:
+- ask: What is a > 3 and b > 3?
+  accept:
+  - 'False'
+- ask: What is not b?
+  accept:
+  - 'True'
+worked_example:
+  steps:
+  - code: a > 3 or b > 3
+    explain: True or False is True.
+rubric: null

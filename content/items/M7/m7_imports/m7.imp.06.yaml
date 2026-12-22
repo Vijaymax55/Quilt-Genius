@@ -1,0 +1,31 @@
+id: m7.imp.06
+type: predict_output
+module: M7
+topic: m7_imports
+difficulty: 2
+prompt: What does this print?
+code: |
+  import random
+  random.seed(1)
+  a = random.randint(1, 6)
+  random.seed(1)
+  b = random.randint(1, 6)
+  print(a == b)
+answer: 'True'
+hints:
+  conceptual: seed makes random numbers repeatable.
+  locational: Both draws start from the same seed.
+  specific: So they give the same number.
+questions:
+- ask: Does the same seed give the same numbers?
+  accept:
+  - 'yes'
+  - 'True'
+- ask: What is printed?
+  accept:
+  - 'True'
+worked_example:
+  steps:
+  - code: random.seed(1)
+    explain: Same sequence every time.
+rubric: null

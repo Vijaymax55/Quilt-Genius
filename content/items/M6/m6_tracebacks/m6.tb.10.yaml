@@ -1,0 +1,39 @@
+id: m6.tb.10
+type: write_code
+module: M6
+topic: m6_tracebacks
+difficulty: 2
+prompt: '`tb` is the text of a traceback. Write `last_line(tb)` that returns its final non-empty line (the error
+  and message).'
+starter: |
+  def last_line(tb):
+      pass
+solution: |
+  def last_line(tb):
+      return [ln for ln in tb.splitlines() if ln.strip()][-1].strip()
+tests:
+- name: t1
+  description: KeyError
+  setup: ''
+  check: 'last_line(''Traceback (most recent call last):\n  File "a.py", line 3, in <module>\nKeyError: \''x\''\n'')'
+  expect: 'KeyError: ''x'''
+- name: t2
+  description: trailing blank lines
+  setup: ''
+  check: 'last_line(''x\nValueError: bad\n\n'')'
+  expect: 'ValueError: bad'
+hints:
+  conceptual: The useful summary is the final line.
+  locational: Split into lines and drop the empty ones.
+  specific: Take the last of what remains.
+questions:
+- ask: Which line names the error?
+  accept:
+  - last
+  - the last
+  - final
+worked_example:
+  steps:
+  - code: lines[-1]
+    explain: The final line.
+rubric: null

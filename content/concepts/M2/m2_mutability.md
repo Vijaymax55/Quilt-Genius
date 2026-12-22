@@ -1,0 +1,1 @@
+Lists and dictionaries are **mutable**: `b = a` gives the same list a second name, so changing one changes both. Make a separate copy with `a.copy()` or `a[:]`. Numbers and strings are never changed in place; methods like `.upper()` return a new value. Functions receive the caller's list, not a copy.

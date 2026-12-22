@@ -39,8 +39,14 @@ class Settings:
     port: int = int(os.getenv("QUILT_PORT", "8765"))
     base_url: str = os.getenv("QUILT_BASE_URL", "")
 
-    # LLM (OpenAI). provider "stub" is offline and deterministic (tests, or no key in dev).
-    llm_provider: str = os.getenv("QUILT_LLM_PROVIDER", "openai")
+    # AI provider, server-side only and never named in the UI:
+    #   "local"  a small model on this machine through Ollama (default; no key, nothing leaves the machine)
+    #   "openai" the hosted API: set OPENAI_API_KEY in .env (the one place the key lives) when a server needs it
+    #   "stub"   offline and deterministic (tests)
+    llm_provider: str = os.getenv("QUILT_LLM_PROVIDER", "local")
+    local_llm_url: str = os.getenv("QUILT_LOCAL_LLM_URL", "http://127.0.0.1:11434")
+    local_model: str = os.getenv("QUILT_LOCAL_MODEL", "granite4.2:8b")
+    local_timeout: float = float(os.getenv("QUILT_LOCAL_TIMEOUT", "45"))     # first call loads the model
     openai_api_key: str = field(default=os.getenv("OPENAI_API_KEY", ""), repr=False)
     judge_model: str = os.getenv("OPENAI_JUDGE_MODEL") or "gpt-5.5-2026-04-23"
     chat_model: str = os.getenv("OPENAI_CHAT_MODEL") or "gpt-5.5-2026-04-23"
@@ -98,7 +104,9 @@ settings = Settings()
 
 def check_startup() -> None:
     """Fail fast on missing configuration (except in test mode, which uses the stub client)."""
-    if not settings.use_stub_llm and not settings.openai_api_key:
-        raise RuntimeError("OPENAI_API_KEY is not set. Put it in .env (gitignored) or set QUILT_LLM_PROVIDER=stub.")
+    if settings.llm_provider not in ("local", "openai", "stub"):
+        raise RuntimeError("QUILT_LLM_PROVIDER must be local, openai or stub.")
+    if settings.llm_provider == "openai" and not settings.is_test and not settings.openai_api_key:
+        raise RuntimeError("OPENAI_API_KEY is not set. Put it in .env (gitignored) or set QUILT_LLM_PROVIDER=local.")
     if not settings.is_dev and settings.secret_key.startswith("dev-only"):
         raise RuntimeError("QUILT_SECRET_KEY must be set outside dev.")

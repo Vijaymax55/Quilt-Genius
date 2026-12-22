@@ -1,0 +1,30 @@
+id: m1.str.08
+type: predict_output
+module: M1
+topic: m1_strings
+difficulty: 2
+prompt: What does this print?
+code: |
+  email = "Sam.Lee@Example.com"
+  user, domain = email.lower().split("@")
+  print(user)
+  print(domain.replace(".com", ".org"))
+answer: |-
+  sam.lee
+  example.org
+hints:
+  conceptual: lower() makes everything lowercase; split('@') cuts the text into two parts.
+  locational: Work out the lowercase version first.
+  specific: user is the part before @, domain the part after.
+questions:
+- ask: What is user?
+  accept:
+  - sam.lee
+- ask: What separator does split use here?
+  accept:
+  - '@'
+worked_example:
+  steps:
+  - code: email.lower().split("@")
+    explain: '[''sam.lee'', ''example.com'']'
+rubric: null

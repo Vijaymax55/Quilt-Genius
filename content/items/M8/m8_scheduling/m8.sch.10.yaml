@@ -1,0 +1,30 @@
+id: m8.sch.10
+type: find_defect
+module: M8
+topic: m8_scheduling
+difficulty: 2
+prompt: This prints False on a Friday. Which line is wrong, and why?
+code: |
+  from datetime import date
+  def report_due(today):
+      return today.weekday() == "Friday"
+  print(report_due(date(2026, 5, 29)))
+defect_line: 3
+rubric: solo_reason
+model_answer: Line 3 compares weekday(), which returns a number (Friday is 4), with the text 'Friday', so the test
+  is always False; compare with 4, or use strftime('%A') == 'Friday'.
+hints:
+  conceptual: 'No error, but it never says yes: check the types.'
+  locational: What type does weekday() return?
+  specific: A number is never equal to text.
+questions:
+- ask: What does weekday() return for Friday?
+  accept:
+  - '4'
+- ask: Which line is wrong?
+  accept:
+  - '3'
+worked_example:
+  steps:
+  - code: today.weekday() == 4
+    explain: Number with number.

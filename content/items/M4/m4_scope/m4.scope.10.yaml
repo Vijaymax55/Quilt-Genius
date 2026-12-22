@@ -1,0 +1,31 @@
+id: m4.scope.10
+type: predict_output
+module: M4
+topic: m4_scope
+difficulty: 3
+prompt: What does this print?
+code: |
+  def outer():
+      msg = "inner value"
+      def show():
+          return msg.upper()
+      return show()
+
+  print(outer())
+answer: INNER VALUE
+hints:
+  conceptual: A function defined inside another can read the outer function's names.
+  locational: show uses msg from outer.
+  specific: It returns msg in upper case.
+questions:
+- ask: Can show see msg?
+  accept:
+  - 'yes'
+- ask: What is printed?
+  accept:
+  - INNER VALUE
+worked_example:
+  steps:
+  - code: msg.upper()
+    explain: Reads the enclosing name.
+rubric: null

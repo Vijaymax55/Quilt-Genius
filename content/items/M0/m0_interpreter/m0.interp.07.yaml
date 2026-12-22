@@ -1,0 +1,36 @@
+id: m0.interp.07
+type: predict_output
+module: M0
+topic: m0_interpreter
+difficulty: 1
+prompt: What does this print?
+code: |
+  print("Start")
+  x = 2 * 5
+  print("Middle")
+  print(x)
+  print("End")
+answer: |-
+  Start
+  Middle
+  10
+  End
+hints:
+  conceptual: Every line runs in order; assignments do not print anything.
+  locational: 'Count the print lines: there are four.'
+  specific: x = 2 * 5 shows nothing; print(x) later shows 10.
+questions:
+- ask: How many lines are printed?
+  accept:
+  - '4'
+  - four
+- ask: What does print(x) show?
+  accept:
+  - '10'
+worked_example:
+  steps:
+  - code: x = 2 * 5
+    explain: 'An assignment: nothing is shown.'
+  - code: print(x)
+    explain: Now the stored 10 is shown.
+rubric: null

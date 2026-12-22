@@ -1,0 +1,38 @@
+id: m8.tog.09
+type: trace_state
+module: M8
+topic: m8_together
+difficulty: 3
+prompt: Fill in the values after the last line has run.
+code: |
+  rows = [("ops", "3"), ("it", "x"), ("ops", "2"), ("hr", "")]
+  totals, errors = {}, 0
+  for team, h in rows:
+      try:
+          totals[team] = totals.get(team, 0) + int(h)
+      except ValueError:
+          errors += 1
+  ops = totals["ops"]
+  teams = len(totals)
+hints:
+  conceptual: Bad values raise ValueError and are counted.
+  locational: '''x'' and '''' cannot become numbers.'
+  specific: 'Only ops has valid rows: 3 + 2.'
+questions:
+- ask: How many errors?
+  accept:
+  - '2'
+- ask: How many teams have a total?
+  accept:
+  - '1'
+worked_example:
+  steps:
+  - code: int("")
+    explain: ValueError.
+trace:
+  after_line: 9
+  vars:
+    errors: '2'
+    ops: '5'
+    teams: '1'
+rubric: null

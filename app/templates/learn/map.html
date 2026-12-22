@@ -1,5 +1,6 @@
 {% extends "layout.html" %}
 {% from "partials/icons.html" import icon %}
+{% from "partials/perch.html" import perch %}
 {% block title %}Your map{% endblock %}
 {% block bodyclass %}page-map{% endblock %}
 {% set mod_icons = {"M0": "play", "M1": "code", "M2": "layers", "M3": "refresh", "M4": "key", "M5": "spec", "M6": "bug", "M7": "book", "M8": "rocket", "M9": "eye"} %}
@@ -8,35 +9,38 @@
   <div>
     <span class="kicker">{{ icon("map") }} Your map</span>
     <h1>Where you are</h1>
-    <p>Across the whole curriculum. Rings fill as each topic sticks.</p>
+    <p>Your whole course at a glance. Each module is a patch in your quilt; rings fill as each topic sticks.</p>
     <p style="margin-top:16px"><a class="btn" href="/learn">{{ icon("play") }} Continue</a></p>
   </div>
-  <div class="art" aria-hidden="true">
-    <svg viewBox="0 0 300 200">
-      {% for m in modules %}{% set x = 30 + (loop.index0 % 5) * 60 %}{% set y = 55 + (loop.index0 // 5) * 90 %}
-      <circle cx="{{ x }}" cy="{{ y }}" r="22" fill="{{ 'var(--ok)' if m.passed else ('var(--accent)' if m.current else 'var(--surface)') }}" stroke="var(--tint-mid)" stroke-width="3"/>
-      {% if m.current %}<circle cx="{{ x }}" cy="{{ y }}" r="30" fill="none" stroke="var(--accent)" stroke-width="2" stroke-dasharray="4 5"/>{% endif %}
-      <text x="{{ x }}" y="{{ y + 5 }}" text-anchor="middle" font-size="13" font-weight="800" fill="{{ 'var(--accent-ink)' if (m.passed or m.current) else 'var(--muted)' }}">{{ m.id[1:] }}</text>{% endfor %}
-    </svg>
+  <div class="art">
+  <nav class="quilt" aria-label="Your quilt: {{ modules|selectattr('passed')|list|length }} of {{ modules|length }} modules complete">
+    {% for m in modules %}<a class="patch {% if m.passed %}passed{% elif m.current %}current{% endif %}" href="#{{ m.id }}" style="--fill:{{ m.fill }};--i:{{ loop.index0 }}"
+       title="Module {{ m.id[1:] }} · {{ m.title }} · {{ m.fill }}% stitched" {% if m.current %}aria-current="step"{% endif %}
+       aria-label="Module {{ m.id[1:] }}, {{ m.title }}: {% if m.passed %}complete{% else %}{{ m.fill }} percent stitched{% endif %}{% if m.current %}, up next{% endif %}"><b>{{ m.id[1:] }}</b></a>{% endfor %}
+  </nav>
+  <p class="quilt-key" aria-hidden="true"><span class="k k-done"></span>Complete <span class="k k-part"></span>Stitching <span class="k k-next"></span>Next</p>
+  {% set nxt = modules|selectattr("current")|first %}
+  {{ perch(pet, "wave", ("Next up: " ~ nxt.title ~ " (Module " ~ nxt.id[1:] ~ ")") if nxt and not nxt.passed else "Every module is stitched in. Well done!", "perch-map") }}
   </div>
 </header>
 <div class="band">
   <div class="mods">
   {% for m in modules %}
-    <div class="mod {% if m.current %}current{% endif %} {% if m.passed %}passed{% endif %}">
+    <div class="mod {% if m.current %}current{% endif %} {% if m.passed %}passed{% endif %}" id="{{ m.id }}" style="--k:{{ loop.index0 }}">
       <span class="num">{{ m.id[1:] }}</span>
       <span class="ico">{{ icon("check" if m.passed else mod_icons.get(m.id, "code")) }}</span>
       <h3>{{ m.title }}</h3>
-      {% if m.passed %}<span class="badge ok">checkpoint passed</span>{% elif m.current %}<span class="badge">you are here</span>{% endif %}
+      {% if m.passed %}<span class="badge ok">{{ icon("check") }}Completed</span>{% elif m.current %}<span class="badge now">In progress</span>{% endif %}
       {% if m.has_content %}
-      <ul style="list-style:none;padding:0;margin:12px 0 0">{% for tp in m.topics_view %}{% set pct = (tp.mastery*100)|round|int %}
-        <li style="display:flex;gap:12px;align-items:center;margin:8px 0">
-          <span class="ring" style="--p:{{ pct }}" role="img" aria-label="mastery {{ pct }} percent"><b>{{ pct }}</b></span>
-          <span><strong>{{ tp.title }}</strong>{% if tp.advanced %} <span class="badge ok">done</span>{% endif %}<br><span class="small muted">{{ tp.framing }}</span></span>
+      <ul class="topic-list">{% for tp in m.topics_view %}{% set pct = (tp.mastery*100)|round|int %}
+        <li>
+          {% if tp.attempts %}<span class="ring" style="--p:{{ pct }}" role="img" aria-label="mastery {{ pct }} percent"><b>{{ pct }}</b></span>
+          {% else %}<span class="ring" style="--p:0" role="img" aria-label="not started"><b>&ndash;</b></span>{% endif %}
+          <span><strong>{{ tp.title }}</strong>{% if tp.advanced %} <span class="badge ok">Mastered</span>{% endif %}</span>
         </li>{% endfor %}</ul>
-      {% if m.status %}<div class="foot"><span>{{ m.status.count }} of at least {{ m.status.floor }} practice questions</span>{% if m.status.gate_ready %}<span class="badge">checkpoint ready</span>{% endif %}</div>{% endif %}
       {% else %}<p class="small muted">Questions in preparation.</p>{% endif %}
-      <div class="foot"><span>{{ icon("clock") }} {{ m.hours }} h</span></div>
+      <div class="foot"><span>{% if m.status %}{{ m.status.count }} of {{ m.status.floor }}+ practice questions{% else %}Not started{% endif %}</span>
+        {% if m.status and m.status.gate_ready %}<span class="badge due">Checkpoint ready</span>{% else %}<span>{{ icon("clock") }} {{ m.hours }} h</span>{% endif %}</div>
     </div>
   {% endfor %}
   </div>

@@ -1,0 +1,32 @@
+id: m6.tb.07
+type: predict_output
+module: M6
+topic: m6_tracebacks
+difficulty: 2
+prompt: This prints one line and then stops with an error. What is printed before it stops?
+code: |
+  def a(x):
+      return b(x) + 1
+  def b(x):
+      return c(x) * 2
+  def c(x):
+      return 10 // x
+  print(a(5))
+  print(a(0))
+answer: '5'
+hints:
+  conceptual: The first call works; the second fails deep inside.
+  locational: Follow the first call from a into b and then into c.
+  specific: 'Work from the inside out: c divides, b doubles, a adds one.'
+questions:
+- ask: What does a(5) give?
+  accept:
+  - '5'
+- ask: Does anything print for a(0)?
+  accept:
+  - 'no'
+worked_example:
+  steps:
+  - code: a(5)
+    explain: b(5) + 1 => c(5) * 2 + 1
+rubric: null

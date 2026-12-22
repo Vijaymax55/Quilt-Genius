@@ -1,0 +1,27 @@
+id: m10.scope.01
+type: choose_shape
+module: M10
+topic: m10_scope
+difficulty: 1
+prompt: Which of these requests to the invoice-bot team is likely the cheapest?
+choices:
+- Change the reminder email's wording
+- Add text-message reminders
+- Support invoices from a second accounting system
+answer: 0
+rubric: solo_justification
+model_answer: Changing the wording, because it is a text edit in an existing template with no new code, services
+  or data, while the other two need new integrations and testing.
+hints:
+  conceptual: Look for asks that reuse what already exists.
+  locational: Wording lives in a template.
+  specific: No new system is involved.
+questions:
+- ask: Which ask needs no new system?
+  accept:
+  - wording
+  - the wording
+worked_example:
+  steps:
+  - code: Reach, data, risk
+    explain: What drives cost.

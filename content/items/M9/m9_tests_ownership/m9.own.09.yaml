@@ -1,0 +1,50 @@
+id: m9.own.09
+type: write_code
+module: M9
+topic: m9_tests_ownership
+difficulty: 2
+prompt: 'Write `test_cases()` returning a list of `(input, expected)` pairs for `is_leap(year)`: include 2024 (True),
+  2026 (False), 1900 (False), 2000 (True).'
+starter: |
+  def test_cases():
+      pass
+solution: |
+  def test_cases():
+      return [(2024, True), (2026, False), (1900, False), (2000, True)]
+tests:
+- name: t1
+  description: the four cases
+  setup: ''
+  check: test_cases()
+  expect:
+  - - 2024
+    - true
+  - - 2026
+    - false
+  - - 1900
+    - false
+  - - 2000
+    - true
+- name: t2
+  description: they catch a naive rule
+  setup: |-
+    def naive(y):
+        return y % 4 == 0
+  check: all(naive(y) == want for y, want in test_cases())
+  expect: false
+hints:
+  conceptual: Good tests include the tricky years, not just easy ones.
+  locational: 1900 and 2000 are the century exceptions.
+  specific: Return the four pairs in a list.
+questions:
+- ask: Is 1900 a leap year?
+  accept:
+  - 'no'
+- ask: Is 2000 a leap year?
+  accept:
+  - 'yes'
+worked_example:
+  steps:
+  - code: (1900, False)
+    explain: Catches the naive % 4 rule.
+rubric: null

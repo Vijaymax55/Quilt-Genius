@@ -1,0 +1,32 @@
+id: m3.cond.05
+type: predict_output
+module: M3
+topic: m3_conditionals
+difficulty: 2
+prompt: What does this print?
+code: |
+  amount = 250
+  fee = 0
+  if amount > 100:
+      fee = 5
+  if amount > 200:
+      fee = 10
+  print(fee)
+answer: '10'
+hints:
+  conceptual: Two separate if statements are both checked, unlike if / elif.
+  locational: 250 passes both tests.
+  specific: The second if runs after the first and sets fee again.
+questions:
+- ask: How many of the ifs run?
+  accept:
+  - '2'
+  - both
+- ask: What is fee at the end?
+  accept:
+  - '10'
+worked_example:
+  steps:
+  - code: if ... if ...
+    explain: Both are checked; the last one to run wins.
+rubric: null

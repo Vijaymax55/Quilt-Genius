@@ -1,0 +1,36 @@
+id: m4.def.09
+type: trace_state
+module: M4
+topic: m4_define_call
+difficulty: 2
+prompt: Fill in the values after the last line has run.
+code: |
+  def double(x):
+      return x * 2
+
+  def add_one(x):
+      return x + 1
+
+  a = double(add_one(3))
+  b = add_one(double(3))
+hints:
+  conceptual: Inner calls run first.
+  locational: add_one(3) is 4, then doubled.
+  specific: double(3) is 6, then plus one.
+questions:
+- ask: What is a?
+  accept:
+  - '8'
+- ask: What is b?
+  accept:
+  - '7'
+worked_example:
+  steps:
+  - code: double(add_one(3))
+    explain: double(4) => 8
+trace:
+  after_line: 8
+  vars:
+    a: '8'
+    b: '7'
+rubric: null

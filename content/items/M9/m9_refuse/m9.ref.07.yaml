@@ -1,0 +1,27 @@
+id: m9.ref.07
+type: explain_plain
+module: M9
+topic: m9_refuse
+difficulty: 2
+prompt: An AI wrote this. Explain what it does when sending fails, and whether you would accept it.
+code: |
+  try:
+      send_invoice(inv)
+  except Exception:
+      pass
+rubric: solo_explain
+model_answer: It tries to send an invoice and, if anything at all goes wrong, silently ignores it, so a failed send
+  looks exactly like a successful one; that is a reason to refuse it, because nobody would know invoices were not
+  sent.
+hints:
+  conceptual: Say what happens when sending fails.
+  locational: What does pass do in the except?
+  specific: Failures vanish without a trace.
+questions:
+- ask: Would anyone know a send failed?
+  accept:
+  - 'no'
+worked_example:
+  steps:
+  - code: 'except Exception: pass'
+    explain: Silent failure.

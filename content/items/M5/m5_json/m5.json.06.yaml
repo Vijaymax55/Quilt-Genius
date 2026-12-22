@@ -1,0 +1,34 @@
+id: m5.json.06
+type: trace_state
+module: M5
+topic: m5_json
+difficulty: 2
+prompt: Fill in the values after the last line has run.
+code: |
+  import json
+  order = json.loads('{"id": 1, "lines": [{"sku": "A", "qty": 2}, {"sku": "B", "qty": 5}]}')
+  n_lines = len(order["lines"])
+  qty = sum(l["qty"] for l in order["lines"])
+  second = order["lines"][1]["qty"]
+hints:
+  conceptual: Nested JSON is dictionaries inside lists inside dictionaries.
+  locational: order['lines'] is a list of two dictionaries.
+  specific: Quantities 2 and 5.
+questions:
+- ask: How many lines?
+  accept:
+  - '2'
+- ask: What is the total quantity?
+  accept:
+  - '7'
+worked_example:
+  steps:
+  - code: order["lines"][1]["qty"]
+    explain: Second line's qty.
+trace:
+  after_line: 5
+  vars:
+    n_lines: '2'
+    qty: '7'
+    second: '5'
+rubric: null

@@ -2,50 +2,86 @@
 {% from "partials/icons.html" import icon %}
 {% block title %}{{ pet.name }}{% endblock %}
 {% block bodyclass %}page-pet{% endblock %}
+{% set mood_expr = {"idle": "happy", "pleased": "happy", "proud": "love", "concerned": "think", "thinking": "study", "resting": "sleep"} %}
+{% set mood_label = {"idle": "Relaxed", "pleased": "Pleased", "proud": "Proud of you", "concerned": "Thinking it through", "thinking": "Thinking", "resting": "Resting"} %}
 {% block main %}
 <header class="page-head" style="grid-template-columns:1fr">
   <div>
     <span class="kicker">{{ icon("heart") }} Your companion</span>
     <h1>{{ pet.name }}</h1>
-    <p>Feeling {{ mood }}. Drag {{ pet.name }} around, toss them, or tap to say hi.</p>
+    <p>{{ pet.name }} reacts to how your learning is going. Drag {{ pet.name }} around the room, tap to say hello, or try any expression.</p>
   </div>
 </header>
 <div class="band" style="padding-top:0">
   {% if note %}<div class="note">{{ note }}</div>{% endif %}
   {% if error %}<div class="error" role="alert">{{ error }}</div>{% endif %}
-  <div class="playground" data-playground aria-label="Play with {{ pet.name }}. Drag, or focus and press Enter to react; arrow keys walk.">
-    <button type="button" class="roamer" aria-label="{{ pet.name }}" style="width:150px;height:150px"><span class="flip"><span class="squash"><span class="pet" data-state="{{ mood }}">{{ pet_svg(pet.species) }}</span></span></span></button>
-  </div>
-  {% set map3d = {"cat": "cat", "dog": "puppy", "rabbit": "bunny", "bot": "robot"} %}
-  <section class="room3d" {% if pet.species in map3d %}data-pet3d="{{ map3d[pet.species] }}" data-name="{{ pet.name }}"{% endif %} aria-label="{{ pet.name }}'s 3D room">
-    <div class="room-head"><h2>{{ pet.name }}'s 3D room</h2>
-      {% if pet.species in map3d %}<div class="room-moods">{% for m, label in [("wave", "Wave"), ("happy", "Cheer"), ("eat", "Feed"), ("think", "Think"), ("celebrate", "Party"), ("sleep", "Nap")] %}<button type="button" class="chip" data-mood="{{ m }}">{{ label }}</button>{% endfor %}</div>{% endif %}</div>
-    {% if pet.species in map3d %}
-      <div class="room-stage"></div><p class="room-caption" aria-live="polite">Scroll here to open the room.</p>
-    {% else %}
-      <p class="muted">The 3D room is ready for the cat, dog, rabbit and bot. {{ pet.name }} the muse is 2D for now.</p>
-    {% endif %}
-  </section>
-  <div class="pet-settings">
-    <form method="post" action="/pet/species" class="tile">
-      <span class="ico">{{ icon("users") }}</span><h3>Change companion</h3>
-      <div class="pet-pick mini">
-        {% for s in species %}
-        <label class="pp-card"><input type="radio" name="species" value="{{ s.id }}" {% if s.id == pet.species %}checked{% endif %}>
-          <span class="pp-stage"><span class="pet" data-state="idle">{{ pet_svg(s.id) }}</span></span><span class="pp-name">{{ s.label }}</span></label>
-        {% endfor %}
+  <div class="pet-page">
+    <section class="stage-card glass-card" aria-labelledby="room-h">
+      <div class="stage-head"><h2 id="room-h">{{ pet.name }}'s room</h2>
+        <p class="hint">Drag {{ pet.name }} · tap the floor to walk · drag the room to look around</p>
+        <div class="stage-tools">
+          <button type="button" class="icon-btn" id="room-sound" aria-pressed="false" aria-label="Sound" title="Sound">{{ icon("volume") }}</button>
+          <button type="button" class="icon-btn" id="room-cam" aria-label="Reset view" title="Reset view">{{ icon("refresh") }}</button>
+        </div>
       </div>
-      <button class="btn secondary" type="submit">Switch companion</button>
-    </form>
-    <form method="post" action="/pet/rename" class="tile">
-      <span class="ico">{{ icon("spark") }}</span><h3>Rename</h3>
-      <div class="field"><label for="name">Name</label><input id="name" name="name" type="text" maxlength="20" required value="{{ pet.name }}"></div>
-      <div class="name-ideas">{% for n in ideas.get(pet.species, []) %}<button type="button" class="chip" onclick="document.getElementById('name').value='{{ n }}'">{{ n }}</button>{% endfor %}</div>
-      <button class="btn secondary" type="submit">Save name</button>
-    </form>
-    <div class="tile"><span class="ico">{{ icon("clock") }}</span><h3>Recent moments</h3>
-      <ul class="small">{% for e in history %}<li>{{ e.created_at.strftime("%d %b %H:%M") }}: {{ e.state }}</li>{% else %}<li class="muted">Nothing yet.</li>{% endfor %}</ul></div>
+      <div class="stage room" id="pet-stage" data-species="{{ pet.species }}" data-name="{{ pet.name }}" data-mood="{{ vitals.mood }}"></div>
+      <div style="padding:16px">
+        <h3 style="margin:0 0 10px">Expressions</h3>
+        <div class="expr-gallery" role="group" aria-label="Show an expression">
+          {% for e in expressions %}<button type="button" data-expr="{{ e }}" aria-pressed="false">{{ pet_img(pet.species, e, 64, lazy=True) }}<span>{{ expr_labels[e] }}</span></button>{% endfor %}
+        </div>
+      </div>
+    </section>
+    <div class="pet-side">
+      <div class="tile glass-card"><h3>How {{ pet.name }} is doing</h3>
+        <p class="small muted" style="margin-top:0">{{ pet.name }}'s condition follows your learning.</p>
+        {% for key, label, why in [("memory", "Memory", "How well your practised topics are holding up"), ("energy", "Energy", "Your accuracy over the last ten answers"), ("tummy", "Appetite", "Reviews that are due feed " ~ pet.name)] %}
+        {% set v = (vitals[key] * 100)|round|int %}
+        <div class="vital"><div class="vital-top"><strong>{{ label }}</strong><span class="num">{{ v }}%</span></div>
+          <div class="vital-bar" role="meter" aria-valuemin="0" aria-valuemax="100" aria-valuenow="{{ v }}" aria-label="{{ label }}"><i class="{{ 'low' if v < 35 else 'mid' if v < 65 else '' }}" style="width:{{ v }}%"></i></div>
+          <span class="small muted">{{ why }}</span></div>
+        {% endfor %}
+        <p class="vital-note">{% if vitals.mood == "sick" %}It's been {{ vitals.days_away }} days. A short session will perk {{ pet.name }} up.{% elif vitals.mood == "hungry" %}{{ vitals.due }} topic{{ "s" if vitals.due != 1 }} due for review. They come up as warm-ups.{% elif vitals.mood == "celebrate" %}{{ vitals.streak }} correct in a row. Keep it going.{% elif vitals.answered == 0 %}Answer a few questions and {{ pet.name }}'s condition will start to follow your progress.{% elif vitals.energy < 0.35 %}A few misses lately. That's normal while a topic is new; the hints step back as you improve.{% elif vitals.memory < 0.35 %}Early days. Memory grows as each topic sticks.{% else %}All good. Keep a steady rhythm.{% endif %}</p>
+        <a class="btn" href="/learn">Continue learning</a>
+      </div>
+      <form method="post" action="/pet/species" class="tile">
+        <h3>Change companion</h3>
+        <div class="pet-pick mini">
+          {% for s in species %}
+          <label class="pp-card"><input type="radio" name="species" value="{{ s.id }}" {% if s.id == pet.species %}checked{% endif %}>
+            <span class="pp-stage">{{ pet_img(s.id, "happy", 64, alt="", lazy=True) }}</span><span class="pp-name">{{ s.label }}</span></label>
+          {% endfor %}
+        </div>
+        <button class="btn secondary" type="submit">Switch companion</button>
+      </form>
+      <form method="post" action="/pet/rename" class="tile">
+        <h3>Rename</h3>
+        <div class="field"><label for="name">Name</label><input id="name" name="name" type="text" maxlength="20" required value="{{ pet.name }}"></div>
+        <div class="name-ideas" style="margin:0 0 16px">{% for n in ideas.get(pet.species, []) %}<button type="button" class="chip" onclick="document.getElementById('name').value='{{ n }}'">{{ n }}</button>{% endfor %}</div>
+        <button class="btn secondary" type="submit">Save name</button>
+      </form>
+    </div>
   </div>
 </div>
 {% endblock %}
-{% block scripts %}<script src="/static/js/petplay.js" defer></script><script src="/static/js/pet3d.js" defer></script>{% endblock %}
+{% block scripts %}
+<script>
+(function () {
+  var stage = document.getElementById("pet-stage"), C = window.QuiltCompanion; if (!stage || !C) return;
+  var reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var pet = C.create(stage, { mode: "room", species: stage.dataset.species, name: stage.dataset.name, wander: !reduce, chatty: true,
+    bubble: "above", label: stage.dataset.name + ". Drag to move; Enter to say hello; arrow keys walk." });
+  var buttons = document.querySelectorAll(".expr-gallery [data-expr]");
+  buttons.forEach(function (b) {
+    b.addEventListener("click", function () {
+      buttons.forEach(function (x) { x.setAttribute("aria-pressed", x === b ? "true" : "false"); });
+      pet.setExpression(b.dataset.expr);
+    });
+  });
+  var snd = document.getElementById("room-sound");
+  snd.addEventListener("click", function () { var on = snd.getAttribute("aria-pressed") !== "true"; snd.setAttribute("aria-pressed", String(on)); pet.sound(on); });
+  document.getElementById("room-cam").addEventListener("click", function () { pet.resetCamera(); });
+  pet.setExpression(stage.dataset.mood || "wave");
+})();
+</script>
+{% endblock %}

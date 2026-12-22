@@ -1,0 +1,34 @@
+id: m2.mut.07
+type: find_defect
+module: M2
+topic: m2_mutability
+difficulty: 3
+prompt: The second call prints ['a', 'b'] but should print ['b']. Which line is the cause, and why?
+code: |
+  def remember(item, seen=[]):
+      seen.append(item)
+      return seen
+
+  print(remember("a"))
+  print(remember("b"))
+defect_line: 1
+rubric: solo_reason
+model_answer: Line 1 gives seen a default list that is created once and shared by every call, so the second call
+  returns ['a', 'b'] instead of ['b']; use seen=None and make a new list inside.
+hints:
+  conceptual: A default value is made once, when the function is defined.
+  locational: The bug is in the function's first line, not the calls.
+  specific: Every call without seen appends to the same list.
+questions:
+- ask: How many times is the default list made?
+  accept:
+  - once
+  - one
+  - '1'
+- ask: What does the second call print?
+  accept:
+  - '[''a'', ''b'']'
+worked_example:
+  steps:
+  - code: 'def remember(item, seen=None):'
+    explain: Make a fresh list inside instead.

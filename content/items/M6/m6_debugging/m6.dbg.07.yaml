@@ -1,0 +1,45 @@
+id: m6.dbg.07
+type: fix_defect
+module: M6
+topic: m6_debugging
+difficulty: 2
+prompt: '`count_words(text)` should count words, but `count_words(''a  b'')` gives 3. Add your own checks if you
+  like, then fix it.'
+starter: |
+  def count_words(text):
+      return len(text.split(' '))
+solution: |
+  def count_words(text):
+      return len(text.split())
+tests:
+- name: t1
+  description: two spaces between
+  setup: ''
+  check: count_words('a  b')
+  expect: 2
+- name: t2
+  description: leading space
+  setup: ''
+  check: count_words(' hello world')
+  expect: 2
+- name: t3
+  description: empty
+  setup: ''
+  check: count_words('')
+  expect: 0
+hints:
+  conceptual: Printing text.split(' ') would show what is being counted.
+  locational: Splitting on exactly one space leaves empty strings between double spaces.
+  specific: split() with no argument splits on any run of spaces.
+questions:
+- ask: What does 'a  b'.split(' ') give?
+  accept:
+  - '[''a'', '''', ''b'']'
+- ask: Which call ignores extra spaces?
+  accept:
+  - split()
+worked_example:
+  steps:
+  - code: '"a  b".split()'
+    explain: '[''a'', ''b'']'
+rubric: null

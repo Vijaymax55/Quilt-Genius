@@ -1,0 +1,44 @@
+id: m9.own.04
+type: write_code
+module: M9
+topic: m9_tests_ownership
+difficulty: 2
+prompt: 'An AI wrote `discount(price, pct)`. Write `check(fn)` that returns True only if: `fn(100, 10)` is 90, `fn(50,
+  0)` is 50, and `fn(80, 100)` is 0.'
+starter: |
+  def check(fn):
+      pass
+solution: |
+  def check(fn):
+      return fn(100, 10) == 90 and fn(50, 0) == 50 and fn(80, 100) == 0
+tests:
+- name: t1
+  description: a correct discount
+  setup: |-
+    def good(p, d):
+        return p * (100 - d) / 100
+  check: check(good)
+  expect: true
+- name: t2
+  description: a wrong discount
+  setup: |-
+    def bad(p, d):
+        return p - d
+  check: check(bad)
+  expect: false
+hints:
+  conceptual: Each rule becomes one comparison with a known answer.
+  locational: Include a normal case and the two extremes.
+  specific: Join the three comparisons with and.
+questions:
+- ask: What should fn(50, 0) give?
+  accept:
+  - '50'
+- ask: What should fn(80, 100) give?
+  accept:
+  - '0'
+worked_example:
+  steps:
+  - code: fn(100, 10) == 90
+    explain: One requirement checked.
+rubric: null

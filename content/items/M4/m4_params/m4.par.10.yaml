@@ -1,0 +1,46 @@
+id: m4.par.10
+type: write_code
+module: M4
+topic: m4_params
+difficulty: 3
+prompt: Write `fmt(amount, symbol='£', places=2)` that returns text like `'£12.50'`.
+starter: |
+  def fmt(amount, symbol='£', places=2):
+      pass
+solution: |
+  def fmt(amount, symbol='£', places=2):
+      return f"{symbol}{amount:.{places}f}"
+tests:
+- name: t1
+  description: defaults
+  setup: ''
+  check: fmt(12.5)
+  expect: £12.50
+- name: t2
+  description: dollars
+  setup: ''
+  check: fmt(3, '$')
+  expect: $3.00
+- name: t3
+  description: no decimals
+  setup: ''
+  check: fmt(7.25, places=0)
+  expect: £7
+hints:
+  conceptual: An f-string can format a number to a set number of places.
+  locational: Put the symbol first, then the number.
+  specific: '{amount:.2f} shows two decimal places; here the 2 comes from places.'
+questions:
+- ask: What does :.2f do?
+  accept:
+  - two decimal places
+  - 2 decimal places
+  - 2 places
+- ask: What symbol is the default?
+  accept:
+  - £
+worked_example:
+  steps:
+  - code: f"{x:.2f}"
+    explain: '12.50'
+rubric: null

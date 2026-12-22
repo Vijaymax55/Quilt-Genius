@@ -1,0 +1,28 @@
+id: m10.hand.04
+type: choose_shape
+module: M10
+topic: m10_handoff
+difficulty: 2
+prompt: How should you say when the work is 'done'?
+choices:
+- When the engineer says so
+- Agree acceptance checks up front, such as 'a reminder is sent once per week for each invoice over 30 days'
+- When it has been a week
+answer: 1
+rubric: solo_justification
+model_answer: Agree concrete acceptance checks at the start, because then both sides know exactly what done means
+  and can confirm it, instead of arguing about it at the end.
+hints:
+  conceptual: Done should be checkable.
+  locational: Agree it before the work starts.
+  specific: Write it as something you can test.
+questions:
+- ask: When should done be agreed?
+  accept:
+  - up front
+  - before
+  - at the start
+worked_example:
+  steps:
+  - code: What, when, example, expected
+    explain: A request someone can act on.

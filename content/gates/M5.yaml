@@ -35,3 +35,70 @@ items:
     check: ops_total
     expect: 0
   model_answer: Reads each row, strips spaces, skips blank or n/a amounts, and adds Ops amounts as numbers.
+- id: m5.gate.02
+  type: write_code
+  module: M5
+  topic: m5_dates
+  difficulty: 3
+  prompt: Write `overdue(path, today)` that reads a CSV with columns `id` and `due` (dates like `2026-05-01`) and
+    returns the ids whose due date is before `today` (a `date`).
+  starter: |
+    import csv
+    from datetime import date
+
+    def overdue(path, today):
+        pass
+  solution: |
+    import csv
+    from datetime import date
+
+    def overdue(path, today):
+        with open(path, newline='') as f:
+            return [r['id'] for r in csv.DictReader(f) if date.fromisoformat(r['due']) < today]
+  tests:
+  - name: t1
+    description: one overdue
+    setup: |-
+      open('d.csv', 'w').write('id,due\nA,2026-04-30\nB,2026-05-02\n')
+      from datetime import date
+    check: overdue('d.csv', date(2026, 5, 1))
+    expect:
+    - A
+  - name: t2
+    description: due today is not overdue
+    setup: |-
+      open('d.csv', 'w').write('id,due\nC,2026-05-01\n')
+      from datetime import date
+    check: overdue('d.csv', date(2026, 5, 1))
+    expect: []
+  rubric: null
+- id: m5.gate.03
+  type: write_code
+  module: M5
+  topic: m5_dates
+  difficulty: 2
+  prompt: 'Write `total_paid(text)` that takes JSON text for a list of payments like `[{"amount": "12.50", "status":
+    "paid"}]` and returns the total of the paid amounts as a number.'
+  starter: |
+    import json
+
+    def total_paid(text):
+        pass
+  solution: |
+    import json
+
+    def total_paid(text):
+        return sum(float(p['amount']) for p in json.loads(text) if p['status'] == 'paid')
+  tests:
+  - name: t1
+    description: two paid
+    setup: ''
+    check: 'total_paid(''[{"amount": "12.50", "status": "paid"}, {"amount": "3", "status": "void"}, {"amount": "1.5",
+      "status": "paid"}]'')'
+    expect: 14.0
+  - name: t2
+    description: none
+    setup: ''
+    check: total_paid('[]')
+    expect: 0
+  rubric: null

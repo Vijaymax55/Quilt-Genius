@@ -1,0 +1,36 @@
+id: m4.par.06
+type: find_defect
+module: M4
+topic: m4_params
+difficulty: 2
+prompt: This script stops with an error. Which line fails, and why?
+code: |
+  def label(name, team="General"):
+      return f"{name} ({team})"
+
+  print(label("Ana"))
+  print(label(team="Ops"))
+traceback: |-
+  Traceback (most recent call last):
+    File "label.py", line 5, in <module>
+      print(label(team="Ops"))
+  TypeError: label() missing 1 required positional argument: 'name'
+defect_line: 5
+rubric: solo_reason
+model_answer: Line 5 gives only team, but name has no default, so Python raises a TypeError saying a required argument
+  is missing; every parameter without a default must be given.
+hints:
+  conceptual: A parameter without a default must always be given.
+  locational: Which parameter has no default?
+  specific: The second call leaves out name.
+questions:
+- ask: Which argument is missing?
+  accept:
+  - name
+- ask: Which line fails?
+  accept:
+  - '5'
+worked_example:
+  steps:
+  - code: label("Ben", team="Ops")
+    explain: Both given.

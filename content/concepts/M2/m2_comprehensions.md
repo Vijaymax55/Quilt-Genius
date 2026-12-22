@@ -1,0 +1,1 @@
+A **comprehension** builds a new list in one line: `[expr for x in items if test]` means *for each x, keep it if the test passes, and put `expr` in the result*. `{k: v for ...}` builds a dictionary the same way. If it is hard to read, a plain loop is fine.

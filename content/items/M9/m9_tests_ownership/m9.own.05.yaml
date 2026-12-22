@@ -1,0 +1,28 @@
+id: m9.own.05
+type: choose_shape
+module: M9
+topic: m9_tests_ownership
+difficulty: 1
+prompt: You have three tests for an AI's function. All pass. Which extra test adds the most confidence?
+choices:
+- A fourth normal case like the others
+- 'An edge case: empty input, a zero, or a boundary value'
+- Running the same three tests again
+answer: 1
+rubric: solo_justification
+model_answer: An edge case, because the normal cases already pass and the edges are where generated code most often
+  breaks; running the same tests again tells you nothing new.
+hints:
+  conceptual: Which test could find something the others could not?
+  locational: Normal cases are already covered.
+  specific: Empty, zero and boundary values.
+questions:
+- ask: Which inputs are most likely to break code?
+  accept:
+  - edge cases
+  - edges
+  - empty and boundary
+worked_example:
+  steps:
+  - code: assert fn([]) == 0
+    explain: Tests an edge.

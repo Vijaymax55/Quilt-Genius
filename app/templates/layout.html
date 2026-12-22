@@ -1,78 +1,92 @@
-<!doctype html>
+{% from "partials/icons.html" import icon %}<!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{% block title %}Quilt{% endblock %} · Quilt</title>
-<meta name="description" content="Quilt: a modern way to learn Python for all your basic needs, with a companion who helps you think it through.">
-<script>(function(){var d=document.documentElement;d.classList.add("js");var t=localStorage.getItem("quilt-theme");if(t)d.dataset.theme=t;})();</script>
+<meta name="description" content="Quilt: a modern way to learn Python for all your basic needs, with adaptive help and a companion who helps you think it through.">
+<script>(function(){var d=document.documentElement;d.classList.add("js");var u=navigator.userAgentData;if(u&&u.brands&&u.brands.some(function(b){return /Chromium/.test(b.brand)}))d.classList.add("water");var t=localStorage.getItem("quilt-theme");if(t)d.dataset.theme=t;})();</script>
+<link rel="preload" href="/static/fonts/inter-var.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="icon" href="/static/img/brand/favicon.ico" sizes="any">
 <link rel="icon" type="image/svg+xml" href="/static/img/brand/quilt-icon.svg">
 <link rel="apple-touch-icon" href="/static/img/brand/favicon-180.png">
-<link rel="stylesheet" href="/static/css/app.css">
-<link rel="stylesheet" href="/static/css/pages.css">
+<link rel="stylesheet" href="{{ asset('css/app.css') }}">
+<link rel="stylesheet" href="{{ asset('css/pages.css') }}">
+<link rel="stylesheet" href="{{ asset('css/glass.css') }}">
 {% block head %}{% endblock %}
 </head>
-<body class="{% block bodyclass %}{% endblock %}">
+{% set path = request.url.path %}
+{% set signed_in = me and me.onboarding_step > 6 %}
+<body class="{% block bodyclass %}{% endblock %}{% if signed_in %} has-tabbar{% endif %}">
+<svg class="sr-only" width="0" height="0" aria-hidden="true" focusable="false">
+  <!-- water glass: the backdrop is frosted first, then bent by slow ripples, so colours flow like water and nothing sharp
+       is ever duplicated at an edge (blur and bend live in one filter: Chromium drops a blur chained after url()) -->
+  <filter id="water-glass" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">
+    <feGaussianBlur in="SourceGraphic" stdDeviation="10" edgeMode="duplicate" result="soft"/>
+    <feTurbulence type="fractalNoise" baseFrequency="0.006 0.012" numOctaves="1" seed="7" result="noise"/>
+    <feGaussianBlur in="noise" stdDeviation="2" result="ripples"/>
+    <feDisplacementMap in="soft" in2="ripples" scale="22" xChannelSelector="R" yChannelSelector="G"/>
+  </filter>
+</svg>
 <a class="sr-only" href="#main">Skip to content</a>
 {% block nav %}
-<header class="wrap site-nav">
+<header class="site-head">
+<div class="wrap site-nav">
   <a class="brand" href="/" aria-label="Quilt home">{% include "partials/logo.html" %}<span>Quilt</span></a>
   <nav class="links" aria-label="Main">
-    {% if me and me.onboarding_step > 6 %}
-      <a href="/learn">Learn</a><a href="/map">Map</a><a href="/pet" class="nav-pet">My pet</a>
+    {% if signed_in %}
+      {% for href, label in [("/learn", "Learn"), ("/map", "Map"), ("/pet", "My Pet"), ("/me", "Progress")] %}<a href="{{ href }}"{% if path.startswith(href) %} aria-current="page"{% endif %}>{{ label }}</a>{% endfor %}
     {% else %}
-      <a href="/about">About</a><a href="/journey">How it works</a><a href="/curriculum">Curriculum</a>
+      {% for href, label in [("/about", "About"), ("/journey", "How it works"), ("/curriculum", "Curriculum")] %}<a href="{{ href }}"{% if path.startswith(href) %} aria-current="page"{% endif %}>{{ label }}</a>{% endfor %}
     {% endif %}
-    {% if not me %}<a href="/login">Sign in</a><a class="btn" href="/signup">Start free</a>{% endif %}
-    <button class="theme-switch" type="button" role="switch" aria-checked="false" aria-label="Dark mode" data-theme-toggle>
-      <span class="ts-track" aria-hidden="true">
-        <svg class="ts-icon ts-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.4M12 19.1v2.4M2.5 12h2.4M19.1 12h2.4M5.3 5.3l1.7 1.7M17 17l1.7 1.7M5.3 18.7 7 17M17 7l1.7-1.7"/></svg>
-        <svg class="ts-icon ts-moon" viewBox="0 0 24 24"><path d="M20 14.6A8.2 8.2 0 0 1 9.4 4a8.2 8.2 0 1 0 10.6 10.6Z"/></svg>
-        <span class="ts-knob"><svg class="ts-icon ts-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.4M12 19.1v2.4M2.5 12h2.4M19.1 12h2.4M5.3 5.3l1.7 1.7M17 17l1.7 1.7M5.3 18.7 7 17M17 7l1.7-1.7"/></svg><svg class="ts-icon ts-moon" viewBox="0 0 24 24"><path d="M20 14.6A8.2 8.2 0 0 1 9.4 4a8.2 8.2 0 1 0 10.6 10.6Z"/></svg></span>
-      </span>
-    </button>
+  </nav>
+  <div class="tools">
+    <button class="pal-btn" type="button" data-palette aria-keyshortcuts="Control+K Meta+K" title="Search pages and modules (Ctrl K)">{{ icon("search") }}<span>Search</span><span class="sr-only"> pages and modules</span><kbd aria-hidden="true">⌘K</kbd></button>
+    {% include "partials/eclipse.html" %}
+    {% if not me %}<a class="btn quiet" href="/login">Sign in</a><a class="btn" href="/signup">Start learning</a>{% endif %}
     {% if me %}
     <details class="profile-menu">
-      <summary aria-label="Your account menu"><img class="avatar-sm" src="{{ avatar_url(me) }}" alt="" width="36" height="36"></summary>
+      <summary aria-label="Account menu"><img class="avatar-sm" src="{{ avatar_url(me) }}" alt="" width="32" height="32">{{ icon("chev", "chev") }}</summary>
       <div class="pm-pop" role="menu">
-        <div class="pm-head"><img src="{{ avatar_url(me) }}" alt="" width="44" height="44"><div><strong>{{ display_name(me) }}</strong><span>{{ me.email }}</span></div></div>
-        {% if me.onboarding_step > 6 %}
-        <a role="menuitem" href="/me"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-5 4-7 8-7s7 2 8 7"/></svg>Profile &amp; progress</a>
-        <a role="menuitem" href="/map"><svg viewBox="0 0 24 24"><path d="M3 6l6-3 6 3 6-3v15l-6 3-6-3-6 3z"/><path d="M9 3v15M15 6v15"/></svg>Learning map</a>
-        <a role="menuitem" href="/pet"><svg viewBox="0 0 24 24"><path d="M12 21s-7-4.5-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 11c0 5.5-7 10-7 10z"/></svg>My pet</a>
+        <div class="pm-head"><img src="{{ avatar_url(me) }}" alt="" width="40" height="40"><div><strong>{{ display_name(me) }}</strong><span>{{ me.email }}</span></div></div>
+        {% if signed_in %}
+        <a role="menuitem" href="/me">{{ icon("user") }}Profile &amp; progress</a>
         {% endif %}
-        <a role="menuitem" href="/settings"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-2.9 1.2V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-2.9-1.2l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1A1.7 1.7 0 0 0 3 14.1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.2-2.9l-.1-.1A2 2 0 1 1 7 4.3l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.6V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.6 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.6 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>Account settings</a>
+        <a role="menuitem" href="/settings">{{ icon("key") }}Account settings</a>
         <form method="post" action="/logout"><button role="menuitem" type="submit"><svg viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg>Log out</button></form>
       </div>
     </details>
     {% endif %}
-  </nav>
+  </div>
+</div>
 </header>
+{% if signed_in %}
+<nav class="tabbar" aria-label="App">
+  {% for href, label, ic in [("/learn", "Learn", "play"), ("/map", "Map", "map"), ("/pet", "My Pet", "heart"), ("/me", "Progress", "chart")] %}
+  <a href="{{ href }}"{% if path.startswith(href) %} aria-current="page"{% endif %}>{{ icon(ic) }}<span>{{ label }}</span></a>
+  {% endfor %}
+</nav>
+{% endif %}
 {% endblock %}
 <main id="main">{% block main %}{% endblock %}</main>
 {% block footer %}
 <footer class="site"><div class="wrap">
-  <span class="brand-sm">{% include "partials/logo.html" %}Quilt</span><span class="muted">Learn Python with fun.</span>
+  <span class="brand-sm">{% include "partials/logo.html" %}Quilt</span>
+  <span>Learn Python with fun.</span>
+  <span class="spacer"></span>
   <a href="/about">About</a><a href="/curriculum">Curriculum</a><a href="/privacy">Privacy</a><a href="/terms">Terms</a>
 </div></footer>
 {% endblock %}
+{% include "partials/palette.html" %}
+<script src="{{ asset('js/ui.js') }}" defer></script>
 <script>
 (function(){
-  function cur(){ return document.documentElement.dataset.theme||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"); }
-  var sw=document.querySelectorAll("[data-theme-toggle]");
-  function sync(){ sw.forEach(function(b){ b.setAttribute("aria-checked", cur()==="dark"?"true":"false"); }); }
-  sw.forEach(function(b){ b.addEventListener("click",function(){
-    var next=cur()==="dark"?"light":"dark"; document.documentElement.dataset.theme=next; localStorage.setItem("quilt-theme",next); sync(); }); });
-  sync();
+  document.addEventListener("click",function(e){document.querySelectorAll("details.profile-menu[open]").forEach(function(d){if(!d.contains(e.target))d.removeAttribute("open");});});
+  document.addEventListener("keydown",function(e){if(e.key==="Escape")document.querySelectorAll("details.profile-menu[open]").forEach(function(d){d.removeAttribute("open");d.querySelector("summary").focus();});});
 })();
 </script>
-{% if me and me.onboarding_step > 6 and not me.research_choice and not hide_invite %}{% include "partials/study_invite.html" %}{% endif %}
-{% if me %}<script src="/static/js/track.js" defer></script>{% endif %}
-<script>
-document.addEventListener("click",function(e){document.querySelectorAll("details.profile-menu[open]").forEach(function(d){if(!d.contains(e.target))d.removeAttribute("open");});});
-document.addEventListener("keydown",function(e){if(e.key==="Escape")document.querySelectorAll("details.profile-menu[open]").forEach(function(d){d.removeAttribute("open");d.querySelector("summary").focus();});});
-</script>
+{% if me %}<script src="{{ asset('js/track.js') }}" defer></script>{% endif %}
+<script src="{{ asset('js/companion.js') }}"></script>
 {% block scripts %}{% endblock %}
 </body>
 </html>

@@ -1,0 +1,42 @@
+id: m8.tog.06
+type: fix_defect
+module: M8
+topic: m8_together
+difficulty: 2
+prompt: 'The script should write a JSON summary `{"count": n, "total": t}` of the paid amounts, but the file contains
+  Python text, not JSON. Fix it.'
+starter: |
+  import json
+  paid = [10, 20.5]
+  with open('s.json', 'w') as f:
+      f.write(str({'count': len(paid), 'total': sum(paid)}))
+solution: |
+  import json
+  paid = [10, 20.5]
+  with open('s.json', 'w') as f:
+      json.dump({'count': len(paid), 'total': sum(paid)}, f)
+tests:
+- name: t1
+  description: valid JSON
+  setup: import json
+  check: json.load(open('s.json'))
+  expect:
+    count: 2
+    total: 30.5
+hints:
+  conceptual: str() of a dictionary uses single quotes, which JSON does not allow.
+  locational: Use the json module to write it.
+  specific: json.dump(data, f).
+questions:
+- ask: Does JSON allow single quotes?
+  accept:
+  - 'no'
+- ask: Which function writes JSON to a file?
+  accept:
+  - json.dump
+  - dump
+worked_example:
+  steps:
+  - code: json.dump(d, f)
+    explain: Real JSON.
+rubric: null

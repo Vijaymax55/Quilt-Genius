@@ -1,0 +1,27 @@
+id: m7.pip.04
+type: choose_shape
+module: M7
+topic: m7_pip_venv
+difficulty: 1
+prompt: You start a new project that will use pandas. What should you do first?
+choices:
+- pip install pandas into your main Python
+- Create a virtual environment for the project, activate it, then pip install pandas
+- Copy pandas' files into your folder
+answer: 1
+rubric: solo_justification
+model_answer: Create and activate a virtual environment first, so pandas is installed only for this project and
+  its version cannot clash with what other projects need.
+hints:
+  conceptual: Each project should have its own set of libraries.
+  locational: Where would pip install go without a venv?
+  specific: python -m venv .venv, activate, then install.
+questions:
+- ask: What keeps a project's libraries separate?
+  accept:
+  - virtual environment
+  - venv
+worked_example:
+  steps:
+  - code: python -m venv .venv
+    explain: A project's own environment.

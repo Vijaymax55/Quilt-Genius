@@ -1,0 +1,26 @@
+id: m9.pl.06
+type: predict_output
+module: M9
+topic: m9_plausible
+difficulty: 3
+prompt: An AI said this prints the median. What does it print?
+code: |
+  scores = [90, 85, 70, 95]
+  print(sorted(scores)[len(scores) // 2])
+answer: '90'
+hints:
+  conceptual: A median of an even-sized list is the average of the middle two.
+  locational: Sort the scores and find the middle of an even-sized list.
+  specific: This picks only position 2.
+questions:
+- ask: What does this print?
+  accept:
+  - '90'
+- ask: What is the real median?
+  accept:
+  - '87.5'
+worked_example:
+  steps:
+  - code: statistics.median(scores)
+    explain: '87.5'
+rubric: null

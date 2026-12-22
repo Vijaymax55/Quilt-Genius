@@ -1,0 +1,48 @@
+id: m6.test.11
+type: write_code
+module: M6
+topic: m6_tests
+difficulty: 2
+prompt: '`slugify(title)` should turn `''Hello World''` into `''hello-world''`. Write it so it passes the given
+  checks, including extra spaces at the ends.'
+starter: |
+  def slugify(title):
+      pass
+solution: |
+  def slugify(title):
+      return '-'.join(title.lower().split())
+tests:
+- name: t1
+  description: two words
+  setup: ''
+  check: slugify('Hello World')
+  expect: hello-world
+- name: t2
+  description: extra spaces
+  setup: ''
+  check: slugify('  Q3   Report ')
+  expect: q3-report
+- name: t3
+  description: one word
+  setup: ''
+  check: slugify('Data')
+  expect: data
+hints:
+  conceptual: The checks show the cases you must handle.
+  locational: Lower case, split on spaces, join with dashes.
+  specific: split() with no argument ignores extra spaces.
+questions:
+- ask: What joins the words?
+  accept:
+  - '-'
+  - dash
+  - a dash
+- ask: What does split() do with extra spaces?
+  accept:
+  - ignores them
+  - ignores
+worked_example:
+  steps:
+  - code: '"-".join(["q3", "report"])'
+    explain: '''q3-report'''
+rubric: null

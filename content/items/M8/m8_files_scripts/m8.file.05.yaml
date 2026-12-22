@@ -1,0 +1,40 @@
+id: m8.file.05
+type: write_code
+module: M8
+topic: m8_files_scripts
+difficulty: 2
+prompt: Write `merge(paths, out)` that writes the text of every file in `paths`, in order, into the file `out`.
+starter: |
+  def merge(paths, out):
+      pass
+solution: |
+  def merge(paths, out):
+      with open(out, 'w') as f:
+          for p in paths:
+              f.write(open(p).read())
+tests:
+- name: t1
+  description: two files
+  setup: open('a.txt', 'w').write('one\n'); open('b.txt', 'w').write('two\n')
+  check: (merge(['a.txt', 'b.txt'], 'all.txt'), open('all.txt').read())[1]
+  expect: |
+    one
+    two
+hints:
+  conceptual: Open the output once, then add each file's text.
+  locational: Opening the output with 'w' inside the loop would wipe it each time.
+  specific: One with block for out; loop over paths inside it.
+questions:
+- ask: How many times should out be opened?
+  accept:
+  - once
+  - '1'
+- ask: In what order?
+  accept:
+  - the order given
+  - in order
+worked_example:
+  steps:
+  - code: 'with open(out, "w") as f:'
+    explain: Opened once.
+rubric: null

@@ -1,0 +1,47 @@
+id: m3.truth.08
+type: fix_defect
+module: M3
+topic: m3_truthiness
+difficulty: 2
+prompt: '`has_discount(code)` should be True only when a discount code was entered, and False for an empty code
+  or None. It is True for the empty code. Fix it.'
+starter: |
+  def has_discount(code):
+      return code != None
+solution: |
+  def has_discount(code):
+      return bool(code)
+tests:
+- name: t1
+  description: a real code
+  setup: ''
+  check: has_discount('SAVE10')
+  expect: true
+- name: t2
+  description: empty text
+  setup: ''
+  check: has_discount('')
+  expect: false
+- name: t3
+  description: None
+  setup: ''
+  check: has_discount(None)
+  expect: false
+hints:
+  conceptual: Empty text is not None, but it is still false.
+  locational: code != None is True for ''.
+  specific: 'Use the value''s own truth: bool(code).'
+questions:
+- ask: Is "" equal to None?
+  accept:
+  - 'no'
+- ask: Is "" true or false?
+  accept:
+  - 'False'
+worked_example:
+  steps:
+  - code: bool("")
+    explain: 'False'
+  - code: bool("SAVE10")
+    explain: 'True'
+rubric: null

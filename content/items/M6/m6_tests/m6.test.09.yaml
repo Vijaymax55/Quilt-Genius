@@ -1,0 +1,35 @@
+id: m6.test.09
+type: trace_state
+module: M6
+topic: m6_tests
+difficulty: 2
+prompt: Fill in the values after the last line has run.
+code: |
+  def grade(score):
+      if score >= 70:
+          return "pass"
+      return "fail"
+  tests = [(70, "pass"), (69, "fail"), (100, "pass"), (0, "fail")]
+  passed = sum(1 for s, want in tests if grade(s) == want)
+  failed = len(tests) - passed
+hints:
+  conceptual: Each pair is an input and the answer you expect.
+  locational: Check grade against each expected value.
+  specific: All four match.
+questions:
+- ask: What does grade(70) return?
+  accept:
+  - pass
+- ask: How many tests fail?
+  accept:
+  - '0'
+worked_example:
+  steps:
+  - code: (69, "fail")
+    explain: A boundary check.
+trace:
+  after_line: 7
+  vars:
+    passed: '4'
+    failed: '0'
+rubric: null

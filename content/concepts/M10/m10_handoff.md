@@ -1,0 +1,1 @@
+A request an engineer can act on says **what is wrong, an example, what you expected, and why it matters**. Agree up front how you will know it is **done**. When an answer is full of jargon, ask what it means for users and what the fix changes. Accept work on **evidence**: the pull request, the tests and a safe trial run.

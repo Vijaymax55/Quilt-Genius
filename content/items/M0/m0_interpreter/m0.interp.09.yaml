@@ -1,0 +1,35 @@
+id: m0.interp.09
+type: predict_output
+module: M0
+topic: m0_interpreter
+difficulty: 2
+prompt: What does this print?
+code: |
+  price = 4
+  qty = 3
+  print(price * qty)
+  print("price * qty")
+  print(price, qty)
+answer: |-
+  12
+  price * qty
+  4 3
+hints:
+  conceptual: Names without quotes are replaced by their values.
+  locational: Line 5 has quotes, line 6 has a comma between two names.
+  specific: 4 * 3 is 12; the quoted line prints its letters; the last line prints 4 and 3 with a space.
+questions:
+- ask: What does print(price * qty) show?
+  accept:
+  - '12'
+- ask: What separates the two values on the last line?
+  accept:
+  - space
+  - a space
+worked_example:
+  steps:
+  - code: print(price * qty)
+    explain: 'Worked out: 12.'
+  - code: print(price, qty)
+    explain: Two values, printed with a space between.
+rubric: null

@@ -1,0 +1,68 @@
+id: m9.spec.06
+type: write_code
+module: M9
+topic: m9_spec
+difficulty: 2
+prompt: 'Turn this specification into code: `bucket(age)` returns `''under 18''` for ages below 18, `''18-64''`
+  for 18 to 64 inclusive, and `''65+''` for 65 or more. Negative ages raise `ValueError`.'
+starter: |
+  def bucket(age):
+      pass
+solution: |
+  def bucket(age):
+      if age < 0:
+          raise ValueError('age cannot be negative')
+      if age < 18:
+          return 'under 18'
+      if age <= 64:
+          return '18-64'
+      return '65+'
+tests:
+- name: t1
+  description: '17'
+  setup: ''
+  check: bucket(17)
+  expect: under 18
+- name: t2
+  description: '18'
+  setup: ''
+  check: bucket(18)
+  expect: 18-64
+- name: t3
+  description: '64'
+  setup: ''
+  check: bucket(64)
+  expect: 18-64
+- name: t4
+  description: '65'
+  setup: ''
+  check: bucket(65)
+  expect: 65+
+- name: t5
+  description: negative raises
+  setup: |-
+    def raises(f, *a):
+        try:
+            f(*a)
+        except Exception as e:
+            return type(e).__name__
+        return None
+  check: raises(bucket, -1)
+  expect: ValueError
+hints:
+  conceptual: Each sentence of the spec is one rule to implement.
+  locational: Check the negative case first.
+  specific: Then the three ranges, being careful that 64 and 18 are inclusive.
+questions:
+- ask: Which bucket is 64 in?
+  accept:
+  - 18-64
+- ask: What happens for -1?
+  accept:
+  - ValueError
+  - raises ValueError
+worked_example:
+  steps:
+  - code: 'if age < 0: raise ValueError(...)'
+    explain: The spec's error rule.
+rubric: null

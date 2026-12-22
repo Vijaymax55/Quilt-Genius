@@ -1,0 +1,27 @@
+id: m7.doc.10
+type: predict_output
+module: M7
+topic: m7_docs
+difficulty: 2
+prompt: What does this print?
+code: |
+  from datetime import date
+  d = date(2026, 3, 2)
+  print(d.weekday(), d.isoweekday())
+answer: 0 1
+hints:
+  conceptual: The docs say weekday() counts Monday as 0 and isoweekday() counts Monday as 1.
+  locational: 2 March 2026 is a Monday.
+  specific: So 0 and 1.
+questions:
+- ask: What does weekday() give for Monday?
+  accept:
+  - '0'
+- ask: And isoweekday()?
+  accept:
+  - '1'
+worked_example:
+  steps:
+  - code: d.weekday()
+    explain: Monday is 0.
+rubric: null

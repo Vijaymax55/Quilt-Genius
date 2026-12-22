@@ -1,0 +1,30 @@
+id: m10.scope.07
+type: choose_shape
+module: M10
+topic: m10_scope
+difficulty: 2
+prompt: Why is 'make it work for every country' an expensive request?
+choices:
+- Translation is free
+- Dates, currencies, tax rules, languages and laws all differ, and each one has to be handled and tested
+- Servers are in one country
+answer: 1
+rubric: solo_justification
+model_answer: Because every country brings its own date formats, currencies, taxes, language and legal rules, and
+  each one has to be built and tested, so the work multiplies.
+hints:
+  conceptual: Think about what differs between countries.
+  locational: Dates, money, tax, language, law.
+  specific: Each difference is its own piece of work.
+questions:
+- ask: Name one thing that differs between countries
+  accept:
+  - dates
+  - currency
+  - tax
+  - language
+  - law
+worked_example:
+  steps:
+  - code: Reach, data, risk
+    explain: What drives cost.

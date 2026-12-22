@@ -1,0 +1,37 @@
+id: m1.type.10
+type: write_code
+module: M1
+topic: m1_types
+difficulty: 2
+prompt: '`raw` is a price typed by a user, such as `'' 19.99 ''` with spaces. Make `price` the number (a float).'
+starter: |
+  # raw is already defined
+solution: |
+  price = float(raw.strip())
+tests:
+- name: t1
+  description: ''' 19.99 '' gives 19.99'
+  setup: raw = ' 19.99 '
+  check: price
+  expect: 19.99
+- name: t2
+  description: '''5'' gives 5.0'
+  setup: raw = '5'
+  check: price
+  expect: 5.0
+hints:
+  conceptual: Text must be converted before it can be used as a number.
+  locational: Remove the spaces first, then convert.
+  specific: strip() removes spaces; float() turns the text into a decimal number.
+questions:
+- ask: Which function makes a decimal number?
+  accept:
+  - float
+- ask: What removes the spaces?
+  accept:
+  - strip
+worked_example:
+  steps:
+  - code: float("2.5")
+    explain: '2.5'
+rubric: null
