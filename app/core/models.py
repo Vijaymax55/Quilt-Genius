@@ -37,9 +37,9 @@ class Learner(Base):
     __tablename__ = "learners"
     id: Mapped[int] = _id()
     pseudo_id: Mapped[str] = col(String(36), "Pseudonymous id; the only identifier sent to the LLM API or exported", unique=True, index=True)
-    email: Mapped[str] = col(String(254), "Login email (never exported)", unique=True, index=True)
-    first_name: Mapped[str | None] = col(String(60), "First name (never exported)", nullable=True)
-    last_name: Mapped[str | None] = col(String(60), "Last name (never exported)", nullable=True)
+    email: Mapped[str] = col(String(254), "Login email (exported only in learner_contact.csv)", unique=True, index=True)
+    first_name: Mapped[str | None] = col(String(60), "First name (exported only in learner_contact.csv)", nullable=True)
+    last_name: Mapped[str | None] = col(String(60), "Last name (exported only in learner_contact.csv)", nullable=True)
     avatar: Mapped[str] = col(String(10), "Profile picture choice: m | f (built-in) | upload", default="m")
     research_choice: Mapped[str | None] = col(String(10), "Answer to the optional research invitation: joined | declined | left; null = not asked yet", nullable=True)
     password_hash: Mapped[str] = col(String(255), "Argon2 hash (never exported)")
@@ -165,7 +165,7 @@ class Attempt(Base):
     tier: Mapped[int | None] = col(Integer, "Assistance tier in force (null where assistance is disabled)", nullable=True)
     correct: Mapped[bool] = col(Boolean, "Graded correct")
     score: Mapped[float] = col(Float, "Score 0-1")
-    hint_taken: Mapped[bool] = col(Boolean, "Any assistance was shown on this item before this attempt", default=False)
+    hint_taken: Mapped[bool] = col(Boolean, "Any help was shown since the question was last served, before this attempt", default=False)
     answer_text: Mapped[str] = col(Text, "Submitted source or answer")
     verdict_json: Mapped[dict] = col(JSON, "Grader output (per-test results, judge result)", default=dict)
     stdout: Mapped[str] = col(Text, "Captured stdout", default="")
@@ -217,7 +217,7 @@ class AssistanceEvent(Base):
     tier_before: Mapped[int] = col(Integer, "Tier before")
     tier_after: Mapped[int] = col(Integer, "Tier after")
     trigger: Mapped[str] = col(String(20), "failure | request | gate_pass | entry_routing | panel_open")
-    assistance_kind: Mapped[str] = col(String(20), "worked_example | faded_steps | hint_conceptual | hint_locational | hint_specific | question | llm_chat | none")
+    assistance_kind: Mapped[str] = col(String(20), "nudge | direction | answer_in_words | llm_chat (before 2026-12-25 also: worked_example | faded_steps | hint_* | question | none)")
     source: Mapped[str] = col(String(10), "authored | llm | fallback")
     payload_hash: Mapped[str] = col(String(64), "sha256 of what was shown")
     engaged: Mapped[bool | None] = col(Boolean, "Learner engaged (answered, corrected, passed explanation); null until resolved", nullable=True)
@@ -281,6 +281,20 @@ class MasteryEstimate(Base):
     created_at: Mapped[datetime] = _created()
 
 
+class DifficultyUpdate(Base):
+    __tablename__ = "difficulty_updates"
+    id: Mapped[int] = _id()
+    learner_id: Mapped[int] = _learner()
+    item_id: Mapped[str] = col(String(80), "Question", index=True)
+    attempt_id: Mapped[int] = col(Integer, "Attempt that caused it")
+    solved_alone: Mapped[bool] = col(Boolean, "Right on the first try with no help")
+    expected: Mapped[float] = col(Float, "Predicted chance of that, 0-1, before the answer")
+    ability: Mapped[float] = col(Float, "Learner ability after the answer (logits)")
+    difficulty: Mapped[float] = col(Float, "Question difficulty after the answer (logits)")
+    answers_counted: Mapped[int] = col(Integer, "Answers behind this question's difficulty so far (test accounts do not count)")
+    created_at: Mapped[datetime] = _created()
+
+
 class SpacingReview(Base):
     __tablename__ = "spacing_reviews"
     id: Mapped[int] = _id()
@@ -297,7 +311,7 @@ class Decision(Base):
     __tablename__ = "adaptive_decisions"
     id: Mapped[int] = _id()
     learner_id: Mapped[int] = _learner()
-    kind: Mapped[str] = col(String(30), "entry_routing | next_item | advance_topic | gate_ready | gate_fail_remediate | module_unlock")
+    kind: Mapped[str] = col(String(30), "entry_routing | topic_level | next_item | advance_topic | gate_ready | gate_fail_remediate | module_unlock")
     inputs_json: Mapped[dict] = col(JSON, "Inputs to the decision", default=dict)
     output_json: Mapped[dict] = col(JSON, "Decision", default=dict)
     created_at: Mapped[datetime] = _created()
@@ -384,7 +398,7 @@ class RetentionGap(Base):
 
 
 APPEND_ONLY = [ContentVersion, Consent, Attempt, Skip, CoinLedger, AssistanceEvent, AssistancePayload,
-               TierTransition, GateAttempt, PasteEvent, MasteryEstimate, SpacingReview, Decision, PetEvent,
+               TierTransition, GateAttempt, PasteEvent, MasteryEstimate, DifficultyUpdate, SpacingReview, Decision, PetEvent,
                InstrumentResponse, JudgedResponse, LLMCall, TelemetryEvent, RetentionGap]
 _ENGAGEMENT_COLS = {"engaged", "engagement_evidence", "resolved_at"}
 

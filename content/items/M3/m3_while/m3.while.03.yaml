@@ -1,0 +1,26 @@
+id: m3.while.03
+type: trace_state
+module: M3
+topic: m3_while
+difficulty: 1
+prompt: Fill in the value after the last line has run.
+code: |
+  x = 1
+  while x < 20:
+      x = x * 2
+trace:
+  after_line: 3
+  vars:
+    x: '32'
+hints:
+  conceptual: The test is checked again before every pass.
+  locational: 'x doubles each time: 1, 2, 4 and so on.'
+  specific: Keep doubling until x is no longer below 20.
+questions:
+- ask: Does the loop stop as soon as x is 20 or more?
+  accept:
+  - 'yes'
+worked_example:
+  steps:
+  - code: x = x * 2
+    explain: Doubles x on every pass.

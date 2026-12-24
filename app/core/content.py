@@ -165,5 +165,5 @@ def public_item(it: dict) -> dict:
     if it["type"] == "trace_state":
         out["trace"] = {"after_line": it["trace"]["after_line"], "vars": list(it["trace"]["vars"].keys())}
     if it.get("tests"):
-        out["tests"] = [{k: t.get(k) for k in ("name", "description", "setup", "check", "expect")} for t in it["tests"]]
+        out["tests"] = [{k: t.get(k) for k in ("name", "description", "inputs", "setup", "check", "expect")} for t in it["tests"]]
     return out

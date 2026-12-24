@@ -1,0 +1,41 @@
+id: m1.input.08
+type: write_code
+module: M1
+topic: m1_input
+difficulty: 2
+prompt: 'Ask how many boxes were ordered. Print `Items:` followed by the number of items, with 12 items in each
+  box. Typing 3 should print `Items: 36`.'
+starter: |
+  # ask, work it out, print
+solution: |
+  boxes = int(input("How many boxes? "))
+  print("Items:", boxes * 12)
+tests:
+- name: t1
+  description: '3 boxes print Items: 36'
+  setup: ''
+  check: __stdout__.strip()
+  expect: 'Items: 36'
+  inputs:
+  - '3'
+- name: t2
+  description: '10 boxes print Items: 120'
+  setup: ''
+  check: __stdout__.strip()
+  expect: 'Items: 120'
+  inputs:
+  - '10'
+hints:
+  conceptual: Read the number, work out the items, then show the result.
+  locational: The typed value is text until you convert it.
+  specific: Convert to a whole number, multiply by 12, then print the label and the result.
+questions:
+- ask: What must you do before multiplying?
+  accept:
+  - convert
+  - int
+  - number
+worked_example:
+  steps:
+  - code: boxes = int(input('Boxes? '))
+    explain: Ask and convert in one go.

@@ -1,23 +1,19 @@
-"""What the assistance panel shows at each tier, built from authored item content only (no model).
+"""The companion's help, built from authored item content only (no model). Always three steps, on every question:
 
-Tier 1 worked example (all steps), tier 2 faded steps (last step blanked first, up to 3),
-tier 3 hint ladder conceptual -> locational -> specific, tier 4 diagnostic question only, tier 5 nothing.
-Output is identical across pet species apart from the pet's name.
+1. nudge            one small hint
+2. direction        what the question is asking and how to go about it
+3. answer_in_words  the answer itself in plain English. For coding questions, numbered steps; never code to copy.
 
-Never the answer: every piece passes `leaks()` before it is shown. A worked example always leaves at least its
-final step for the learner, and any step or hint that would spell out the exact output, the final variable
-values or a line of the solution is withheld (blanked, or replaced by a nudge toward it).
+Steps 1 and 2 pass `leaks()` before they are shown: anything that would spell out the answer is withheld.
+Asking again after step 3 repeats step 3. Output is identical across species apart from the companion's name.
 """
 from __future__ import annotations
 
 import re
 
-from app.core.strings import t
+from app.learning import words
 
-HINT_ORDER = ["conceptual", "locational", "specific"]
-BLANK = "____"
-
-
+STEPS = ["nudge", "direction", "answer_in_words"]
 def _norm(x: str) -> str:
     return " ".join(str(x).lower().replace("'", "").replace('"', "").split())
 
@@ -51,31 +47,16 @@ def leaks(item: dict, text: str) -> bool:
     return False
 
 
-def _steps_text(steps: list, blanked: set) -> str:
-    out = []
-    for i, s in enumerate(steps):
-        code = BLANK if i in blanked else s["code"]
-        out.append(f"Step {i + 1}: {s['explain'] if i not in blanked else 'Your turn: what goes here?'}\n    {code}")
-    return "\n".join(out)
-
-
-def _safe_steps(item: dict, n_blank: int) -> str:
-    """Blank from the last step backwards: at least `n_blank`, and more until nothing gives the answer away."""
-    steps = item["worked_example"]["steps"]
-    n = max(1, min(n_blank, len(steps)))
-    while True:
-        text = _steps_text(steps, set(range(len(steps) - n, len(steps))))
-        if n >= len(steps) or not leaks(item, text):
-            return text
-        n += 1
-
-
-def worked_example(item: dict) -> str:
-    return _safe_steps(item, 1) + "\n\nThe last step is yours: type it in the editor yourself."
-
-
-def faded_steps(item: dict, n_blank: int) -> str:
-    return _safe_steps(item, max(2, min(3, n_blank + 1)))
+CLOSER = "You're close: work it through line by line and the answer is yours."
+ASKS = {"predict_output": "You are asked for exactly what Python shows on screen, line by line.",
+        "trace_state": "You are asked what each name holds once the code has run.",
+        "find_defect": "You are asked for the one line that causes the problem, and the reason.",
+        "fix_defect": "The code is nearly right. You are asked to change what is wrong and keep the rest.",
+        "write_code": "You are asked to write a few lines that do what the task says.",
+        "choose_shape": "You are asked to pick the best fit and say why.",
+        "review_generated": "You are asked which version goes wrong, and on what kind of data.",
+        "explain_plain": "You are asked what the code is for as a whole, in your own words.",
+        "write_spec": "You are asked to describe the job so clearly that nothing is left to guess."}
 
 
 def nudge(item: dict, text: str, pet: str = "") -> str:
@@ -83,35 +64,62 @@ def nudge(item: dict, text: str, pet: str = "") -> str:
     if not leaks(item, text):
         return text
     loc = (item.get("hints") or {}).get("locational", "")
-    return (loc + " " if loc and not leaks(item, loc) else "") + "You're close: work it through line by line and the answer is yours."
+    return (loc + " " if loc and not leaks(item, loc) else "") + CLOSER
 
 
-def build(item: dict, tier: int, *, pet: str, served: list[str]) -> dict | None:
-    """Next piece of authored assistance. `served` = assistance kinds already shown on this item.
-    Returns {kind, text, question} or None when there is nothing more at this tier."""
-    q = _question(item, served)
-    if tier == 1:
-        return {"kind": "worked_example", "text": worked_example(item), "question": q}
-    if tier == 2:
-        n = 1 + sum(1 for k in served if k == "faded_steps")
-        return {"kind": "faded_steps", "text": faded_steps(item, n), "question": q}
-    if tier == 3:
-        for i, level in enumerate(HINT_ORDER):
-            kind = f"hint_{level}"
-            if kind not in served:
-                return {"kind": kind, "text": nudge(item, item["hints"][level], pet), "question": q}
-        return {"kind": "question", "text": t("panel.no_more_hints", pet), "question": q} if q else None
-    if tier == 4:
-        return {"kind": "question", "text": "", "question": q} if q else None
-    return None
+def _sentence(x: str) -> str:
+    x = str(x).strip()
+    return x if x[-1:] in ".?!:" else x + "."
 
 
-def _question(item: dict, served: list[str]) -> dict | None:
+def direction(item: dict) -> str:
+    hints = item.get("hints") or {}
+    parts = [str(hints[k]) for k in ("locational", "specific") if hints.get(k) and not leaks(item, str(hints[k]))]
+    parts = parts or [str(hints.get("conceptual") or CLOSER)]
+    text = ASKS.get(item["type"], "") + "\n" + "\n".join(_sentence(p) for p in parts)
+    return text if not leaks(item, text) else ASKS.get(item["type"], "") + "\n" + CLOSER
+
+
+def answer_in_words(item: dict) -> str:
+    typ, why = item["type"], str((item.get("hints") or {}).get("specific") or "")
+    if typ == "predict_output":
+        lines = str(item["answer"]).splitlines() or [""]
+        shown = f"It prints: {lines[0]}" if len(lines) == 1 else "It prints, one per line:\n" + "\n".join(f"Line {i}: {x}" for i, x in enumerate(lines, 1))
+        return shown + (f"\nWhy: {why}" if why else "")
+    if typ == "trace_state":
+        return "At the end:\n" + "\n".join(f"{k} is {v}" for k, v in item["trace"]["vars"].items()) + (f"\nWhy: {why}" if why else "")
+    if typ == "find_defect":
+        return f"It is line {item['defect_line']}.\n{item['model_answer']}"
+    if typ == "choose_shape":
+        return f"The best fit is: {item['choices'][item['answer']]}\n{item['model_answer']}"
+    if typ == "review_generated":
+        return f"It is version {item['defective'] + 1}.\n{item['model_answer']}"
+    if typ == "explain_plain":
+        return f"One good way to say it: {item['model_answer']}"
+    if typ == "write_spec":
+        return "Your description should cover all of this:\n" + "\n".join(f"{i}. {_sentence(x['description'])}" for i, x in enumerate(item["tests"], 1))
+    return "Here is what to write, step by step:\n" + "\n".join(words.steps(item["solution"], item.get("starter") or ""))
+
+
+def step_for(shown: int) -> int:
+    """Which step comes next, given how much help this question has already had."""
+    return min(shown, len(STEPS) - 1) + 1
+
+
+def build(item: dict, step: int, *, pet: str = "") -> dict:
+    """The help for step 1, 2 or 3: {kind, text, question}. Only step 2 comes with a question to think about."""
+    if step <= 1:
+        text, q = nudge(item, _sentence((item.get("hints") or {}).get("conceptual") or CLOSER), pet), None
+    elif step == 2:
+        text, q = direction(item), _question(item)
+    else:
+        text, q = answer_in_words(item), None
+    return {"kind": STEPS[max(1, min(3, step)) - 1], "text": text, "question": q}
+
+
+def _question(item: dict) -> dict | None:
     qs = item.get("questions") or []
-    if not qs:
-        return None
-    i = sum(1 for k in served if k == "question") % len(qs)
-    return {"index": i, "ask": qs[i]["ask"]}
+    return {"index": 0, "ask": qs[0]["ask"]} if qs else None
 
 
 def check_answer(item: dict, index: int, answer: str) -> bool:

@@ -6,12 +6,16 @@
   {{ back("/learn", "Learn") }}
   <h1>Skill checks</h1>
   {% if finished %}<div class="note">All skill checks are done. Nicely done.</div>{% endif %}
+  {% if background %}<div class="card" style="margin-bottom:12px"><h3>About you</h3><p class="small muted">Your work and experience so far. About two minutes.</p><a class="btn" href="/background">Start</a></div>{% endif %}
+  {% if baseline %}<div class="card" style="margin-bottom:12px"><h3>Where you are now</h3><p class="small muted">How confident you feel today. About three minutes.</p><a class="btn" href="/survey/baseline">Start</a></div>{% endif %}
+  {% if predict_after %}<div class="card" style="margin-bottom:12px"><h3>One last question</h3><p class="small muted">How do you think the skill check went?</p><a class="btn" href="/assess/delayed">Answer</a></div>{% endif %}
+  {% if delayed_wave %}<p><a class="btn" href="/survey/delayed">A few closing questions</a></p>{% endif %}
   {% if cap_todo %}<div class="card" style="margin-bottom:12px"><h3>Capstone: build and defend</h3><p class="small muted">Build something small from your own work, then explain it and repair it on your own.</p><a class="btn" href="/capstone">Start</a></div>{% endif %}
   {% if end_wave %}<p><a class="btn" href="/survey/end">A few closing questions</a></p>{% endif %}
   {% for k in todo %}<div class="card" style="margin-bottom:12px"><h3>{{ titles[k] }}</h3>
     <p class="small muted">{% if k == "post_assisted" %}Help is available on this one.{% else %}On your own: no help, no hints.{% endif %}</p>
     <a class="btn" href="/assess/{{ k }}">Start</a></div>{% endfor %}
-  {% if not todo and not end_wave and not finished %}<p class="muted">Nothing is due right now. Your next skill check opens three weeks after you finish the course.</p>{% endif %}
+  {% if not todo and not end_wave and not finished and not background and not baseline %}<p class="muted">Nothing is due right now. Your next skill check opens three weeks after you finish the course.</p>{% endif %}
   {% if me and me.arm != "C" %}<p><a href="/learn">Back to learning</a></p>{% endif %}
 </div>
 {% endblock %}

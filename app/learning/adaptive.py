@@ -1,23 +1,34 @@
-"""The adaptive engine: the single place that decides where a learner starts, which item comes next, when a topic
-advances, when a module gates. Same engine for everyone; every decision is logged with its inputs.
+"""The adaptive engine: the single place that decides where a learner starts, which question comes next, when a topic
+is passed and when a module gates. Every decision is logged with its inputs; none of it is shown to the learner.
 
-What adapts: entry point, item selection, volume, revisiting, pace.
-What never adapts: the pool, the order, gate requirements, coin values, pet rules, copy, UI.
+Passing a topic
+  - 3 questions in a row solved alone (right first time, no help), all at the learner's level for that topic; or
+  - 6 questions solved in all, however many mistakes or hints it took, so nobody is stuck for ever.
+  Until then the learner gets more questions on the same concept at the same level.
+  (3 in a row: Kelly et al. 2015. The way out: "wheel-spinning", Beck & Gong 2013.)
+
+Difficulty
+  Each question starts from its author's level (1, 2, 3) and is then corrected by real answers with the Elo method
+  (Pelanek 2016): an answer is a match between learner and question. Beating a hard question raises ability most;
+  a question many people miss becomes harder. A learner's level in a topic is the one they are predicted to solve
+  about three times in four, and it is fixed when the topic starts.
 """
 from __future__ import annotations
 
+import hashlib
 import math
 from dataclasses import dataclass, field
 from datetime import datetime
 
-from sqlalchemy import select
+from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from app.core.config import settings
 from app.core.content import Content
+from app.core.accounts import is_test_account
 from app.core.db import now
 from app.core.events import decision
-from app.core.models import Attempt, GateAttempt, Learner, MasteryEstimate, Skip
+from app.core.models import Attempt, Decision, DifficultyUpdate, GateAttempt, Learner, MasteryEstimate, Skip
 
 PRACTICE_CONTEXTS = ("practice", "interleave", "warmup")
 TARGET_SUCCESS = 0.75
@@ -76,32 +87,105 @@ def seed_mastery(db: Session, learner_id: int, topic: str, value: float) -> None
 @dataclass
 class TopicProgress:
     topic: str
-    streak: int = 0
+    streak: int = 0                                # solved alone, in a row
+    solved: int = 0                                # solved at all
     advanced: bool = False
     attempts: int = 0
     correct: int = 0
-    seen: dict = field(default_factory=dict)       # item_id -> last attempt index
-    failed: set = field(default_factory=set)
+    seen: dict = field(default_factory=dict)       # item_id -> last attempt index (skipped questions count as seen)
+    failed: set = field(default_factory=set)       # not yet solved alone since the last miss
 
 
 def topic_progress(db: Session, learner_id: int, topic: str) -> TopicProgress:
-    """Three consecutive correct practice answers advance the topic; a wrong answer resets the streak."""
+    """See the module docstring for the rule. A passed topic stays passed."""
     tp = TopicProgress(topic)
+    for (iid,) in db.execute(select(Skip.item_id).where(Skip.learner_id == learner_id, Skip.topic == topic)).all():
+        tp.seen[iid] = -1
     rows = db.scalars(select(Attempt).where(Attempt.learner_id == learner_id, Attempt.topic == topic,
                                             Attempt.context.in_(("practice", "interleave"))).order_by(Attempt.id)).all()
+    prev = None
     for i, a in enumerate(rows):
         tp.attempts += 1
         tp.seen[a.item_id] = i
+        retry = prev is not None and prev.item_id == a.item_id and not prev.correct
         if a.correct:
+            alone = not a.hint_taken and not retry
             tp.correct += 1
-            tp.streak += 1
-            tp.failed.discard(a.item_id)
-            if tp.streak >= settings.advance_streak or (tp.correct >= 2 * settings.advance_streak and tp.attempts >= 8):
-                tp.advanced = True  # three in a row, or steady success over many tries (so nobody loops forever)
+            tp.solved += 1
+            tp.streak = tp.streak + 1 if alone else 0
+            if alone:
+                tp.failed.discard(a.item_id)
+            else:
+                tp.failed.add(a.item_id)
+            if tp.streak >= settings.advance_streak or tp.solved >= settings.advance_solved:
+                tp.advanced = True
         else:
             tp.streak = 0
             tp.failed.add(a.item_id)
+        prev = a
     return tp
+
+
+# ---------------------------------------------------------- difficulty ---
+
+START = {1: -1.5, 2: 0.0, 3: 1.5}      # author's level -> starting difficulty (logits)
+START_ABILITY = -0.4                   # a newcomer solves a level 1 question about 3 times in 4
+TRUST_AFTER = 30                       # answers before a question may change level
+MIN_AT_LEVEL = 3                       # a level needs this many questions to be a topic's working level
+
+
+def expected(ability: float, difficulty: float) -> float:
+    return 1 / (1 + math.exp(difficulty - ability))
+
+
+def ability(db: Session, learner_id: int) -> float:
+    v = db.scalar(select(DifficultyUpdate.ability).where(DifficultyUpdate.learner_id == learner_id)
+                  .order_by(DifficultyUpdate.id.desc()).limit(1))
+    return START_ABILITY if v is None else v
+
+
+def difficulties(db: Session, items: list[dict]) -> dict[str, tuple[float, int]]:
+    """item id -> (difficulty, answers behind it)."""
+    ids = [i["id"] for i in items]
+    newest = select(func.max(DifficultyUpdate.id)).where(DifficultyUpdate.item_id.in_(ids)).group_by(DifficultyUpdate.item_id)
+    known = {u.item_id: (u.difficulty, u.answers_counted) for u in db.scalars(select(DifficultyUpdate).where(DifficultyUpdate.id.in_(newest)))}
+    return {i["id"]: known.get(i["id"], (START[max(1, min(3, int(i["difficulty"])))], 0)) for i in items}
+
+
+def level_of(item: dict, difficulty: float, answers: int) -> int:
+    if answers < TRUST_AFTER:
+        return max(1, min(3, int(item["difficulty"])))
+    return 1 if difficulty < -0.75 else 2 if difficulty < 0.75 else 3
+
+
+def learn_difficulty(db: Session, learner: Learner, item: dict, attempt_id: int, alone: bool) -> None:
+    """One Elo update, on the first answer each time a question is served. Steps shrink as evidence builds up."""
+    me = ability(db, learner.id)
+    d, n = difficulties(db, [item])[item["id"]]
+    mine = db.query(DifficultyUpdate).filter(DifficultyUpdate.learner_id == learner.id).count()
+    p = expected(me, d)
+    gap = float(alone) - p
+    counts = not is_test_account(learner.email)
+    db.add(DifficultyUpdate(learner_id=learner.id, item_id=item["id"], attempt_id=attempt_id, solved_alone=alone, expected=round(p, 4),
+                            ability=round(max(-4.0, min(4.0, me + max(0.25, 0.8 / (1 + 0.05 * mine)) * gap)), 4),
+                            difficulty=round(max(-4.0, min(4.0, d - 1.0 / (1 + 0.05 * n) * gap)), 4) if counts else d,
+                            answers_counted=n + counts))
+
+
+def topic_level(db: Session, learner: Learner, topic: str, items: list[dict], diff: dict) -> int:
+    """The learner's level for this topic: chosen once, when the topic starts, then kept."""
+    for d in db.scalars(select(Decision).where(Decision.learner_id == learner.id, Decision.kind == "topic_level").order_by(Decision.id.desc())):
+        if d.inputs_json.get("topic") == topic:
+            return int(d.output_json["level"])
+    levels: dict[int, list[float]] = {}
+    for i in items:
+        levels.setdefault(level_of(i, *diff[i["id"]]), []).append(diff[i["id"]][0])
+    usable = {k: v for k, v in levels.items() if len(v) >= MIN_AT_LEVEL} or levels
+    me = ability(db, learner.id)
+    level = min(usable, key=lambda k: (abs(expected(me, sum(usable[k]) / len(usable[k])) - TARGET_SUCCESS), k))
+    decision(db, learner.id, "topic_level", {"topic": topic, "ability": me, "available": {str(k): len(v) for k, v in sorted(levels.items())}},
+             {"level": level})
+    return level
 
 
 def module_practice_count(db: Session, learner_id: int, content: Content, module: str) -> int:
@@ -173,8 +257,10 @@ def current_topic(db: Session, learner: Learner, content: Content, status: dict)
 
 
 def pick_in_topic(db: Session, learner: Learner, content: Content, topic: str, exclude: set | None = None) -> dict | None:
-    """Easiest first; then the unseen item whose predicted success is closest to the 70-80% target.
-    When the pool is exhausted, recycle: previously failed first, then least recently seen."""
+    """The next question on this concept, at the learner's level for it:
+    1. one they have not met; 2. one they missed or needed help with (never the one just answered);
+    3. an unmet question at the nearest other level; 4. the one met longest ago.
+    Among equals, the order differs from learner to learner."""
     pool = [i for i in content.practice_items(topic) if i["id"] not in (exclude or set())]
     from app.ai import llm
     if not llm.available():  # items that need a live model to mark are held back, never failed
@@ -182,25 +268,35 @@ def pick_in_topic(db: Session, learner: Learner, content: Content, topic: str, e
     if not pool:
         return None
     tp = topic_progress(db, learner.id, topic)
-    m = mastery(db, learner.id, topic)
-    unseen = [i for i in pool if i["id"] not in tp.seen]
-    if tp.attempts == 0:
-        return min(pool, key=lambda i: (i["difficulty"], i["id"]))
-    if unseen:
-        return min(unseen, key=lambda i: (abs(ESTIMATOR.predict(m, i["difficulty"]) - TARGET_SUCCESS), i["difficulty"], i["id"]))
-    failed = [i for i in pool if i["id"] in tp.failed]
-    if failed:
-        return min(failed, key=lambda i: tp.seen.get(i["id"], -1))
-    return min(pool, key=lambda i: tp.seen.get(i["id"], -1))
+    diff = difficulties(db, pool)
+    level = topic_level(db, learner, topic, pool, diff)
+    me = ability(db, learner.id)
+    at = {i["id"]: level_of(i, *diff[i["id"]]) for i in pool}
+    last = max(tp.seen, key=tp.seen.get) if tp.seen else None
+
+    def order(i: dict):
+        near = round(abs(expected(me, diff[i["id"]][0]) - TARGET_SUCCESS), 1)
+        return near, hashlib.sha256(f"{learner.pseudo_id}|{i['id']}".encode()).hexdigest()
+    fresh = [i for i in pool if i["id"] not in tp.seen]
+    same = [i for i in fresh if at[i["id"]] == level]
+    if same:
+        return min(same, key=order)
+    again = [i for i in pool if i["id"] in tp.failed and at[i["id"]] == level and i["id"] != last]
+    if again:
+        return min(again, key=lambda i: tp.seen[i["id"]])
+    if fresh:
+        return min(fresh, key=lambda i: (abs(at[i["id"]] - level), at[i["id"]], *order(i)))
+    return min(pool, key=lambda i: (i["id"] == last, tp.seen.get(i["id"], -1)))
 
 
 def next_practice(db: Session, learner: Learner, content: Content, status: dict, session_practice_n: int) -> tuple[dict | None, str, str]:
-    """Returns (item, context, topic). Roughly one in four items interleaves an earlier completed topic."""
+    """Returns (item, context, topic). Roughly one in four questions revisits an earlier passed topic, but never
+    while the learner is still working through a miss on the current one."""
     topic = current_topic(db, learner, content, status)
     earlier = [t for mid in content.module_order[:content.module_order.index(status["module"]) + 1]
                for t in content.module_by_id[mid]["topic_ids"]
                if t != topic and content.practice_items(t) and topic_progress(db, learner.id, t).advanced]
-    if earlier and session_practice_n % 4 == 3 and not status["remediation"]:
+    if earlier and session_practice_n % 4 == 3 and not status["remediation"] and not topic_progress(db, learner.id, topic).failed:
         t2 = min(earlier, key=lambda t: effective_mastery(db, learner.id, t))
         it = pick_in_topic(db, learner, content, t2)
         if it:
@@ -210,7 +306,7 @@ def next_practice(db: Session, learner: Learner, content: Content, status: dict,
     it = pick_in_topic(db, learner, content, topic)
     if it:
         decision(db, learner.id, "next_item",
-                 {"topic": topic, "mastery": mastery(db, learner.id, topic), "n": session_practice_n,
+                 {"topic": topic, "mastery": mastery(db, learner.id, topic), "ability": ability(db, learner.id), "n": session_practice_n,
                   "remediation": status["remediation"]},
                  {"item": it["id"], "context": "practice", "difficulty": it["difficulty"]})
     return it, "practice", topic

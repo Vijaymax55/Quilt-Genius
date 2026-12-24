@@ -1,0 +1,32 @@
+id: m3.while.01
+type: predict_output
+module: M3
+topic: m3_while
+difficulty: 1
+prompt: What does this print?
+code: |
+  n = 3
+  while n > 0:
+      print(n)
+      n = n - 1
+  print("go")
+answer: |-
+  3
+  2
+  1
+  go
+hints:
+  conceptual: A while loop repeats its indented lines as long as its test is true.
+  locational: n gets smaller by one each time round.
+  specific: When n reaches 0 the test is false, so the loop stops and the last line runs.
+questions:
+- ask: What is n when the loop stops?
+  accept:
+  - '0'
+  - zero
+worked_example:
+  steps:
+  - code: 'while n > 0:'
+    explain: Checks before every pass.
+  - code: n = n - 1
+    explain: Moves the loop towards stopping.

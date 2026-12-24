@@ -15,7 +15,7 @@ const ICON_NO = '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle 
 // ------------------------------------------------------------ companion ---
 // The 3D companion lives in its own lane at the bottom of the screen; the page reserves that space, so it never covers
 // the question or the editor. Drag it along the lane, tap it for help, or hide it. It never types into the editor and
-// never gives the exact answer. Its expression follows the learner's performance:
+// shares the answer only in words, at the third step. Its expression follows the learner's performance:
 //   correct -> happy · 3 in a row -> celebrate · topic mastered -> love · module complete -> celebrate · review done -> eat
 //   wrong -> think · 2 misses in a row -> sad · 3+ -> cry (with an offer of steps) · Python failed to start -> sick
 //   reviews due on arrival -> hungry · away a week+ -> sick · typing -> study · idle 3 min / long session -> sleep
@@ -87,7 +87,7 @@ if (localStorage.getItem("quilt-pet-hidden")) { document.body.classList.add("pet
 // a gentle offer of help after a quiet minute on a question (never the help itself until asked); asleep after three
 let lastInputAt = performance.now();
 ["keydown", "pointerdown"].forEach((e) => addEventListener(e, () => { lastInputAt = performance.now(); comp.setRest("happy"); }, { passive: true }));
-let breakOffered = false;
+let breakOffered = false, nudgeAt = null;   // when help was last offered on this question
 setInterval(() => {
   const quietFor = performance.now() - lastInputAt;
   if (quietFor > 180000) { comp.setRest("sleep"); return; }
@@ -99,8 +99,8 @@ setInterval(() => {
     perf.since = Date.now() + 10 * 60000; savePerf();
   }
   if (submitted || !page.assist || quiet || (panel && panel.classList.contains("open"))) return;
-  if (quietFor > 45000) { lastInputAt = performance.now();
-    say("Stuck? I can give you a nudge, not the answer.", { expr: "think", actions: [["Nudge me", () => openPanel(), "secondary"], ["I'm fine", () => comp.hush()]], ms: 12000 }); }
+  if (quietFor > 45000) { event("nudge_shown", { quiet_ms: Math.round(quietFor) }); lastInputAt = nudgeAt = performance.now();
+    say("Want a hand? I can point you in the right direction.", { expr: "think", actions: [["Nudge me", () => openPanel(), "secondary"], ["I'm fine", () => { event("nudge_dismissed", { since_nudge_ms: Math.round(performance.now() - nudgeAt) }); comp.hush(); }]], ms: 12000 }); }
 }, 5000);
 
 function msg(text, cls = "") {
@@ -110,9 +110,11 @@ function msg(text, cls = "") {
 }
 function showHelp(h) {
   if (!h) return;
+  if (h.lead) msg(h.lead, "lead");
   if (h.text) msg(h.text);
   if (h.question) { currentQuestion = h.question; msg(h.question.ask, "q"); $("#q-row").hidden = false; }
-  if (h.kind === "hint_locational" || h.kind === "hint_specific") {
+  else { currentQuestion = null; if ($("#q-row")) $("#q-row").hidden = true; }
+  if (h.kind === "direction") {
     const m = /line (\d+)/i.exec(h.text || ""); if (m) highlightLine(parseInt(m[1], 10));   // point at a line, never edit it
   }
 }
@@ -121,7 +123,7 @@ function showHelp(h) {
 function openPanel() {
   if (!panel) return;
   panel.classList.add("open"); panel.setAttribute("aria-hidden", "false"); document.body.classList.add("panel-open");
-  $("#pet-btn").setAttribute("aria-expanded", "true"); event("panel_open");
+  $("#pet-btn").setAttribute("aria-expanded", "true"); event("panel_open", { since_nudge_ms: nudgeAt === null ? null : Math.round(performance.now() - nudgeAt) });
   if (!stream.childElementCount) requestHelp();
   comp.hush(); setTimeout(() => { const f = $("#panel-close"); if (f) f.focus({ preventScroll: true }); }, 220);
 }
@@ -158,12 +160,11 @@ if (panel) {
         typing.setAttribute("aria-label", "Thinking"); typing.innerHTML = "<i></i><i></i><i></i>"; $("#stream").append(typing);
         typing.scrollIntoView({ block: "nearest" }); }, 250);
       try { const r = await api("/api/chat", { item_id: page.item.id, message: m, code: collect().code || "" });
-        clearTimeout(timer); typing?.remove(); msg(r.text); }
+        clearTimeout(timer); typing?.remove(); showHelp({ text: r.text, question: r.question }); }
       catch { clearTimeout(timer); typing?.remove(); msg("Help isn't available right now."); }
       setPet("idle"); busy = false;
     };
     send.addEventListener("click", () => ask($("#chat-input").value.trim()));
-    $("#chat-stuck")?.addEventListener("click", (e) => ask(e.currentTarget.dataset.msg));
     $("#chat-input").addEventListener("keydown", (e) => { if (e.key === "Enter") send.click(); });
   }
 }
@@ -231,14 +232,14 @@ $("#submit").addEventListener("click", async () => {
     if (r.pet && !quiet) {
       const expr = reactTo(r, topicDone);
       if (r.correct) {
-        const line = expr === "celebrate" && !r.module_complete ? `${perf.streak} in a row. Nicely done.` : expr === "eat" ? "Reviewed and remembered. That one will stick." : (r.pet.line || "Well done.");
+        const line = expr === "celebrate" && !r.module_complete ? "You're on a roll. Nicely done." : expr === "eat" ? "Reviewed and remembered. That one will stick." : (r.pet.line || "Well done.");
         say(line, { expr, ms: 5000 });
       } else if (r.help && (r.help.text || r.help.question)) {
         comp.setExpression(expr);
         const short = (r.help.text || "").length < 220 && !(r.help.text || "").includes("\n");
         setTimeout(() => {
           if (short && r.help.text) say(`Not quite. Here's a nudge: ${r.help.text}`, { actions: r.help.question ? [["Answer my question", () => openPanel(), "secondary"]] : [] });
-          else say("Not quite. I've laid out some steps for you, but the last one is yours.", { actions: [["Show me", () => openPanel(), "secondary"]] });
+          else say(r.help.step >= 3 ? "This is a tricky one. I've written the answer out in words, so you can finish it." : "Not quite. I've explained what it's asking and where to start.", { actions: [["Show me", () => openPanel(), "secondary"]] });
           showHelp(r.help);
         }, 500);
       } else if (expr === "cry") {
@@ -258,18 +259,26 @@ $("#retry").addEventListener("click", () => { result.innerHTML = ""; });
 $("#move-on").addEventListener("click", async () => { await api("/api/move-on", { item_id: page.item.id }); location.reload(); });
 const skip = $("#skip");
 if (skip) skip.addEventListener("click", async () => {
-  if (!confirm(`Skip this question for ${page.skip_cost} coins? It counts toward the module but never as correct.`)) return;
+  if (!confirm(`Skip this question for ${page.skip_cost} coins?`)) return;
   try { await api("/api/skip", { item_id: page.item.id, seconds: (performance.now() - started) / 1000 }); location.reload(); }
   catch (e) { feedback(false, `You need ${page.skip_cost} coins to skip.`); comp.setExpression("hungry"); }
 });
 
 let effortAsked = false;
 function askEffort() {
-  if (effortAsked || !page.in_study) return; effortAsked = true;   // a one-tap rating, only for study participants
+  if (effortAsked || !page.ask_checkin) return; effortAsked = true;   // two one-tap questions, once a session
   const wrap = document.createElement("div"); wrap.className = "effort";
   wrap.innerHTML = '<span id="cl-label">How much mental effort did that take? (1 = very, very low, 9 = very, very high)</span> ';
   for (let v = 1; v <= 9; v++) { const b = document.createElement("button"); b.className = "btn secondary sm"; b.textContent = v; b.setAttribute("aria-describedby", "cl-label");
     b.onclick = () => { event("cognitive_load", { value: v }); flush(); wrap.textContent = "Thanks."; }; wrap.appendChild(b); }
+  result.appendChild(wrap);
+  askExternalAi();
+}
+function askExternalAi() {   // once a session
+  const wrap = document.createElement("div"); wrap.className = "effort words";
+  wrap.innerHTML = '<span id="ext-label">Did you use another AI tool on any of today\'s questions?</span> ';
+  ["No", "A little", "A lot"].forEach((label, v) => { const b = document.createElement("button"); b.className = "btn secondary sm"; b.textContent = label; b.setAttribute("aria-describedby", "ext-label");
+    b.onclick = () => { event("external_ai", { value: v }); flush(); wrap.textContent = "Thanks."; }; wrap.appendChild(b); });
   result.appendChild(wrap);
 }
 

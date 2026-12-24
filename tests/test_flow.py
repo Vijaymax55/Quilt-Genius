@@ -33,6 +33,10 @@ def test_signup_to_first_question_no_dead_end(db):
     l = db.scalar(select(Learner).where(Learner.email == "new@test.quilt"))
     db.refresh(l)
     assert (l.first_name, l.last_name, l.arm, l.entry_module, l.consent_version) == ("Asha", "Rao", "B", "M0", None)
+    from app.research.instruments import BACKGROUND
+    assert "About you" in c.get("/learn").text                      # one short step about the learner comes first
+    r = c.post("/background", data={q["key"]: q["options"][0][0] for q in BACKGROUND})
+    assert "Where shall we start?" in r.text and "/assess/pretest" in r.text
     r = c.get("/learn")
     assert r.status_code == 200 and "Check" in r.text and "Module 1 of 11" in r.text and 'class="pet-lane"' in r.text
 
@@ -251,17 +255,17 @@ def test_no_research_wording_in_the_product_but_clicks_are_recorded():
     for p in ("/me", "/map", "/learn", "/pet", "/settings"):     # a product: nothing invites or mentions a study
         t = c.get(p).text.lower()
         assert 'id="study-invite"' not in t and "research study" not in t, p
-    assert c.get("/assess/home", follow_redirects=False).headers["location"] == "/me"   # no study, no check-ins
+    from app.research.instruments import BACKGROUND
+    c.post("/background", data={q["key"]: q["options"][0][0] for q in BACKGROUND})
+    privacy = c.get("/privacy").text
+    assert "everyone who uses Quilt" in privacy and "link this data to your name" in privacy   # said plainly in one place
+    assert "/privacy" in TestClient(app).get("/signup").text
     assert c.post("/api/track", headers=H, json={"events": [{"type": "click", "path": "/map", "target": "a Learn"}]}).json()["accepted"] == 1
     with SessionLocal() as s:
         l = s.scalar(select(Learner).where(Learner.email == "opt@test.quilt"))
         from app.core.models import TelemetryEvent
         assert s.query(TelemetryEvent).filter(TelemetryEvent.learner_id == l.id, TelemetryEvent.type == "ui_click").count() == 1
-    assert "Tick the box" in c.post("/study/join", data={}).text
-    c.post("/study/join", data={"agree": "yes"})
-    with SessionLocal() as s:
-        l = s.scalar(select(Learner).where(Learner.email == "opt@test.quilt"))
-        assert l.research_choice == "joined" and l.consent_version
+    assert c.get("/study", follow_redirects=False).headers["location"] == "/privacy"
     c.post("/study/leave")
     with SessionLocal() as s:
         l = s.scalar(select(Learner).where(Learner.email == "opt@test.quilt"))
@@ -269,18 +273,53 @@ def test_no_research_wording_in_the_product_but_clicks_are_recorded():
     assert c.get("/learn").status_code == 200
 
 
-def test_help_never_gives_the_exact_answer():
+def test_help_has_three_steps_and_the_answer_comes_only_in_words():
+    from app.ai import llm
     from app.learning import fading
     c = get_content()
-    for it in c.items.values():
-        if not it.get("worked_example"):
-            continue
-        for tier in (1, 2, 3):
-            served = []
-            for _ in range(4):
-                p = fading.build(it, tier, pet="Pip", served=served)
-                if not p:
-                    break
-                if p["kind"] != "question":
-                    assert not fading.leaks(it, p["text"]), (it["id"], tier, p["kind"])
-                served.append(p["kind"])
+    for it in (i for tp in c.topics for i in c.practice_items(tp)):
+        one, two, three = (fading.build(it, n, pet="Pip") for n in (1, 2, 3))
+        assert [x["kind"] for x in (one, two, three)] == fading.STEPS
+        assert not fading.leaks(it, one["text"]) and not fading.leaks(it, two["text"]), it["id"]
+        assert three["text"].strip() and "```" not in three["text"]
+        if it["type"] in ("write_code", "fix_defect"):
+            told = re.sub(r'"[^"]*"', "", three["text"])                      # quoted text from the task is fine
+            assert not re.search(r"\w\(|\s=\s|==", told), (it["id"], told)    # nothing to copy into the editor
+        elif it["type"] == "predict_output":
+            assert all(ln in three["text"] for ln in it["answer"].splitlines()), it["id"]
+    assert fading.step_for(0) == 1 and fading.step_for(1) == 2 and fading.step_for(2) == 3 and fading.step_for(9) == 3
+    assert llm.has_code("total = 1")
+
+
+def test_the_pet_never_writes_new_code_but_may_point_at_code_on_screen():
+    from app.ai.llm import on_screen, validate
+    it = get_content().items["m3.while.05"]
+    for bad in ("Check `stock >= 3` each time.", "keep going until stock < 3", "Use `while stock`:\n    stop", "orders = orders + 1"):
+        assert validate(bad, it["solution"], on_screen(it)), bad
+    mine = {**it, "learner_code": "while stock > 3:"}
+    assert validate("Look at `stock > 3` again: what happens at exactly 3?", it["solution"], on_screen(mine)) is None   # their own code
+    for ok in ("Keep going while there are at least 3 left.", "Look at `stock = 10` first.", "Try `len()` or `.append()`.", "`orders` counts them."):
+        assert validate(ok, it["solution"], on_screen(it)) is None, ok
+
+
+def test_a_slow_model_never_keeps_the_learner_waiting(db, monkeypatch):
+    from app.ai import llm
+    from app.core.config import settings
+    waits = []
+
+    def slow(msgs, **kw):
+        waits.append(kw["timeout"])
+        raise llm.LLMUnavailable("timeout")
+    monkeypatch.setattr(llm, "_call", slow)
+    learner = db.get(Learner, make_learner("B"))
+    out = llm.chat(db, learner, get_content().items["m3.while.05"], 1, "why?", [], "Pip", "ready step")
+    assert out["text"] == "ready step" and out["source"] == "fallback" and len(waits) == 1 and waits[0] <= settings.chat_wait <= 15
+
+
+def test_the_pet_sees_the_learners_answer_and_the_correct_notes():
+    from app.ai.llm import _chat_messages
+    it = get_content().items["m3.while.05"]
+    msgs = _chat_messages({**it, "learner_code": "while stock > 3:"}, 1, "why is it wrong?", [], "Pip")
+    assert "while stock > 3:" in msgs[1]["content"] and it["hints"]["conceptual"] in msgs[0]["content"]
+    assert "stock >= 3" not in msgs[0]["content"] + msgs[1]["content"]          # the answer itself is not handed over early
+    assert "have not written an answer yet" in _chat_messages(it, 1, "help me", [], "Pip")[0]["content"]

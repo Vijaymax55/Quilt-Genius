@@ -1,0 +1,25 @@
+id: m3.while.04
+type: choose_shape
+module: M3
+topic: m3_while
+difficulty: 1
+prompt: You want to keep asking for a password until the right one is typed. Which loop fits?
+choices:
+- A for loop
+- A while loop
+answer: 1
+rubric: solo_justification
+model_answer: 'A while loop, because you do not know in advance how many tries it will take: it repeats until the
+  right password is typed.'
+hints:
+  conceptual: One loop goes through a known set of items; the other repeats until something changes.
+  locational: Do you know in advance how many tries it will take?
+  specific: The number of tries is unknown, so the loop has to depend on a test.
+questions:
+- ask: Do you know how many tries it will take?
+  accept:
+  - 'no'
+worked_example:
+  steps:
+  - code: 'while guess != secret:'
+    explain: Repeats for as long as the guess is wrong.

@@ -1,0 +1,24 @@
+id: m1.input.05
+type: predict_output
+module: M1
+topic: m1_input
+difficulty: 2
+prompt: The person types `21`. What does this print?
+code: |
+  age = input()
+  print(age * 2)
+answer: '2121'
+hints:
+  conceptual: input() always gives text, even when digits are typed.
+  locational: Is age a number or text on line 2?
+  specific: Text multiplied by 2 is the same text written twice.
+questions:
+- ask: Is age text or a number?
+  accept:
+  - text
+  - str
+  - string
+worked_example:
+  steps:
+  - code: age * 2
+    explain: age is text, so it is repeated.

@@ -1,0 +1,1 @@
+`input()` shows a question and hands back what the person types, always as text. Turn it into a number with `int()` or `float()` before doing sums. `print()` shows results; commas inside it put a space between the pieces.

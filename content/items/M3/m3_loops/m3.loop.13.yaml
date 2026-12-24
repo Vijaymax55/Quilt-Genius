@@ -1,0 +1,38 @@
+id: m3.loop.13
+type: write_code
+module: M3
+topic: m3_loops
+difficulty: 2
+prompt: '`prices` is a list of numbers. Count in `high` how many are above 100.'
+starter: |
+  # prices is already defined
+  high = 0
+solution: |
+  high = 0
+  for price in prices:
+      if price > 100:
+          high = high + 1
+tests:
+- name: t1
+  description: two of [50, 150, 200] are above 100
+  setup: prices = [50, 150, 200]
+  check: high
+  expect: 2
+- name: t2
+  description: exactly 100 does not count
+  setup: prices = [100, 20]
+  check: high
+  expect: 0
+hints:
+  conceptual: Start a counter at 0 and look at each price in turn.
+  locational: Inside the loop you need a test.
+  specific: When a price is above 100, add one to high.
+questions:
+- ask: What should high start at?
+  accept:
+  - '0'
+  - zero
+worked_example:
+  steps:
+  - code: 'for price in prices:'
+    explain: Looks at one price at a time.

@@ -1,0 +1,45 @@
+id: m1.input.07
+type: fix_defect
+module: M1
+topic: m1_input
+difficulty: 2
+prompt: This asks for two amounts and should print their sum. Typing 20 and 5 prints 205 instead of 25. Fix it.
+starter: |
+  a = input("First amount: ")
+  b = input("Second amount: ")
+  print(a + b)
+solution: |
+  a = int(input("First amount: "))
+  b = int(input("Second amount: "))
+  print(a + b)
+tests:
+- name: t1
+  description: 20 and 5 print 25
+  setup: ''
+  check: __stdout__.strip()
+  expect: '25'
+  inputs:
+  - '20'
+  - '5'
+- name: t2
+  description: 1 and 2 print 3
+  setup: ''
+  check: __stdout__.strip()
+  expect: '3'
+  inputs:
+  - '1'
+  - '2'
+hints:
+  conceptual: Text plus text joins the characters.
+  locational: Both amounts arrive from input() as text.
+  specific: Convert each amount to a whole number before adding.
+questions:
+- ask: What type does input() give?
+  accept:
+  - text
+  - str
+  - string
+worked_example:
+  steps:
+  - code: int(input())
+    explain: Convert as soon as it is typed.

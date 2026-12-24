@@ -398,18 +398,20 @@ def test_progress_dashboard_today_activity_and_milestones():
         assert ms["first"]["earned"] and not ms["streak5"]["earned"] and ms["streak5"]["have"] == 1
 
 
-def test_prepared_nudge_is_instant_and_only_for_generic_requests():
+def test_im_stuck_is_answered_at_once_without_a_model():
     from app.ai import llm
-    from app.core.models import JudgeCache
+    from app.core.models import LLMCall
     assert llm.is_stuck_message("I'm stuck") and llm.is_stuck_message("help!") and llm.is_stuck_message(llm.STUCK_MESSAGE)
     assert not llm.is_stuck_message("why does line 3 join the text instead of adding?")
+    lid = make_learner("B")
+    c = client_for(lid)
+    c.get("/learn")
     with SessionLocal() as db:
-        db.merge(JudgeCache(cache_key=llm._prepared_key("m1.var.01", 3), response_json={"text": "Look at what line 2 copies."},
-                            model="test"))
-        db.commit()
-        out = llm.chat(db, None, {"id": "m1.var.01", "prompt": "p"}, 3, "I'm stuck", [], "Pip", "fallback")
-        assert out["text"] == "Look at what line 2 copies." and out.get("prepared")
-        assert llm.chat(db, None, {"id": "m1.var.01", "prompt": "p"}, 5, "I'm stuck", [], "Pip", "fallback")["text"] == "fallback"
+        iid = db.get(Learner, lid).current_item_id.split(":")[1]
+    steps = [c.post("/api/chat", headers=H, json={"item_id": iid, "message": "help"}).json()["step"] for _ in range(4)]
+    assert steps == [1, 2, 3, 3]
+    with SessionLocal() as db:
+        assert not db.query(LLMCall).filter(LLMCall.learner_id == lid).count()
 
 
 def test_failed_gate_rotates_to_a_different_variant():

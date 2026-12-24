@@ -1,0 +1,27 @@
+id: m3.while.08
+type: find_defect
+module: M3
+topic: m3_while
+difficulty: 3
+prompt: This should stop near 10, but it never prints anything. Which line causes the problem, and why?
+code: |
+  n = 1
+  while n != 10:
+      n = n + 2
+  print(n)
+defect_line: 2
+rubric: solo_reason
+model_answer: Line 2 never becomes false because n goes 1, 3, 5, 7, 9, 11 and skips 10, so n is always different
+  from 10; testing that n is below 10 would stop it.
+hints:
+  conceptual: A loop only stops when its test becomes false.
+  locational: 'Write down the values of n: 1, 3, 5 and so on.'
+  specific: Does n ever equal 10 exactly?
+questions:
+- ask: Does n ever equal 10?
+  accept:
+  - 'no'
+worked_example:
+  steps:
+  - code: 'while n < 10:'
+    explain: Also stops when n jumps past 10.

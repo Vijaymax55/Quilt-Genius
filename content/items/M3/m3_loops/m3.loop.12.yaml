@@ -1,0 +1,28 @@
+id: m3.loop.12
+type: predict_output
+module: M3
+topic: m3_loops
+difficulty: 2
+prompt: What does this print?
+code: |
+  total = 0
+  for n in [4, 7, 2]:
+      total = total + n
+      print(total)
+answer: |-
+  4
+  11
+  13
+hints:
+  conceptual: A running total changes on every pass.
+  locational: The print is indented, so it runs once for each number.
+  specific: Write down total after adding each number in turn.
+questions:
+- ask: How many lines are printed?
+  accept:
+  - '3'
+  - three
+worked_example:
+  steps:
+  - code: total = total + n
+    explain: Adds the current number to the total so far.

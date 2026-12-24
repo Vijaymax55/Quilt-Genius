@@ -1,0 +1,20 @@
+{% extends "layout.html" %}
+{% from "partials/back.html" import back %}
+{% block title %}About you{% endblock %}
+{% block main %}
+<div class="narrow" style="padding-top:28px">
+  {% if not starting %}{{ back("/assess/home", "Skill checks") }}{% endif %}
+  <h1>About you</h1>
+  <p class="muted">Eleven quick questions, so your learning fits you. Choose "Prefer not to say" for any you'd rather skip.</p>
+  {% if error %}<div class="error" role="alert">{{ error }}</div>{% endif %}
+  <form method="post" action="/background" class="card">
+    {% for q in questions %}<fieldset><legend id="lg-{{ q.key }}">{{ q.text }}</legend>
+      <select name="{{ q.key }}" aria-labelledby="lg-{{ q.key }}" required>
+        <option value="">Choose one</option>
+        {% for value, label in q.options %}<option value="{{ value }}"{% if answers.get(q.key) == value %} selected{% endif %}>{{ label }}</option>{% endfor %}
+        <option value="no_answer"{% if answers.get(q.key) == "no_answer" %} selected{% endif %}>Prefer not to say</option>
+      </select></fieldset>{% endfor %}
+    <button class="btn" type="submit">{{ "Continue" if starting else "Save" }}</button>
+  </form>
+</div>
+{% endblock %}

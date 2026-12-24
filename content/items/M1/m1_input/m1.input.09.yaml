@@ -1,0 +1,27 @@
+id: m1.input.09
+type: trace_state
+module: M1
+topic: m1_input
+difficulty: 2
+prompt: The person types `Ada`, then `Lovelace`. Fill in the values after the last line has run.
+code: |
+  first = input()
+  last = input()
+  full = f"{last}, {first}"
+trace:
+  after_line: 3
+  vars:
+    first: '''Ada'''
+    full: '''Lovelace, Ada'''
+hints:
+  conceptual: Each input() reads the next thing typed.
+  locational: The first reply goes into first, the second into last.
+  specific: The f-string puts last, then a comma and a space, then first.
+questions:
+- ask: Which name is stored in last?
+  accept:
+  - lovelace
+worked_example:
+  steps:
+  - code: f"{last}, {first}"
+    explain: Fills each name into the text.

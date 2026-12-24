@@ -1,0 +1,29 @@
+id: m1.input.cg
+type: explain_plain
+module: M1
+topic: m1_input
+difficulty: 2
+comprehension_gate: true
+prompt: Explain what this program does for the person using it, and why float() is needed.
+code: |
+  hours = float(input("Hours worked: "))
+  pay = hours * 12
+  print("You earned", pay)
+rubric: solo_explain
+model_answer: It asks how many hours someone worked and tells them what they earned at 12 an hour; float() is needed
+  because input() gives text, which must become a number before it can be multiplied.
+hints:
+  conceptual: Say what the code is for, not what each line does word by word.
+  locational: 'Start from the last line: what is the result used for?'
+  specific: 'Connect the lines: how does each one contribute to the final result?'
+questions:
+- ask: What does the last line show?
+  accept:
+  - earned
+  - pay
+  - total
+  - amount
+worked_example:
+  steps:
+  - code: hours = float(input(...))
+    explain: Begin with the purpose, then say how the lines combine to achieve it.

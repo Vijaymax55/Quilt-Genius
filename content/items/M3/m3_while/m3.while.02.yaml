@@ -1,0 +1,24 @@
+id: m3.while.02
+type: predict_output
+module: M3
+topic: m3_while
+difficulty: 1
+prompt: What does this print?
+code: |
+  count = 0
+  while count < 3:
+      count = count + 1
+  print(count)
+answer: '3'
+hints:
+  conceptual: The loop keeps going while count is below 3.
+  locational: The print is not indented, so it runs once, after the loop.
+  specific: The loop stops at the first value of count that is not below 3.
+questions:
+- ask: Is the print inside the loop?
+  accept:
+  - 'no'
+worked_example:
+  steps:
+  - code: 'while count < 3:'
+    explain: Repeats until count is no longer below 3.

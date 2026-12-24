@@ -1,7 +1,7 @@
 <p align="center"><img src="assets/brand/quilt-lockup.png" alt="Quilt" width="360"></p>
 
 <p align="center"><b>A modern way to learn Python for all your basic needs.</b><br>
-Bite-sized challenges, a companion who nudges instead of telling, and help that fades as you get stronger.</p>
+Bite-sized challenges, a companion who explains a little more each time you ask, and questions that match your level.</p>
 
 ---
 
@@ -29,7 +29,7 @@ make run        # http://127.0.0.1:8765
 ```
 
 **AI marking and the companion chat** run on a small local model by default (`QUILT_LLM_PROVIDER=local`, through
-[Ollama](https://ollama.com); install it, then `ollama pull granite4.2:8b`). Nothing leaves the machine and no key is needed.
+[Ollama](https://ollama.com); install it, then `ollama pull qwen3.5:9b`). Nothing leaves the machine and no key is needed.
 On a server you can switch to the hosted API: set `QUILT_LLM_PROVIDER=openai` and put the key in `OPENAI_API_KEY` in `.env`,
 the one place it lives. Learners never see which provider is in use. If no model can be reached, Quilt keeps working with
 authored hints and a built-in marker.
@@ -42,7 +42,7 @@ authored hints and a built-in marker.
 | `make check-content` | Validate every question: reference solutions pass, no hint gives the answer away |
 | `python scripts/simulate_cohort.py` | End-to-end run of simulated learners against a running server |
 | `make pets` | Re-render the companion thumbnails from the 3D engine (server running; Node + Chrome) |
-| `make export` | Research export (study participants only) to `exports/<date>/` |
+| `make export` | CSV export to `exports/<date>/`: a per-learner summary, a per-topic summary, every record behind them, and a data dictionary. Everyone except closed and test accounts; names and emails are in `learner_contact.csv` only |
 | `make editor` | Rebuild the bundled code editor (needs Node; rarely needed) |
 
 ## Documentation
@@ -55,4 +55,4 @@ authored hints and a built-in marker.
 ## Security
 
 Secrets live only in `.env` (gitignored). An API key, when one is used, stays server-side and never reaches the browser.
-The research export never includes names, emails, passwords or IP addresses.
+The export keeps names and emails in one separate file (`learner_contact.csv`), linked by `pseudo_id`. Passwords and IP addresses are never exported.

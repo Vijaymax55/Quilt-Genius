@@ -1,0 +1,10 @@
+{% extends "layout.html" %}
+{% block title %}Where to start{% endblock %}
+{% block main %}
+<div class="narrow" style="padding-top:48px;max-width:560px;text-align:center">
+  <div style="display:flex;justify-content:center">{{ pet_img(pet.species, "think", 140) }}</div>
+  <h1>Where shall we start?</h1>
+  <p class="muted">Try {{ n }} short questions so {{ pet.name }} can find the right place for you. Leave blank anything you don't know. New to Python? You can start from the very beginning.</p>
+  <p style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap"><a class="btn" href="/assess/pretest">Find my starting point</a><a class="btn secondary" href="/learn">Start from the beginning</a></p>
+</div>
+{% endblock %}

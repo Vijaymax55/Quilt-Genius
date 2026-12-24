@@ -1,0 +1,24 @@
+id: m1.input.06
+type: predict_output
+module: M1
+topic: m1_input
+difficulty: 2
+prompt: The person types `40`. What does this print?
+code: |
+  age = int(input())
+  print("Next year:", age + 1)
+answer: 'Next year: 41'
+hints:
+  conceptual: int() turns typed text into a whole number.
+  locational: Line 1 converts before storing.
+  specific: age is a real number here, so adding works as in arithmetic.
+questions:
+- ask: Is age a number here?
+  accept:
+  - 'yes'
+  - number
+  - int
+worked_example:
+  steps:
+  - code: int(input())
+    explain: Read the text, then convert it.

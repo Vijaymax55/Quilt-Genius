@@ -8,6 +8,7 @@ Pure standard library; must stay compatible with Pyodide's CPython.
 A test is a dict:
   name         short id
   description  plain-language statement of what the check expects
+  inputs       what the person "types", in order, when the code calls input() (optional)
   setup        code run before the learner's code (defines inputs, writes files)
   check        expression evaluated after the learner's code; `__stdout__` holds printed output
   expect       the expected value (JSON)
@@ -73,6 +74,17 @@ def _no_input(*_a, **_k):
     raise RuntimeError("input() is not used in these problems: the data is already defined for you")
 
 
+def _typed(lines):
+    """input() for tests that say what the person types. The question is not added to the printed output."""
+    waiting = list(lines)
+
+    def _input(prompt=""):
+        if not waiting:
+            raise RuntimeError("your code asked for more input than was typed")
+        return str(waiting.pop(0))
+    return _input
+
+
 def _arm_timer(seconds):
     if not seconds:
         return False
@@ -110,7 +122,7 @@ def run_tests(code, tests, per_test_timeout=None):
 
     results = []
     for t in tests:
-        ns = {"__name__": "__main__", "input": _no_input}
+        ns = {"__name__": "__main__", "input": _typed(t["inputs"]) if t.get("inputs") else _no_input}
         out = io.StringIO()
         res = {"name": t["name"], "description": t.get("description", ""), "passed": False,
                "kind": "value", "expected": repr(t.get("expect")), "got": None,

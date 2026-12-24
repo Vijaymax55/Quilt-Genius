@@ -3,8 +3,8 @@
 # item_floor: minimum practice items before the module gate (pool stays open beyond it).
 # item_target: authoring target of practice items for a topic (minimum 10; 12 for M6 and M9).
 # gate_variants: distinct gate items a module needs, so a learner who fails a gate never sees the same gate item again.
-version: "3.0.0"
-item_floor: 10
+version: "3.1.0"
+item_floor: 9
 chapters:
   - id: C1
     title: Foundations
@@ -31,6 +31,7 @@ chapters:
           - {id: m1_variables, title: Variables and assignment, item_target: 11}
           - {id: m1_types, title: Types and conversion, item_target: 11}
           - {id: m1_strings, title: Strings and f-strings, item_target: 11}
+          - {id: m1_input, title: Input and output, item_target: 11}
       - id: M2
         title: Collections
         entry_tier: 2
@@ -57,7 +58,8 @@ chapters:
         topics:
           - {id: m3_conditionals, title: Conditionals, item_target: 11}
           - {id: m3_truthiness, title: Truthiness and logic, item_target: 11}
-          - {id: m3_loops, title: Loops, item_target: 11}
+          - {id: m3_loops, title: For loops, item_target: 11}
+          - {id: m3_while, title: While loops, item_target: 11}
           - {id: m3_nesting, title: Nesting and tracing, item_target: 11}
       - id: M4
         title: Functions

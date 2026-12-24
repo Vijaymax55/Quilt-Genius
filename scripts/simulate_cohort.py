@@ -2,7 +2,7 @@
 
   python scripts/simulate_cohort.py [base_url=http://127.0.0.1:8765] [learners=4]
 
-Every simulated learner: signs up (name, email, password) -> picks and names a companion -> joins the optional study ->
+Every simulated learner: signs up (name, email, password) -> picks and names a companion -> answers the background questions ->
 every module with practice (some wrong answers, help requests, diagnostic answers, a skip) -> every module gate ->
 capstone build + automated defence -> both post-tests -> closing questionnaire -> delayed test (due date moved
 forward in the DB) -> RGI. Then: arm-integrity check, export, replay. Exits non-zero on the first failure.
@@ -90,9 +90,9 @@ def run_learner(base: str, n: int, rng: random.Random) -> dict:
     sp = rng.choice(C.pets)["id"]
     r = c.post("/welcome", data={"species": sp, "name": f"Sim{n}"})
     check(f"Meet Sim{n}" in r.text, "meet screen missing")
-    check('id="study-invite"' in c.get("/map").text, "research invitation missing")
-    r = c.post("/study/join", data={"agree": "yes"})  # simulated learners take part, so the check-ins are exercised
-    check("Thank you for taking part" in r.text, "joining the study failed")
+    from app.research.instruments import BACKGROUND
+    r = c.post("/background", data={q["key"]: rng.choice(q["options"])[0] for q in BACKGROUND})
+    check("Where shall we start?" in r.text, "starting-point choice missing")
     stats = {"items": 0, "wrong": 0, "help": 0, "skips": 0, "gates": 0}
     # learning loop until the programme ends
     for step in range(3000):
@@ -212,7 +212,7 @@ def main() -> int:
     check(not v, f"integrity violations: {v[:5]}")
     import tempfile
     from scripts.export import export
-    counts = export(Path(tempfile.mkdtemp(prefix="quilt-sim-export-")))
+    counts = export(Path(tempfile.mkdtemp(prefix="quilt-sim-export-")), include_test=True)
     check(counts["attempt"] > 0 and counts["assistance_event"] > 0, f"export empty {counts}")
     from app.core.models import LearnSession
     from scripts.replay import reconstruct

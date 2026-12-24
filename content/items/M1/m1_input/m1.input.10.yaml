@@ -1,0 +1,34 @@
+id: m1.input.10
+type: find_defect
+module: M1
+topic: m1_input
+difficulty: 3
+prompt: The person types `15` and the program stops with an error. Which line fails, and why?
+code: |
+  rate = input("Rate: ")
+  hours = 8
+  pay = rate * hours
+  bonus = pay + 100
+  print(bonus)
+traceback: |
+  Traceback (most recent call last):
+    ...
+  TypeError: can only concatenate str (not "int") to str
+defect_line: 4
+rubric: solo_reason
+model_answer: 'Line 4 fails because pay is text, not a number: rate came from input() as text and was never converted,
+  so adding the number 100 to it breaks.'
+hints:
+  conceptual: Follow the type of each value, not just its name.
+  locational: rate comes straight from input().
+  specific: 'Line 3 does not fail: text times 8 repeats the text. Look at what happens next.'
+questions:
+- ask: Is rate text or a number?
+  accept:
+  - text
+  - str
+  - string
+worked_example:
+  steps:
+  - code: pay = rate * hours
+    explain: rate is text, so pay is text too.

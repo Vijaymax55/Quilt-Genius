@@ -1,7 +1,7 @@
 id: m3.loop.11
 type: find_defect
 module: M3
-topic: m3_loops
+topic: m3_while
 difficulty: 2
 prompt: This never prints 'finished'. Which line starts the problem, and why?
 code: |

@@ -18,30 +18,30 @@ from app.research.scheduling import integrity_violations
 from conftest import H, ROOT, answer, client_for, current, make_learner, right_answer, serve
 
 
-def _strip_panel(html: str) -> str:
-    html = re.sub(r'<aside class="panel".*?</aside>', "", html, flags=re.S)
-    return html
-
-
-def test_arm_a_and_b_pages_differ_only_in_assistance_panel():
+def test_every_learner_sees_the_same_page():
     a, b = make_learner("A", "cat", "Pip"), make_learner("B", "cat", "Pip")
-    ca, cb = client_for(a), client_for(b)
-    ha, hb = ca.get("/learn").text, cb.get("/learn").text
-    assert current(a)[1] == current(b)[1]
-    assert ha != hb                                     # the panel content differs (tier framing)...
-    assert _strip_panel(ha) == _strip_panel(hb)         # ...and nothing else does
+    with SessionLocal() as db:
+        for lid in (a, b):
+            db.get(Learner, lid).current_item_id = "practice:m0.interp.01"
+        db.commit()
+    ha, hb = client_for(a).get("/learn").text, client_for(b).get("/learn").text
+    assert ha == hb
 
 
 def test_assistance_identical_across_species_apart_from_name():
     it = get_content().items["m1.var.02"]
-    for tier in (1, 2, 3, 4, 5):
+    for step in (1, 2, 3):
         outs = []
         for name in ("Pip", "Juniper"):
-            o = build(it, tier, pet=name, served=[])
+            o = build(it, step, pet=name)
             outs.append(repr(o).replace(name, "{pet}"))
         assert outs[0] == outs[1]
     la, lb = make_learner("B", "cat", "Pip"), make_learner("B", "bot", "Pip")
     ca, cb = client_for(la), client_for(lb)
+    with SessionLocal() as db:
+        for lid in (la, lb):
+            db.get(Learner, lid).current_item_id = "practice:m0.interp.01"
+        db.commit()
     ca.get("/learn"), cb.get("/learn")
     ra = ca.post("/api/assist", headers=H, json={"item_id": current(la)[1]}).json()
     rb = cb.post("/api/assist", headers=H, json={"item_id": current(lb)[1]}).json()
@@ -56,7 +56,8 @@ def _simulate(lid, n=40, wrong_every=3):
         if it is None:
             break  # reached a module whose content is still being written
         if ctx in ("practice", "interleave", "warmup") and i % 2 == 0:
-            r = c.post("/api/assist", headers=H, json={"item_id": it["id"]}).json()
+            c.post("/api/assist", headers=H, json={"item_id": it["id"]})
+            r = c.post("/api/assist", headers=H, json={"item_id": it["id"]}).json()   # the second step asks a question
             if r.get("question"):
                 q = it["questions"][r["question"]["index"]]
                 c.post("/api/question", headers=H, json={"item_id": it["id"], "index": r["question"]["index"], "answer": q["accept"][0]})
@@ -162,12 +163,12 @@ def test_assistant_cannot_write_into_editor():
     assert 'oncopy="return false"' in html
 
 
-def test_validator_rejects_code_at_tier3_plus_and_falls_back(monkeypatch):
-    assert llm.validate("Look at line 3: what is total?", 3, "total = a * b") is None
+def test_validator_rejects_code_at_every_step_and_falls_back(monkeypatch):
+    assert llm.validate("Look at line 3: what is total?", "total = a * b") is None
     for bad in ("Try `total = price * qty`", "```python\nprint(1)\n```", "    for x in items:", "Use print(total)"):
-        assert llm.validate(bad, 3, "") is not None
-    assert llm.validate("the line total equals price times quantity", 4, "total = price * quantity") is None
-    assert llm.validate("write total = price * quantity", 1, "total = price * quantity") == "reveals_solution"
+        assert llm.validate(bad, "") is not None
+    assert llm.validate("the line total equals price times quantity", "total = price * quantity") is None
+    assert llm.validate("write total = price * quantity", "total = price * quantity") == "reveals_solution"
 
     calls = []
 
@@ -190,7 +191,7 @@ def test_degrades_to_authored_hints_when_api_down():
     c = client_for(lid)
     ctx, it = serve(c, lid)
     r = c.post("/api/chat", headers=H, json={"item_id": it["id"], "message": "what now?"}).json()
-    assert r["source"] == "fallback" and r["text"] in (it["hints"]["conceptual"], it["hints"]["locational"], it["hints"]["specific"])
+    assert r["source"] == "fallback" and r["text"] == build(it, 1)["text"] and r["step"] == 1
     with SessionLocal() as db:
         ev = db.get(AssistanceEvent, r["event_id"])
         assert ev.source == "fallback" and ev.assistance_kind == "llm_chat"
@@ -277,7 +278,7 @@ def test_export_and_replay(tmp_path):
     lid = make_learner("B")
     c = _simulate(lid, 12)
     from scripts.export import export
-    counts = export(tmp_path)
+    counts = export(tmp_path, include_test=True)
     for name in ("learner", "attempt", "assistance_event", "tier_transition", "spacing_review", "data_dictionary"):
         assert (tmp_path / f"{name}.csv").exists()
     text = (tmp_path / "attempt.csv").read_text()

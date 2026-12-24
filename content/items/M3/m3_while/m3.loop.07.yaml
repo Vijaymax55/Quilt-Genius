@@ -1,7 +1,7 @@
 id: m3.loop.07
 type: trace_state
 module: M3
-topic: m3_loops
+topic: m3_while
 difficulty: 2
 prompt: Fill in the values after the last line has run.
 code: |

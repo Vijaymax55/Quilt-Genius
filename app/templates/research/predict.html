@@ -1,0 +1,15 @@
+{% extends "layout.html" %}
+{% block title %}{{ title }}{% endblock %}
+{% block main %}
+<div class="narrow" style="padding-top:28px">
+  <h1>{{ title }}</h1>
+  <form method="post" action="/assess/{{ kind }}/predict" class="card">
+    <input type="hidden" name="moment" value="{{ moment }}">
+    <fieldset><legend id="lg-predict">{% if moment == "before" %}There are {{ n }} questions, with no help. How many do you think you'll get right?{% else %}Now that you've finished: how many of the {{ n }} do you think you got right?{% endif %}</legend>
+      <div class="likert" role="radiogroup" aria-labelledby="lg-predict">
+        {% for v in range(0, n + 1) %}<label><input type="radio" name="value" value="{{ v }}" required> {{ v }}</label>{% endfor %}
+      </div></fieldset>
+    <button class="btn" type="submit">{% if moment == "before" %}Start{% else %}Finish{% endif %}</button>
+  </form>
+</div>
+{% endblock %}

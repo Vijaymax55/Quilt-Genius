@@ -1,7 +1,7 @@
 id: m3.loop.10
 type: write_code
 module: M3
-topic: m3_loops
+topic: m3_while
 difficulty: 2
 prompt: '`balance` starts at 1000 and grows by 5% a year. Set `years` to how many years it takes to reach 2000 or
   more.'

@@ -118,6 +118,90 @@ def delayed_available(db: Session, learner: Learner) -> bool:
     return bool(e and e.delayed_due_at and now() >= e.delayed_due_at and not done(db, learner, "delayed"))
 
 
+# ---------------------------------------------------------------- background ---
+
+def _q(key: str, text: str, *options: tuple[str, str]) -> dict:
+    return {"key": key, "text": text, "options": options}
+
+
+BACKGROUND = [
+    _q("age_band", "Your age", ("18-24", "18 to 24"), ("25-34", "25 to 34"), ("35-44", "35 to 44"), ("45-54", "45 to 54"), ("55+", "55 or over")),
+    _q("gender", "Your gender", ("woman", "Woman"), ("man", "Man"), ("another", "Another gender")),
+    _q("education", "Highest education completed", ("school", "School"), ("bachelor", "Bachelor's degree"), ("master", "Master's degree"),
+       ("doctorate", "Doctorate"), ("other", "Something else")),
+    _q("employed", "Are you currently employed?", ("yes", "Yes"), ("no", "No")),
+    _q("role", "Which is closest to your work?", ("analysis", "Research or analysis"), ("operations", "Operations or administration"),
+       ("finance", "Finance or economics"), ("policy", "Policy or programme work"), ("education", "Education"), ("health", "Health"),
+       ("software", "Software development"), ("other", "Something else")),
+    _q("years_experience", "Years of work experience", ("0-2", "0 to 2"), ("3-5", "3 to 5"), ("6-10", "6 to 10"), ("11+", "11 or more")),
+    _q("prior_programming", "Programming before Quilt", ("none", "None"), ("tutorial", "I've followed a tutorial"),
+       ("some", "I've written small programs"), ("regular", "I program regularly")),
+    _q("lines_written", "Lines of code you've written, in any language", ("0", "None"), ("1-199", "Fewer than 200"), ("200+", "200 or more")),
+    _q("cs_degree", "Do you have a computer science degree?", ("yes", "Yes"), ("no", "No")),
+    _q("ai_use_frequency", "How often do you use AI tools?", ("never", "Never"), ("monthly", "A few times a month"),
+       ("weekly", "A few times a week"), ("daily", "Most days")),
+    _q("hours_per_week", "Hours a week you can give to learning", ("0-2", "Up to 2"), ("3-5", "3 to 5"), ("6+", "6 or more")),
+]
+
+
+def save_background(learner: Learner, form: dict) -> bool:
+    """All questions must be answered ("Prefer not to say" counts). Returns False and saves nothing otherwise."""
+    answers = {}
+    for q in BACKGROUND:
+        v = form.get(q["key"])
+        if v != "no_answer" and v not in {o[0] for o in q["options"]}:
+            return False
+        answers[q["key"]] = v
+    learner.profile_json = {**(learner.profile_json or {}), **answers}
+    return True
+
+
+def background_done(learner: Learner) -> bool:
+    return all(q["key"] in (learner.profile_json or {}) for q in BACKGROUND)
+
+
+# --------------------------------------------------------------- calibration ---
+# Predicted score on the delayed test, asked once before the first question and once after the last.
+
+def prediction(db: Session, learner: Learner, kind: str, moment: str) -> float | None:
+    return db.scalar(select(InstrumentResponse.value).where(
+        InstrumentResponse.learner_id == learner.id, InstrumentResponse.instrument == "score_prediction",
+        InstrumentResponse.wave == kind, InstrumentResponse.item_key == moment).order_by(InstrumentResponse.id).limit(1))
+
+
+def prediction_due(db: Session, learner: Learner, kind: str) -> str | None:
+    if kind != "delayed":
+        return None
+    s = db.scalars(select(AssessmentSession).where(AssessmentSession.learner_id == learner.id, AssessmentSession.kind == kind)
+                   .order_by(AssessmentSession.id.desc()).limit(1)).first()
+    if s is not None and s.submitted_at:
+        return "after" if prediction(db, learner, kind, "after") is None else None
+    if (s is None or s.position == 0) and delayed_available(db, learner) and prediction(db, learner, kind, "before") is None:
+        return "before"
+    return None
+
+
+def save_prediction(db: Session, learner: Learner, kind: str, moment: str, value: str) -> bool:
+    n = len(items_for(kind, form_for(learner, kind)))
+    if prediction_due(db, learner, kind) != moment or not value.isdigit() or int(value) > n:
+        return False
+    db.add(InstrumentResponse(learner_id=learner.id, instrument="score_prediction", wave=kind, item_key=moment, value=int(value)))
+    return True
+
+
+# ------------------------------------------------------- other AI tools, once a session ---
+
+EXTERNAL_AI_AFTER = 5  # answers into the session
+
+
+def external_ai_due(db: Session, learner: Learner, session_id: int) -> bool:
+    asked = db.scalar(select(InstrumentResponse.id).where(
+        InstrumentResponse.learner_id == learner.id, InstrumentResponse.instrument == "external_ai_use",
+        InstrumentResponse.item_key == str(session_id)).limit(1))
+    n = db.query(Attempt).filter(Attempt.learner_id == learner.id, Attempt.session_id == session_id).count()
+    return asked is None and n >= EXTERNAL_AI_AFTER - 1  # the page's own answer is the fifth
+
+
 # ------------------------------------------------------------ questionnaires ---
 
 def instruments_for(wave: str) -> dict:
@@ -139,3 +223,9 @@ def save_responses(db: Session, learner: Learner, wave: str, form: dict) -> int:
 def wave_done(db: Session, learner: Learner, wave: str) -> bool:
     return db.scalar(select(InstrumentResponse.id).where(InstrumentResponse.learner_id == learner.id,
                                                          InstrumentResponse.wave == wave).limit(1)) is not None
+
+
+def wave_done_for(db: Session, learner: Learner, wave: str) -> bool:
+    """Has the questionnaire for this wave been answered? (Score predictions share the "delayed" wave label.)"""
+    return db.scalar(select(InstrumentResponse.id).where(InstrumentResponse.learner_id == learner.id, InstrumentResponse.wave == wave,
+                                                         InstrumentResponse.instrument.in_(list(instruments_for(wave)))).limit(1)) is not None

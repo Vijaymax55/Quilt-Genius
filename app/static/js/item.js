@@ -22,7 +22,13 @@ export function event(type, payload = {}) {
   queue.push({ type, client_ts: Date.now(), payload });
   if (queue.length >= 20) flush();
 }
+// Edits are logged as bursts (how many changes, how long the answer is now), never as keystrokes.
+let burst = 0, burstTimer = null;
+function answerLength() { return editor ? editor.getValue().length : [...document.querySelectorAll("#answer, [data-var]")].reduce((n, el) => n + el.value.length, 0); }
+function endBurst() { clearTimeout(burstTimer); if (!burst) return; const edits = burst; burst = 0; event("edit", { edits, length: answerLength() }); }
+function edited() { burst += 1; clearTimeout(burstTimer); burstTimer = setTimeout(endBurst, 3000); }
 export function flush() {
+  endBurst();
   if (!queue.length) return;
   const events = queue; queue = [];
   const body = JSON.stringify({ item_id: page.item.id, events });
@@ -60,6 +66,7 @@ function onPaste(e) {
   const text = (e.clipboardData || window.clipboardData)?.getData("text") || "";
   tele.paste_count += 1;
   const source = text && lastCopied && text.trim() === lastCopied.trim() ? "in_app" : "external";
+  event("paste", { chars: text.length, source, edits_before: tele.edit_count });
   api("/api/paste", { item_id: page.item.id, chars: text.length, source, text: text.slice(0, 50000) }).catch(() => {});
 }
 
@@ -68,11 +75,11 @@ export let editor = null;
 const host = $("#editor");
 if (host) {
   editor = createEditor(host, { doc: page.draft || page.item.starter || "", label: "Your Python code",
-    onChange: () => { tele.edit_count += 1; input(); scheduleSave(); } });
+    onChange: () => { tele.edit_count += 1; edited(); input(); scheduleSave(); } });
   host.addEventListener("paste", onPaste, true);
 }
 document.querySelectorAll("textarea, input[type=text], input[type=number]").forEach((el) => {
-  el.addEventListener("input", () => { tele.edit_count += 1; input(); });
+  el.addEventListener("input", () => { tele.edit_count += 1; if (el.matches("#answer, [data-var], #line")) edited(); input(); });
   el.addEventListener("paste", onPaste);
 });
 let saveTimer = null;
@@ -119,7 +126,13 @@ function boot() {
   return ready;
 }
 export async function runLocal(timeoutMs = 8000) {
-  tele.runs += 1; event("run");
+  endBurst(); tele.runs += 1; event("run");
+  const results = await runInWorker(timeoutMs);
+  const err = results.find((r) => r.error);
+  event("run_result", { run: tele.runs, passed: results.filter((r) => r.passed).length, total: results.length, error: err ? err.error.type : null });
+  return results;
+}
+async function runInWorker(timeoutMs) {
   await boot();
   const id = ++seq;
   return new Promise((resolve) => {

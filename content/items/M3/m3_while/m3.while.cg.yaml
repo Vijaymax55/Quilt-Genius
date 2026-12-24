@@ -1,0 +1,31 @@
+id: m3.while.cg
+type: explain_plain
+module: M3
+topic: m3_while
+difficulty: 2
+comprehension_gate: true
+prompt: Explain what this code works out and why a while loop fits.
+code: |
+  balance = 500
+  months = 0
+  while balance > 0:
+      balance = balance - 120
+      months = months + 1
+  print(months)
+rubric: solo_explain
+model_answer: It works out how many months it takes to pay off a balance of 500 at 120 a month, counting one month
+  per payment; a while loop fits because the number of payments is not known in advance and it stops when nothing
+  is owed.
+hints:
+  conceptual: Say what the code is for, not what each line does word by word.
+  locational: 'Start from the last line: what is the result used for?'
+  specific: 'Connect the lines: how does each one contribute to the final result?'
+questions:
+- ask: What does the last line show?
+  accept:
+  - months
+  - number
+worked_example:
+  steps:
+  - code: 'while balance > 0:'
+    explain: Begin with the purpose, then say how the lines combine to achieve it.

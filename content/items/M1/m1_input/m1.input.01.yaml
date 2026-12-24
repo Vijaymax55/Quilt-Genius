@@ -1,0 +1,24 @@
+id: m1.input.01
+type: predict_output
+module: M1
+topic: m1_input
+difficulty: 1
+prompt: The person types `Asha`. What does this print?
+code: |
+  name = input()
+  print("Hello", name)
+answer: Hello Asha
+hints:
+  conceptual: input() waits for the person to type, and hands back what they typed.
+  locational: Line 1 stores the typed text in name.
+  specific: print puts a space between the two things it is given.
+questions:
+- ask: What is stored in name?
+  accept:
+  - asha
+worked_example:
+  steps:
+  - code: name = input()
+    explain: name now holds what the person typed.
+  - code: print("Hello", name)
+    explain: Shows both pieces with a space between.

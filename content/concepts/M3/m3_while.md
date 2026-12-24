@@ -1,0 +1,1 @@
+A `while` loop repeats its indented block as long as its test is true. Use it when you do not know in advance how many passes you need. Something inside the block must change, or it never stops; `break` leaves the loop at once.

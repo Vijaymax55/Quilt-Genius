@@ -45,8 +45,10 @@ class Settings:
     #   "stub"   offline and deterministic (tests)
     llm_provider: str = os.getenv("QUILT_LLM_PROVIDER", "local")
     local_llm_url: str = os.getenv("QUILT_LOCAL_LLM_URL", "http://127.0.0.1:11434")
-    local_model: str = os.getenv("QUILT_LOCAL_MODEL", "granite4.2:8b")
+    local_model: str = os.getenv("QUILT_LOCAL_MODEL", "qwen3.5:9b")
     local_timeout: float = float(os.getenv("QUILT_LOCAL_TIMEOUT", "45"))     # first call loads the model
+    chat_wait: float = float(os.getenv("QUILT_CHAT_WAIT", "15"))              # the longest a learner waits; then the prepared step
+    judge_wait: float = float(os.getenv("QUILT_JUDGE_WAIT", "20"))            # the same limit for marking written answers
     openai_api_key: str = field(default=os.getenv("OPENAI_API_KEY", ""), repr=False)
     judge_model: str = os.getenv("OPENAI_JUDGE_MODEL") or "gpt-5.5-2026-04-23"
     chat_model: str = os.getenv("OPENAI_CHAT_MODEL") or "gpt-5.5-2026-04-23"
@@ -65,7 +67,8 @@ class Settings:
 
     # Study protocol
     module_item_floor: int = int(os.getenv("QUILT_MODULE_ITEM_FLOOR", "10"))
-    advance_streak: int = 3
+    advance_streak: int = 3   # solved alone, in a row, at the same level
+    advance_solved: int = 6   # or this many solved in all
     skip_cost: int = 30
     delayed_test_days: int = int(os.getenv("QUILT_DELAYED_TEST_DAYS", "21"))
     inactive_reminder_days: int = 7

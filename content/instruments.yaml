@@ -4,6 +4,7 @@ instruments:
     waves:
     - baseline
     - end
+    - delayed
     note: Study-specific items; reliability is checked in the pilot.
     scale:
       min: 1
@@ -52,6 +53,25 @@ instruments:
       text: If the AI were unavailable for a week, I could still finish my coding tasks.
     - key: mo6
       text: I keep asking the AI to fix errors rather than reading the error myself.
+  help_experience:
+    title: How the help felt
+    waves:
+    - end
+    note: Study-specific items on frustration (he1, he2) and perceived fairness (he3, he4); he4 is not reverse-scored.
+    scale:
+      min: 1
+      max: 5
+      low: Strongly disagree
+      high: Strongly agree
+    items:
+    - key: he1
+      text: I often felt frustrated while working through the questions.
+    - key: he2
+      text: I felt stuck without enough help.
+    - key: he3
+      text: The amount of help I was given was fair.
+    - key: he4
+      text: It made sense to me when the help changed as I improved.
   cognitive_load:
     title: Mental effort
     waves:

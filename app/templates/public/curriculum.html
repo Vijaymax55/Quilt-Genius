@@ -2,16 +2,15 @@
 {% from "partials/icons.html" import icon %}
 {% block title %}Curriculum{% endblock %}
 {% block bodyclass %}page-curriculum{% endblock %}
-{% set mod_icons = {"M0": "play", "M1": "code", "M2": "layers", "M3": "refresh", "M4": "key", "M5": "spec", "M6": "bug", "M7": "book", "M8": "rocket", "M9": "eye"} %}
-{% set tiers = ["", "worked examples", "faded steps", "hints", "questions only", "on your own"] %}
+{% set mod_icons = {"M0": "play", "M1": "code", "M2": "layers", "M3": "refresh", "M4": "key", "M5": "spec", "M6": "bug", "M7": "book", "M8": "rocket", "M9": "eye", "M10": "trophy"} %}
 {% block main %}
 <header class="page-head">
   <div>
     <span class="kicker">{{ icon("layers") }} Curriculum</span>
-    <h1>Ten modules and a final project</h1>
-    <p>Ten modules, about {{ hours }} hours in all, at your own pace. Practice questions and a checkpoint in every module.</p>
+    <h1>{{ n_modules }} modules and a final project</h1>
+    <p>{{ n_topics }} concepts and {{ n_questions }} practice questions, about {{ hours }} hours in all, at your own pace. Open any concept to read the idea behind it.</p>
   </div>
-  <div class="art" aria-hidden="true"><div class="quilt">{% for i in range(10) %}<span>{{ i }}</span>{% endfor %}</div></div>
+  <div class="art" aria-hidden="true"><div class="quilt">{% for i in range(n_modules) %}<span>{{ i }}</span>{% endfor %}</div></div>
 </header>
 
 <div class="band">
@@ -24,12 +23,9 @@
       <span class="ico">{{ icon(mod_icons.get(m.id, "code")) }}</span>
       <h3>{{ m.title }}{% if m.keystone %} <span class="badge">keystone</span>{% endif %}</h3>
       <p>{{ m.objective }}</p>
-      <div class="tags">{% for tp in m.topic_rows %}<span>{{ tp.title }}</span>{% endfor %}</div>
+      <ol class="mod-more">{% for tp in m.topic_rows %}<li><details><summary>{{ tp.title }} <small>{{ tp.n }} questions</small></summary><div>{{ tp.note|md }}</div></details></li>{% endfor %}</ol>
       <p class="small"><strong>{{ icon("lock") }} Checkpoint:</strong> {{ m.gate }}</p>
-      <div class="foot">
-        <span>{{ icon("clock") }} {{ m.hours }} h · {{ m.n_items or 0 }} questions</span>
-        <span title="Starts at: {{ tiers[m.entry_tier] }}">starts at {{ tiers[m.entry_tier] }} <span class="dots">{% for k in range(1, 6) %}<i class="{{ 'on' if k >= m.entry_tier else '' }}"></i>{% endfor %}</span></span>
-      </div>
+      <div class="foot"><span>{{ icon("clock") }} {{ m.hours }} h · {{ m.n_items or 0 }} questions</span></div>
     </div>
   {% endfor %}
   </div>

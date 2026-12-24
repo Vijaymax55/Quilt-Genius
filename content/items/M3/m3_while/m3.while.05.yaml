@@ -1,0 +1,40 @@
+id: m3.while.05
+type: write_code
+module: M3
+topic: m3_while
+difficulty: 2
+prompt: There are 10 items in `stock` and each order takes 3. Count in `orders` how many full orders you can send,
+  taking 3 from `stock` each time.
+starter: |
+  stock = 10
+  orders = 0
+solution: |
+  stock = 10
+  orders = 0
+  while stock >= 3:
+      stock = stock - 3
+      orders = orders + 1
+tests:
+- name: t1
+  description: 3 orders are sent
+  setup: ''
+  check: orders
+  expect: 3
+- name: t2
+  description: 1 item is left
+  setup: ''
+  check: stock
+  expect: 1
+hints:
+  conceptual: Repeat while there is still enough stock for one more order.
+  locational: The test compares stock with 3.
+  specific: Each pass takes 3 from stock and adds one to orders.
+questions:
+- ask: What is the smallest stock that still allows an order?
+  accept:
+  - '3'
+  - three
+worked_example:
+  steps:
+  - code: 'while stock >= 3:'
+    explain: Another order is possible.

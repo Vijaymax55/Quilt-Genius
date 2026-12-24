@@ -1,0 +1,26 @@
+id: m1.input.04
+type: choose_shape
+module: M1
+topic: m1_input
+difficulty: 1
+prompt: What kind of value does `input()` always give you?
+choices:
+- A whole number
+- Text
+- Whatever type the person meant
+answer: 1
+rubric: solo_justification
+model_answer: Text, because input() hands back exactly the characters typed, so even 42 arrives as text and must
+  be converted before doing sums.
+hints:
+  conceptual: input() hands back exactly the characters that were typed.
+  locational: Python does not guess that 42 was meant as a number.
+  specific: You have to convert it yourself before doing sums.
+questions:
+- ask: Can you add 1 to it straight away?
+  accept:
+  - 'no'
+worked_example:
+  steps:
+  - code: int(input())
+    explain: Converts the typed text into a whole number.

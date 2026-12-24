@@ -1,0 +1,27 @@
+id: m3.loop.14
+type: trace_state
+module: M3
+topic: m3_loops
+difficulty: 2
+prompt: Fill in the value after the last line has run.
+code: |
+  longest = ""
+  for word in ["tax", "invoice", "fee"]:
+      if len(word) > len(longest):
+          longest = word
+trace:
+  after_line: 4
+  vars:
+    longest: '''invoice'''
+hints:
+  conceptual: The loop keeps the best one seen so far.
+  locational: Compare the length of each word with the length of longest.
+  specific: longest is replaced only when a longer word turns up.
+questions:
+- ask: Is 'fee' longer than 'invoice'?
+  accept:
+  - 'no'
+worked_example:
+  steps:
+  - code: longest = word
+    explain: Remembers the new longest word.

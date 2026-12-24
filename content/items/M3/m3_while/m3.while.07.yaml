@@ -1,0 +1,26 @@
+id: m3.while.07
+type: predict_output
+module: M3
+topic: m3_while
+difficulty: 3
+prompt: What does this print?
+code: |
+  total = 0
+  while True:
+      total = total + 4
+      if total > 10:
+          break
+  print(total)
+answer: '12'
+hints:
+  conceptual: while True repeats until something inside the loop stops it.
+  locational: break leaves the loop straight away.
+  specific: Add 4 each time, and stop the first time the total is above 10.
+questions:
+- ask: Which word ends the loop?
+  accept:
+  - break
+worked_example:
+  steps:
+  - code: 'if total > 10:'
+    explain: The way out of the loop.

@@ -419,3 +419,8 @@ a.card:hover, a.tile:hover, .mod:has(> a, h3 a):hover { transform: translateY(-2
 .focus-btn[aria-pressed="true"] { color: var(--primary-ink); background: var(--primary); border-color: var(--primary); }
 .focus-btn[aria-pressed="true"]::after { content: "Focus"; font-size: .75rem; font-weight: 600; margin-left: 6px; }
 .focus-btn[aria-pressed="true"] { width: auto !important; padding: 0 10px !important; }
+.effort.words .btn { width: auto; min-width: 0; padding: 0 12px; }
+.lesson { border: 1px solid var(--border); border-radius: var(--radius-card); background: var(--surface); padding: 10px 14px; margin-bottom: 18px; font-size: .9375rem; }
+.lesson summary { cursor: pointer; font-weight: 600; } .lesson summary .ic { width: 16px; height: 16px; vertical-align: -3px; }
+.lesson > div { color: var(--text-2); margin-top: 8px; line-height: 1.6; } .lesson p:last-child { margin-bottom: 0; }
+.panel .msg.lead { background: none; padding: 4px 2px 0; font-size: .75rem; font-weight: 600; color: var(--text-2); }

@@ -96,7 +96,7 @@ Quilt-Genius/
 │   ├── dev_setup.py              Demo learners
 │   ├── check_content.py          Content validator
 │   ├── simulate_cohort.py        End-to-end simulated learners over HTTP
-│   ├── export.py                 Research export (consented participants only, no names/emails)
+│   ├── export.py                 Research export (everyone except closed and test accounts; contacts in one separate file)
 │   ├── export_judge_sample.py    Sample of AI-marked answers for human checking
 │   ├── replay.py                 Reconstructs a learning session from the logs
 │   └── schedule.py               Cron entry point (reminders, integrity check)
@@ -134,9 +134,10 @@ every click / page view → POST /api/track  ──▶  telemetry (research use 
 ## 4. Key rules built into the code
 
 - **Never the answer.** `learning/fading.py: leaks()` checks every hint, worked example and AI reply; worked examples always leave the last step to the learner.
-- **Help fades.** Each topic's help level drops as the learner shows mastery (3 in a row, or steady success).
+- **Passing a concept.** 3 questions in a row solved alone at the learner's level, or 6 solved in all. Question difficulty is learned from answers (Elo); see `app/learning/adaptive.py`. Learners are never shown the rule.
+- **Help has three steps.** A small hint, then the direction, then the answer in plain words, never code. See `app/learning/fading.py`.
 - **Checkpoints are solo.** No hints, no skipping, no coins at module checkpoints.
-- **Research is opt-in.** `in_study()` gates check-ins; `scripts/export.py` exports only consented participants and never names, emails or IPs.
+- **Everyone's learning data is captured** and described on the privacy page. `scripts/export.py` keeps names and emails in `learner_contact.csv` only; closed and test accounts are left out.
 - **The assistant can't type for you.** No script writes into the editor.
 - **Progress dashboard.** `accounts/dashboard.py` only reads existing records (attempts, spacing reviews, checkpoints):
   today's goal, reviews due, a 26-week activity calendar (13 weeks on narrow screens) and eight milestones. It awards

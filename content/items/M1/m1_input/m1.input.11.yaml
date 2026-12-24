@@ -1,0 +1,43 @@
+id: m1.input.11
+type: write_code
+module: M1
+topic: m1_input
+difficulty: 3
+prompt: Ask for a price, then for a percent off. Print the new price with two decimal places, like `Pay 90.00` for
+  a price of 100 with 10 percent off. (In an f-string, `:.2f` after a name shows two decimals.)
+starter: |
+  # ask twice, work out the new price, print it
+solution: |
+  price = float(input("Price: "))
+  percent = float(input("Percent off: "))
+  final = price * (1 - percent / 100)
+  print(f"Pay {final:.2f}")
+tests:
+- name: t1
+  description: 100 with 10 off prints Pay 90.00
+  setup: ''
+  check: __stdout__.strip()
+  expect: Pay 90.00
+  inputs:
+  - '100'
+  - '10'
+- name: t2
+  description: 19.99 with 25 off prints Pay 14.99
+  setup: ''
+  check: __stdout__.strip()
+  expect: Pay 14.99
+  inputs:
+  - '19.99'
+  - '25'
+hints:
+  conceptual: There are two questions to ask, one sum to do, and one line to print.
+  locational: Both replies can contain decimals, so convert them with float.
+  specific: Take the percent away from the whole, multiply by the price, and show it with two decimals.
+questions:
+- ask: Which function turns text into a decimal number?
+  accept:
+  - float
+worked_example:
+  steps:
+  - code: 'price = float(input(''Price: ''))'
+    explain: Ask, then convert to a decimal number.

@@ -1,0 +1,25 @@
+id: m1.input.02
+type: predict_output
+module: M1
+topic: m1_input
+difficulty: 1
+prompt: What does this print?
+code: |
+  print("Total:", 12)
+  print("Paid:", 5)
+answer: |-
+  Total: 12
+  Paid: 5
+hints:
+  conceptual: Each print shows one line.
+  locational: print can take several things, separated by commas.
+  specific: A comma inside print puts one space between the things it shows.
+questions:
+- ask: How many lines are printed?
+  accept:
+  - '2'
+  - two
+worked_example:
+  steps:
+  - code: print("Total:", 12)
+    explain: Shows the label, a space, then the number.

@@ -6,7 +6,7 @@
   <div class="wl-head">
     <span class="kicker">Getting started</span>
     <h1>Welcome{% if me.first_name %}, {{ me.first_name }}{% endif %}. Choose your companion</h1>
-    <p class="muted">Your companion stays beside your work, reacts to your progress and offers a nudge when you're stuck. You can change it at any time.</p>
+    <p class="muted">Your companion stays beside your work, reacts to your progress and explains things when you're stuck. You can change it at any time.</p>
   </div>
   {% if error %}<div class="error" role="alert">{{ error }}</div>{% endif %}
   <form method="post" action="/welcome" id="welcome-form">

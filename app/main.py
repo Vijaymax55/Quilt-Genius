@@ -1,6 +1,11 @@
 """Quilt v2: routes only. Logic lives in learn.py, adaptive.py, policy.py, instruments.py, auth.py."""
 from __future__ import annotations
 
+if __name__ == "__main__":  # opened directly (editor Run button): hand over to `make run`, which uses .venv
+    import os
+    os.chdir(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+    os.execvp("make", ["make", "run"])
+
 import json
 import logging
 from contextlib import asynccontextmanager
@@ -16,7 +21,7 @@ from sqlalchemy import func, inspect, select
 from sqlalchemy.orm import Session
 from starlette.middleware.sessions import SessionMiddleware
 
-from app.learning import adaptive, capstone, economy, learn, policy
+from app.learning import adaptive, capstone, economy, learn
 from app.accounts import auth
 from app.research import instruments
 from app.companion import pets
@@ -152,6 +157,10 @@ async def lifespan(app: FastAPI):
     log.warning("Quilt is running at http://%s:%s  (LLM: %s)", settings.host, settings.port,
                 "stub" if settings.use_stub_llm else (f"local model={settings.local_model}" if settings.llm_provider == "local"
                                                       else f"OpenAI judge={settings.judge_model} chat={settings.chat_model}"))
+    import threading
+
+    from app.ai import llm
+    threading.Thread(target=llm.warm_up, daemon=True).start()
     yield
 
 
@@ -212,13 +221,16 @@ def render(request: Request, name: str, **ctx):
 def next_step(db: Session, l: Learner) -> str:
     if l.arm == "C":
         return "/assess/home"
-    if l.onboarding_step <= 6:
+    if l.onboarding_step <= 5:
         return "/welcome"
+    if l.onboarding_step == 6:
+        return "/background"
     return "/learn"
 
 
 def in_study(l: Learner) -> bool:
-    return bool(l.consent_version) and l.research_choice == "joined"
+    """Everyone who uses Quilt is included, except anyone who has asked to be left out."""
+    return l.research_choice not in ("declined", "left")
 
 
 def pet_ctx(l: Learner | None) -> dict:
@@ -260,12 +272,13 @@ def curriculum(request: Request):
     c = get_content()
     rows = []
     for m in c.modules:
-        topics = [{"title": tp["title"], "n": len(c.practice_items(tp["id"])), "note": c.topics[tp["id"]]["note"]} for tp in m["topics"]]
+        topics = [{"id": tp["id"], "title": tp["title"], "n": len(c.practice_items(tp["id"])), "note": c.topics[tp["id"]]["note"]} for tp in m["topics"]]
         rows.append({**m, "topic_rows": topics, "n_items": sum(x["n"] for x in topics)})
     chapters = []
     for ch in c.manifest["chapters"]:
         chapters.append({"id": ch["id"], "title": ch["title"], "modules": [r for r in rows if r["chapter"] == ch["id"]]})
     return render(request, "public/curriculum.html", chapters=chapters, capstone=c.manifest["capstone"],
+                  n_modules=len(c.modules), n_topics=len(c.topics), n_questions=sum(r["n_items"] for r in rows),
                   hours=sum(m["hours"] for m in c.modules) + c.manifest["capstone"]["hours"], floor=c.item_floor)
 
 
@@ -372,7 +385,7 @@ def name_ideas() -> dict:
 
 @app.get("/welcome", response_class=HTMLResponse)
 def welcome(request: Request, l: Learner = Depends(learner_dep), db: Session = Depends(get_db)):
-    if l.onboarding_step > 6 or l.arm == "C":
+    if l.onboarding_step > 5 or l.arm == "C":
         return RedirectResponse(next_step(db, l), 303)
     return render(request, "companion/welcome.html", species=pets.species(), ideas=name_ideas(), error=None,
                   chosen=l.pet_species or pets.species()[0]["id"], typed_name=l.pet_name or "")
@@ -381,14 +394,14 @@ def welcome(request: Request, l: Learner = Depends(learner_dep), db: Session = D
 @app.post("/welcome")
 def welcome_post(request: Request, species: str = Form(""), name: str = Form(""), l: Learner = Depends(learner_dep),
                  db: Session = Depends(get_db)):
-    if l.onboarding_step > 6 or l.arm == "C":
+    if l.onboarding_step > 5 or l.arm == "C":
         return RedirectResponse(next_step(db, l), 303)
     clean = pets.clean_name(name)
     if not pets.valid_species(species) or not clean:
         return render(request, "companion/welcome.html", species=pets.species(), ideas=name_ideas(), chosen=species if pets.valid_species(species) else pets.species()[0]["id"],
                       typed_name=name[:20], error="Pick a companion." if not pets.valid_species(species) else "Use 1 to 20 letters, and keep it friendly.")
     l.pet_species, l.pet_name = species, clean
-    l.onboarding_step = 7
+    l.onboarding_step = 6
     if not l.entry_module:
         l.entry_module = get_content().module_order[0]
     db.commit()
@@ -400,29 +413,12 @@ def onboarding(step: int, request: Request, l: Learner = Depends(learner_dep), d
     return RedirectResponse(next_step(db, l), 303)  # the old six-step onboarding is now the single /welcome step
 
 
-# ---------------------------------------------------------------- research ---
-# Optional. Invited from a small corner card after sign-in. Interaction data is recorded for everyone (to run and
-# improve the product); only people who join have their data used for research.
+# --------------------------------------------------------------- your data ---
+# Everyone's learning data is kept and analysed (see the privacy page). Closing the account takes a person out of the export.
 
-@app.get("/study", response_class=HTMLResponse)
-def study_page(request: Request, l: Learner = Depends(learner_dep)):
-    return render(request, "research/study.html", joined=in_study(l), error=None)
-
-
-@app.post("/study/join")
-def study_join(request: Request, agree: str = Form(""), l: Learner = Depends(learner_dep), db: Session = Depends(get_db)):
-    if agree != "yes":
-        return render(request, "research/study.html", joined=False, error="Tick the box to say you agree to take part.")
-    auth.join_study(db, l, request.client.host if request.client else "")
-    db.commit()
-    return RedirectResponse("/study?joined=1", 303)
-
-
-@app.post("/study/decline")
-def study_decline(request: Request, l: Learner = Depends(learner_dep), db: Session = Depends(get_db)):
-    auth.decline_study(db, l)
-    db.commit()
-    return JSONResponse({"ok": True}) if request.headers.get("x-quilt") == "1" else RedirectResponse("/me", 303)
+@app.get("/study")
+def study_page():
+    return RedirectResponse("/privacy", 301)
 
 
 @app.post("/study/leave")
@@ -450,7 +446,7 @@ TRACK_TYPES = {"page_view", "click", "page_hide", "scroll_depth"}
 
 @app.post("/api/track", dependencies=[Depends(api_guard)])
 def api_track(batch: TrackBatch, l: Learner = Depends(learner_dep), db: Session = Depends(get_db)):
-    """Clickstream for every signed-in learner. Research use is limited to people who joined the study (export filters)."""
+    """Clickstream for every signed-in learner."""
     from app.core.events import telemetry
     n = 0
     for e in batch.events:
@@ -479,13 +475,19 @@ def learn_page(request: Request, l: Learner = Depends(learner_dep), db: Session 
                       text=t("module.no_content", l.pet_name, module=scr.module["title"]))
     page = {"item": public_item(scr.item), "context": scr.context, "assist": scr.assistance_enabled,
             "skip": scr.skip_allowed, "skip_cost": settings.skip_cost, "pyodide": settings.pyodide_url,
-            "draft": scr.draft, "idle_stop": settings.idle_stop_seconds, "in_study": in_study(l),
+            "draft": scr.draft, "idle_stop": settings.idle_stop_seconds, "ask_checkin": in_study(l) and instruments.external_ai_due(db, l, sess.id),
             "vitals": pet_vitals(db, l.id)}
     done_today = dashboard.done_today(db, l.id)
     return render(request, "learn/learn.html", scr=scr, page=page, pet=pet_ctx(l), balance=economy.balance(db, l.id),
                   today={"done": done_today, "goal": DAILY_GOAL},
                   prog=learn.progress_view(db, l, scr),
-                  framing=t(f"tier.{scr.tier}", l.pet_name) if scr.tier else t("panel.disabled", l.pet_name))
+                  lesson=content_note(scr), lesson_open=scr.context == "practice" and not adaptive.topic_progress(db, l.id, scr.item["topic"]).attempts,
+                  framing=t("help.framing" if scr.assistance_enabled else "panel.disabled", l.pet_name))
+
+
+def content_note(scr) -> str:
+    """The short lesson for the concept on screen, so nobody has to look it up elsewhere. Checkpoints go without."""
+    return "" if scr.context in ("gate", "comprehension") else get_content().topics[scr.item["topic"]]["note"]
 
 
 class SubmitIn(BaseModel):
@@ -620,6 +622,10 @@ def api_events(batch: EventBatch, l: Learner = Depends(learner_dep), db: Session
             from app.core.models import InstrumentResponse
             db.add(InstrumentResponse(learner_id=l.id, instrument="cognitive_load", wave="task",
                                       item_key=batch.item_id or "", value=int(payload["value"])))
+        if e.type == "external_ai" and in_study(l) and str(payload.get("value")) in ("0", "1", "2"):
+            from app.core.models import InstrumentResponse
+            db.add(InstrumentResponse(learner_id=l.id, instrument="external_ai_use", wave="session",
+                                      item_key=str(sess.id), value=int(payload["value"])))
         if e.type == "idle_start":
             pets.react(db, l, "idle")
         n += 1
@@ -650,6 +656,7 @@ def api_paste(body: PasteIn, l: Learner = Depends(learner_dep), db: Session = De
 
 # ---------------------------------------------------------------- assessment ---
 
+SURVEY_WAVES = ("baseline", "end", "delayed")
 ASSESS_TITLES = {"pretest": "Starting point", "post_assisted": "End-of-programme check (with help)",
                  "post_unassisted": "End-of-programme check (on your own)", "delayed": "Three-week skill check"}
 
@@ -659,8 +666,8 @@ def assess_home(request: Request, l: Learner = Depends(learner_dep), db: Session
     if l.arm != "C" and not in_study(l):
         return RedirectResponse("/me", 303)  # research check-ins are only for people who joined the study
     todo = []
-    if not instruments.done(db, l, "pretest"):
-        todo.append("pretest")
+    if not instruments.done(db, l, "pretest") and (l.arm == "C" or not _has_practised(db, l)):
+        todo.append("pretest")  # a starting point only means something before the learning starts
     if l.arm == "C" or (_programme_done(db, l) and capstone.passed(db, l.id)):
         for k in instruments.post_order(l):
             if not instruments.done(db, l, k):
@@ -670,8 +677,18 @@ def assess_home(request: Request, l: Learner = Depends(learner_dep), db: Session
         todo.append("delayed")
     cap_todo = l.arm != "C" and _programme_done(db, l) and not capstone.passed(db, l.id)
     end_wave = instruments.done(db, l, "post_assisted") and instruments.done(db, l, "post_unassisted") and not instruments.wave_done(db, l, "end")
+    joined = in_study(l)
+    background = joined and not instruments.background_done(l)
+    baseline = joined and not background and not instruments.wave_done(db, l, "baseline")
+    predict_after = instruments.prediction_due(db, l, "delayed") == "after"
+    delayed_wave = joined and instruments.done(db, l, "delayed") and not predict_after and not instruments.wave_done_for(db, l, "delayed")
     return render(request, "research/assess_home.html", todo=todo, titles=ASSESS_TITLES, end_wave=end_wave, cap_todo=cap_todo,
+                  background=background, baseline=baseline, predict_after=predict_after, delayed_wave=delayed_wave,
                   finished=instruments.done(db, l, "delayed"))
+
+
+def _has_practised(db: Session, l: Learner) -> bool:
+    return db.scalar(select(Attempt.id).where(Attempt.learner_id == l.id, Attempt.assessment_id.is_(None)).limit(1)) is not None
 
 
 def _programme_done(db: Session, l: Learner) -> bool:
@@ -684,6 +701,10 @@ def assess_page(kind: str, request: Request, l: Learner = Depends(learner_dep), 
         raise HTTPException(404)
     if l.arm != "C" and not in_study(l):
         return RedirectResponse("/me", 303)
+    moment = instruments.prediction_due(db, l, kind)
+    if moment:
+        return render(request, "research/predict.html", kind=kind, moment=moment, title=ASSESS_TITLES[kind],
+                      n=len(instruments.items_for(kind, instruments.form_for(l, kind))))
     if kind == "delayed" and not instruments.delayed_available(db, l):
         return RedirectResponse("/assess/home", 303)
     s = instruments.open_session(db, l, kind)
@@ -695,7 +716,7 @@ def assess_page(kind: str, request: Request, l: Learner = Depends(learner_dep), 
             l.onboarding_step = 5
             db.commit()
             return RedirectResponse(next_step(db, l), 303)
-        return RedirectResponse("/assess/home", 303)
+        return RedirectResponse("/learn" if kind == "pretest" and l.arm != "C" else "/assess/home", 303)
     n = len(instruments.items_for(s.kind, s.form))
     assisted = kind == "post_assisted"
     page = {"item": public_item(it), "kind": kind, "assist": assisted, "pyodide": settings.pyodide_url,
@@ -703,6 +724,50 @@ def assess_page(kind: str, request: Request, l: Learner = Depends(learner_dep), 
     return render(request, "research/assess.html", item=it, page=page, kind=kind, title=ASSESS_TITLES[kind], pos=s.position + 1,
                   n=n, pet=pet_ctx(l), step=4 if kind == "pretest" and l.onboarding_step == 4 else None,
                   pretest_note=kind == "pretest")
+
+
+@app.post("/assess/{kind}/predict")
+def assess_predict(kind: str, moment: str = Form(""), value: str = Form(""), l: Learner = Depends(learner_dep),
+                   db: Session = Depends(get_db)):
+    if kind not in instruments.KINDS:
+        raise HTTPException(404)
+    if l.arm != "C" and not in_study(l):
+        return RedirectResponse("/me", 303)
+    instruments.save_prediction(db, l, kind, moment, value)
+    db.commit()
+    return RedirectResponse("/assess/home" if moment == "after" else f"/assess/{kind}", 303)
+
+
+@app.get("/background", response_class=HTMLResponse)
+def background_page(request: Request, l: Learner = Depends(learner_dep)):
+    if not in_study(l):
+        return RedirectResponse("/me", 303)
+    return render(request, "research/background.html", questions=instruments.BACKGROUND, answers=l.profile_json or {}, error=None,
+                  starting=l.onboarding_step == 6)
+
+
+@app.post("/background")
+async def background_post(request: Request, l: Learner = Depends(learner_dep), db: Session = Depends(get_db)):
+    if not in_study(l):
+        return RedirectResponse("/me", 303)
+    form = dict(await request.form())
+    if not instruments.save_background(l, form):
+        return render(request, "research/background.html", questions=instruments.BACKGROUND, answers=form,
+                      error="Please choose an answer for each question.", starting=l.onboarding_step == 6)
+    l.stratum = l.stratum or auth.stratum_of(l.profile_json)
+    if l.onboarding_step == 6:
+        l.onboarding_step = 7
+        db.commit()
+        return RedirectResponse("/start", 303)
+    db.commit()
+    return RedirectResponse("/assess/home", 303)
+
+
+@app.get("/start", response_class=HTMLResponse)
+def start_page(request: Request, l: Learner = Depends(learner_dep), db: Session = Depends(get_db)):
+    if l.onboarding_step != 7 or l.arm == "C" or _has_practised(db, l) or instruments.done(db, l, "pretest"):
+        return RedirectResponse(next_step(db, l), 303)
+    return render(request, "companion/start.html", pet=pet_ctx(l), n=len(instruments.items_for("pretest", "A")))
 
 
 class AssessIn(BaseModel):
@@ -740,7 +805,10 @@ def api_assess_chat(body: AssessChatIn, l: Learner = Depends(learner_dep), db: S
         raise HTTPException(403, "assistance_disabled")
     from app.ai import llm
     from app.core.events import log_assistance
-    out = llm.chat(db, l, it, 3, body.message, [], "Your companion", "Try reading the code once more, line by line.")
+    out = llm.chat(db, l, it, 2, body.message, [], "Your companion", "Try reading the code once more, line by line.")
+    from app.learning.fading import leaks
+    if leaks(it, out["text"]):
+        out = {**out, "text": "Try reading the code once more, line by line.", "source": "fallback"}
     log_assistance(db, l, session_id=None, module=it["module"], topic=it["topic"], item_id=it["id"], attempt_no=1,
                    tier_before=3, tier_after=3, trigger="request", kind="llm_chat", source=out["source"],
                    text=out["text"], learner_text=body.message)
@@ -750,12 +818,21 @@ def api_assess_chat(body: AssessChatIn, l: Learner = Depends(learner_dep), db: S
 
 @app.get("/survey/{wave}", response_class=HTMLResponse)
 def survey_page(wave: str, request: Request, l: Learner = Depends(learner_dep)):
+    if wave not in SURVEY_WAVES:
+        raise HTTPException(404)
+    if l.arm != "C" and not in_study(l):
+        return RedirectResponse("/me", 303)
     return render(request, "research/survey.html", wave=wave, instruments=instruments.instruments_for(wave))
 
 
 @app.post("/survey/{wave}")
 async def survey_post(wave: str, request: Request, l: Learner = Depends(learner_dep), db: Session = Depends(get_db)):
-    instruments.save_responses(db, l, wave, dict(await request.form()))
+    if wave not in SURVEY_WAVES:
+        raise HTTPException(404)
+    if l.arm != "C" and not in_study(l):
+        return RedirectResponse("/me", 303)
+    if not instruments.wave_done_for(db, l, wave):  # answers are kept once; a second submit changes nothing
+        instruments.save_responses(db, l, wave, dict(await request.form()))
     db.commit()
     return RedirectResponse("/assess/home", 303)
 
@@ -821,11 +898,8 @@ def me_page(request: Request, l: Learner = Depends(learner_dep), db: Session = D
     for m in c.modules:
         if not c.has_content(m["id"]):
             continue
-        tiers = [policy.current_tier(db, l, tp) for tp in m["topic_ids"]]
-        tiers = [x for x in tiers if x]
         progress.append({"title": m["title"], "id": m["id"], "passed": adaptive.gate_passed(db, l.id, m["id"]),
-                         "count": adaptive.module_practice_count(db, l.id, c, m["id"]), "floor": c.item_floor,
-                         "framing": t(f"tier.{round(sum(tiers) / len(tiers))}", l.pet_name) if tiers else ""})
+                         "count": adaptive.module_practice_count(db, l.id, c, m["id"]), "floor": c.item_floor})
     return render(request, "account/me.html", pet=pet_ctx(l), mood=pets.current_mood(db, l.id), coins=economy.totals(db, l.id),
                   quilt=_module_views(db, l), today=dashboard.today_view(db, l.id, c), vitals=pet_vitals(db, l.id),
                   attempted=len(atts), correct=sum(1 for a in atts if a.correct), skipped=skips,
@@ -1025,7 +1099,7 @@ def api_cap_chat(body: AssessChatIn, l: Learner = Depends(learner_dep), db: Sess
     from app.ai import llm
     from app.core.events import log_assistance
     item = {"id": "capstone.build", "prompt": "The learner is building their own small capstone project.", "code": "", "solution": ""}
-    out = llm.chat(db, l, item, 2, body.message, [{"role": "user", "content": "", "code": body.code}], l.pet_name or "Your companion",
+    out = llm.chat(db, l, {**item, "learner_code": body.code}, 2, body.message, [], l.pet_name or "Your companion",
                    "Break it into one small function first, then write an assert that checks one example by hand.")
     log_assistance(db, l, session_id=None, module="CAP", topic="capstone", item_id="capstone.build", attempt_no=1, tier_before=2,
                    tier_after=2, trigger="request", kind="llm_chat", source=out["source"], text=out["text"], learner_text=body.message)

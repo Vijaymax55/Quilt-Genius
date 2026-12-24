@@ -1,0 +1,44 @@
+id: m3.while.06
+type: write_code
+module: M3
+topic: m3_while
+difficulty: 2
+prompt: Keep asking `Ready? ` until the person types `yes`. Count in `tries` how many times you asked.
+starter: |
+  answer = ""
+  tries = 0
+solution: |
+  answer = ""
+  tries = 0
+  while answer != "yes":
+      answer = input("Ready? ")
+      tries = tries + 1
+tests:
+- name: t1
+  description: no, later, yes takes 3 tries
+  setup: ''
+  check: tries
+  expect: 3
+  inputs:
+  - 'no'
+  - later
+  - 'yes'
+- name: t2
+  description: yes straight away takes 1 try
+  setup: ''
+  check: tries
+  expect: 1
+  inputs:
+  - 'yes'
+hints:
+  conceptual: Repeat while the answer is not yes.
+  locational: answer starts empty, so the loop runs at least once.
+  specific: Inside the loop, ask again, store the reply in answer, and add one to tries.
+questions:
+- ask: What must change inside the loop so it can stop?
+  accept:
+  - answer
+worked_example:
+  steps:
+  - code: answer = input('Ready? ')
+    explain: The new reply is what lets the loop end.

@@ -1,0 +1,37 @@
+id: m1.input.03
+type: write_code
+module: M1
+topic: m1_input
+difficulty: 1
+prompt: Ask the person which city they live in, and store what they type in `city`.
+starter: |
+  # ask the question and store the reply
+solution: |
+  city = input("Which city do you live in? ")
+tests:
+- name: t1
+  description: typing Pune stores Pune
+  setup: ''
+  check: city
+  expect: Pune
+  inputs:
+  - Pune
+- name: t2
+  description: typing Oslo stores Oslo
+  setup: ''
+  check: city
+  expect: Oslo
+  inputs:
+  - Oslo
+hints:
+  conceptual: input() asks a question and hands back what was typed.
+  locational: Put the question, in quotes, inside the brackets of input.
+  specific: Store what input gives back under the name city.
+questions:
+- ask: Which function waits for the person to type?
+  accept:
+  - input
+worked_example:
+  steps:
+  - code: name = input('Your name? ')
+    explain: Asks the question and keeps the reply.

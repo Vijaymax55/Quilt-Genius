@@ -554,3 +554,6 @@ a.patch:hover { transform: translateY(-2px); border-color: var(--border-strong);
 .ms:hover .ms-ico { transform: rotate(-6deg) scale(1.06); } .ms-ico { transition: transform 300ms var(--ease-out); }
 .perch-stage { cursor: grab; }
 @media (prefers-reduced-motion: reduce) { .t-ring, .goal-ring { animation: none; } }
+.mod-more { margin: 0 0 14px; padding-left: 22px; } .mod-more li { margin-bottom: 6px; font-size: .9375rem; }
+.mod-more summary { cursor: pointer; font-weight: 600; } .mod-more li small { color: var(--text-3); font-weight: 400; white-space: nowrap; }
+.mod-more li div, .mod-more li div p { color: var(--text-2); font-size: .875rem; line-height: 1.55; margin: 2px 0 4px; }

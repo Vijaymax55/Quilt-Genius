@@ -5,7 +5,6 @@ Assistance is only ever produced through `assist`, which logs the event before r
 """
 from __future__ import annotations
 
-import threading
 from dataclasses import dataclass
 
 from sqlalchemy import select
@@ -18,11 +17,9 @@ from app.core.content import Content, get_content, public_item
 from app.core.db import now
 from app.core.events import log_assistance, resolve_engagement, telemetry
 from app.learning.grading import grade_item
-from app.core.models import AssistanceEvent, AssistancePayload, Attempt, Draft, Enrolment, GateAttempt, LearnSession, Learner
+from app.core.models import AssistanceEvent, AssistancePayload, Attempt, Decision, Draft, Enrolment, GateAttempt, LearnSession, Learner
 from app.core.strings import t
 
-_WARMING: set = set()
-_WARM_LOCK = threading.Lock()
 NO_ASSIST_CONTEXTS = {"gate", "comprehension", "pretest", "post_unassisted", "delayed"}
 SESSION_GAP_MIN = 30
 
@@ -148,38 +145,11 @@ def screen(db: Session, learner: Learner, sess: LearnSession) -> Screen:
     return _make(db, learner, content, it, ctx, intro=intro)
 
 
-def _warm_help(learner_id: int, item: dict, tier: int | None) -> None:
-    """Prepare the 'I'm stuck' nudge for this item in the background while the learner reads it, so that asking
-    for help answers instantly. Nothing is shown unless the learner asks. Skipped with no live model."""
-    from app.core.config import settings
-    if tier is None or tier >= 5 or settings.use_stub_llm or not item.get("hints"):
-        return
-    key = (item["id"], tier)
-    with _WARM_LOCK:
-        if key in _WARMING:
-            return
-        _WARMING.add(key)
-
-    def run():
-        from app.core.db import SessionLocal
-        try:
-            with SessionLocal() as db:
-                llm.prepare_hint(db, learner_id, item, tier)
-        except Exception:  # noqa: BLE001  (best effort: help still works live if this fails)
-            pass
-        finally:
-            with _WARM_LOCK:
-                _WARMING.discard(key)
-
-    threading.Thread(target=run, name=f"warm-{item['id']}", daemon=True).start()
-
-
 def _make(db, learner, content, item, ctx, intro="") -> Screen:
     mod = content.module_by_id[item["module"]]
     status_count = adaptive.module_practice_count(db, learner.id, content, item["module"])
     d = db.get(Draft, {"learner_id": learner.id, "item_id": item["id"]})
     tier = tier_for(db, learner, content, item, ctx)
-    _warm_help(learner.id, item, tier)
     return Screen("item", item=item, context=ctx, tier=tier, intro=intro, module=mod,
                   topic=content.topics[item["topic"]], position=min(status_count + 1, max(content.item_floor, status_count + 1)),
                   floor=content.item_floor, draft=(d.code if d else item.get("starter", "")))
@@ -187,9 +157,20 @@ def _make(db, learner, content, item, ctx, intro="") -> Screen:
 
 # ---------------------------------------------------------------- assist ---
 
-def served_kinds(db: Session, learner_id: int, item_id: str) -> list[str]:
-    return [k for (k,) in db.execute(select(AssistanceEvent.assistance_kind).where(
-        AssistanceEvent.learner_id == learner_id, AssistanceEvent.item_id == item_id).order_by(AssistanceEvent.id)).all()]
+def served_since(db: Session, learner: Learner, sess: LearnSession, item_id: str):
+    """When the question on screen was put there. A question that comes back later starts afresh: help from step 1."""
+    for d in db.scalars(select(Decision).where(Decision.learner_id == learner.id, Decision.kind == "next_item")
+                        .order_by(Decision.id.desc()).limit(1)):
+        if d.output_json.get("item") == item_id:
+            return d.created_at
+    return sess.started_at
+
+
+def help_shown(db: Session, learner: Learner, sess: LearnSession, item_id: str) -> int:
+    """How many times help has been given on this question since it was served (hints and chat replies alike)."""
+    return db.query(AssistanceEvent).filter(AssistanceEvent.learner_id == learner.id, AssistanceEvent.item_id == item_id,
+                                            AssistanceEvent.assistance_kind != "none",
+                                            AssistanceEvent.created_at >= served_since(db, learner, sess, item_id)).count()
 
 
 def attempt_no(db: Session, learner_id: int, item_id: str) -> int:
@@ -208,22 +189,18 @@ def _require_assist(learner: Learner, item_id: str) -> tuple[str, dict]:
 
 
 def assist(db: Session, learner: Learner, sess: LearnSession, item_id: str, trigger: str = "request") -> dict:
-    """Next piece of authored assistance at the learner's tier. Logged before it is returned."""
+    """The next step of help: a nudge, then the direction, then the answer in words. Logged before it is returned."""
     ctx, item = _require_assist(learner, item_id)
-    content = get_content()
-    tier = tier_for(db, learner, content, item, ctx)
+    tier = tier_for(db, learner, get_content(), item, ctx)
     pet = learner.pet_name or "Your companion"
-    piece = fading.build(item, tier, pet=pet, served=served_kinds(db, learner.id, item_id))
-    if piece is None:
-        piece = {"kind": "none", "text": t("tier.5", pet) if tier >= 5 else t("panel.no_more_hints", pet), "question": None}
+    step = fading.step_for(help_shown(db, learner, sess, item_id))
+    piece = fading.build(item, step, pet=pet)
     shown = piece["text"] + (("\n" + piece["question"]["ask"]) if piece.get("question") else "")
     ev = log_assistance(db, learner, session_id=sess.id, module=item["module"], topic=item["topic"], item_id=item_id,
                         attempt_no=attempt_no(db, learner.id, item_id), tier_before=tier, tier_after=tier,
-                        trigger=trigger, kind=piece["kind"], source="authored", text=shown,
-                        engaged=False if piece["kind"] == "none" else None,
-                        evidence="nothing_to_engage_with" if piece["kind"] == "none" else None)
-    return {"event_id": ev.id, "kind": piece["kind"], "text": piece["text"], "question": piece.get("question"),
-            "framing": t(f"tier.{tier}", pet), "tier_words": t(f"tier.{tier}", pet), "pet": pet}
+                        trigger=trigger, kind=piece["kind"], source="authored", text=shown)
+    return {"event_id": ev.id, "kind": piece["kind"], "step": step, "lead": t(f"help.lead.{step}", pet), "text": piece["text"],
+            "question": piece.get("question"), "pet": pet}
 
 
 def answer_question(db: Session, learner: Learner, sess: LearnSession, item_id: str, index: int, answer: str) -> dict:
@@ -255,23 +232,25 @@ def chat(db: Session, learner: Learner, sess: LearnSession, item_id: str, messag
     history = []
     for lt, txt in hist_rows:
         history += [{"role": "user", "content": lt or ""}, {"role": "assistant", "content": txt}]
-    if history:
-        history[-1]["code"] = code
-    fb = fading.build(item, min(tier, 4), pet=pet, served=served_kinds(db, learner.id, item_id)) if tier < 5 else None
-    fallback = (fb["text"] or (fb.get("question") or {}).get("ask", "")) if fb else t("tier.5", pet)
-    if not fallback.strip() and fb and fb.get("question"):
-        fallback = fb["question"]["ask"]
+    step = fading.step_for(help_shown(db, learner, sess, item_id))
+    if llm.is_stuck_message(message):  # nothing specific was asked: the authored step answers at once
+        out = assist(db, learner, sess, item_id)
+        return {"event_id": out["event_id"], "text": out["text"], "source": "authored", "step": step, "question": out["question"]}
+    ready = fading.build(item, step, pet=pet)["text"]
     import time
     t0 = time.monotonic()
-    out = llm.chat(db, learner, {**item, "learner_code": code}, tier, message, history, pet, fallback or t("panel.no_more_hints", pet))
-    if fading.leaks(item, out["text"]):  # the companion gets you close, never to the exact answer
-        out = {**out, "text": fading.nudge(item, out["text"], pet), "degraded": "answer_withheld"}
+    last = db.scalar(select(Attempt).where(Attempt.learner_id == learner.id, Attempt.item_id == item_id,
+                                           Attempt.created_at >= served_since(db, learner, sess, item_id)).order_by(Attempt.id.desc()).limit(1))
+    seen = {"learner_code": code, "last_answer": last.answer_text if last else "", "last_error": last.stderr if last else ""}
+    out = llm.chat(db, learner, {**item, **seen}, step, message, history, pet, ready)
+    if step < 3 and fading.leaks(item, out["text"]):  # the answer is only shared at the third step
+        out = {**out, "text": ready, "source": "fallback", "degraded": "answer_withheld"}
     sess.chat_turns += 1
     ev = log_assistance(db, learner, session_id=sess.id, module=item["module"], topic=item["topic"], item_id=item_id,
                         attempt_no=attempt_no(db, learner.id, item_id), tier_before=tier, tier_after=tier, trigger="request",
                         kind="llm_chat", source=out["source"], text=out["text"], learner_text=message[:4000],
                         latency_ms=int((time.monotonic() - t0) * 1000))
-    return {"event_id": ev.id, "text": out["text"], "source": out["source"], "degraded": out.get("degraded")}
+    return {"event_id": ev.id, "text": out["text"], "source": out["source"], "step": step, "degraded": out.get("degraded")}
 
 
 # ---------------------------------------------------------------- submit ---
@@ -284,8 +263,11 @@ def submit(db: Session, learner: Learner, sess: LearnSession, item_id: str, answ
     ctx = pend[0]
     item = content.items[item_id]
     tier = tier_for(db, learner, content, item, ctx)
-    prior = served_kinds(db, learner.id, item_id)
-    hint_taken = any(k != "none" for k in prior)
+    since = served_since(db, learner, sess, item_id)
+    prior = help_shown(db, learner, sess, item_id)
+    hint_taken = prior > 0
+    first_answer = not db.scalar(select(Attempt.id).where(Attempt.learner_id == learner.id, Attempt.item_id == item_id,
+                                                          Attempt.created_at >= since).limit(1))
     n = attempt_no(db, learner.id, item_id)
     rubric = content.rubrics.get(item.get("rubric") or "", {})
     from app.learning.grading import MarkingUnavailable
@@ -315,7 +297,9 @@ def submit(db: Session, learner: Learner, sess: LearnSession, item_id: str, answ
         return _after_gate(db, learner, content, item, ctx, a, res, out)
 
     adaptive.update_mastery(db, learner.id, item["topic"], res.correct, item["difficulty"], a.id)
-    before = adaptive.topic_progress(db, learner.id, item["topic"])
+    if first_answer:
+        adaptive.learn_difficulty(db, learner, item, a.id, res.correct and not hint_taken)
+    progress = adaptive.topic_progress(db, learner.id, item["topic"])
     # engagement and fading
     if prior:
         if res.correct:
@@ -338,17 +322,17 @@ def submit(db: Session, learner: Learner, sess: LearnSession, item_id: str, answ
     if res.correct:
         _set_current(learner, ctx, None)
         out["next"] = "next"
-        if before.advanced and before.streak == 3:
+        if ctx == "practice" and progress.advanced and not _passed_before(db, learner.id, item["topic"]):
             spacing.on_topic_advanced(db, learner.id, item["topic"])
-            adaptive.decision(db, learner.id, "advance_topic", {"topic": item["topic"], "streak": 3}, {"advanced": True})
+            adaptive.decision(db, learner.id, "advance_topic", {"topic": item["topic"], "streak": progress.streak, "solved": progress.solved}, {"advanced": True})
             out["pet"] = pets.react(db, learner, "streak")
             out["events"].append("topic_advanced")
         else:
             out["pet"] = pets.react(db, learner, "correct", variant=a.id)
     else:
         out["pet"] = pets.react(db, learner, "wrong")
-        # the concerned beat carries the help: the most useful thing at this tier, logged as assistance
-        if tier is not None and tier < 5:
+        # each miss brings the next step of help, logged as assistance
+        if tier is not None:
             try:
                 out["help"] = assist(db, learner, sess, item_id, trigger="failure")
             except Exception:  # noqa: BLE001  (assistance withheld if it cannot be logged)
@@ -356,6 +340,11 @@ def submit(db: Session, learner: Learner, sess: LearnSession, item_id: str, answ
     out["balance"] = economy.balance(db, learner.id)
     db.query(Draft).filter(Draft.learner_id == learner.id, Draft.item_id == item_id).delete() if res.correct else None
     return out
+
+
+def _passed_before(db: Session, learner_id: int, topic: str) -> bool:
+    return any(d.inputs_json.get("topic") == topic for d in db.scalars(
+        select(Decision).where(Decision.learner_id == learner_id, Decision.kind == "advance_topic")))
 
 
 def _after_gate(db, learner, content, item, ctx, a, res, out) -> dict:
@@ -432,18 +421,15 @@ def progress_view(db: Session, learner: Learner, scr: Screen) -> dict:
     """What the top bar shows while solving: the module's concepts and how far along each one is.
     Monotone-friendly: a concept never shows less than its share of correct answers, and a module only reads 100%
     once its checkpoint is passed."""
-    from app.core.config import settings
     content = get_content()
     if not scr.item or scr.item["module"] not in content.module_by_id:
         return {}
     m = content.module_by_id[scr.item["module"]]
-    need = settings.advance_streak
     concepts = []
     for tid in m["topic_ids"]:
         tp = adaptive.topic_progress(db, learner.id, tid)
-        pct = 100 if tp.advanced else min(90, round(100 * (0.55 * min(tp.correct, need) / need + 0.45 * tp.streak / need)))
-        concepts.append({"id": tid, "title": content.topics[tid]["title"], "pct": pct, "done": tp.advanced,
-                         "current": tid == scr.item["topic"], "streak": tp.streak})
+        concepts.append({"id": tid, "title": content.topics[tid]["title"], "pct": 100 if tp.advanced else min(90, 15 * tp.solved),
+                         "done": tp.advanced, "current": tid == scr.item["topic"]})
     count = adaptive.module_practice_count(db, learner.id, content, m["id"])
     passed = adaptive.gate_passed(db, learner.id, m["id"])
     avg = sum(c["pct"] for c in concepts) / max(1, len(concepts))
@@ -451,7 +437,7 @@ def progress_view(db: Session, learner: Learner, scr: Screen) -> dict:
     cur = next((c for c in concepts if c["current"]), None)
     idx = content.module_order.index(m["id"])
     return {"module_title": m["title"], "module_no": idx + 1, "modules": len(content.module_order), "module_pct": module_pct,
-            "concepts": concepts, "concept": cur, "done_concepts": sum(1 for c in concepts if c["done"]), "need": need}
+            "concepts": concepts, "concept": cur, "done_concepts": sum(1 for c in concepts if c["done"])}
 
 
 def item_for_browser(scr: Screen) -> dict:

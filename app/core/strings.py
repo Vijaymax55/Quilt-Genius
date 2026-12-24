@@ -6,9 +6,13 @@ from __future__ import annotations
 
 S = {
     # assistance panel framing, by tier (never a number, never the word "tier")
+    "help.lead.1": "A small hint",
+    "help.lead.2": "What it's asking, and where to start",
+    "help.lead.3": "The answer, in words",
+    "help.framing": "Ask {pet} anything about this question. Ask again and {pet} will explain more.",
     "tier.1": "{pet} is walking you through a full example.",
     "tier.2": "{pet} is showing an example with a few steps left for you.",
-    "tier.3": "{pet} is giving hints.",
+    "tier.3": "{pet} is giving hints along the way.",
     "tier.4": "{pet} is only asking questions.",
     "tier.5": "{pet} is staying quiet on this one. The Python docs are open to you.",
     "panel.disabled": "{pet} sits this one out. Assessment questions are yours alone.",
@@ -22,14 +26,14 @@ S = {
 
     # pet reactions (pure state machine, authored)
     "pet.pleased": ["Nice. That's right.", "Correct. Good reading.", "Yes. Well worked."],
-    "pet.proud.streak": "Three in a row. That topic is yours.",
+    "pet.proud.streak": "That topic is yours. Another patch for your quilt.",
     "pet.proud.module": "Module done. That's real ground covered.",
     "pet.proud.gate": "You passed that on your own. That's the bit that counts.",
     "pet.concerned": "Not this time. Here's where to look.",
     "pet.resting": "{pet} is resting. Pick up whenever you're ready.",
     "pet.idle": "",
     "pet.thinking": "{pet} is thinking...",
-    "pet.meet": "Hi. I'm {pet}. I'll be next to you while you work. You'll type everything; I'll help you think. As you get stronger, I'll step back. That's the point.",
+    "pet.meet": "Hi. I'm {pet}. I'll be next to you while you work. Whenever you're stuck, just ask me: I'll explain until it clicks. You'll do the typing.",
 
     # feedback (never "incorrect" alone)
     "fb.correct": "Correct.",
@@ -46,7 +50,7 @@ S = {
     "fb.spec.wrong": "The code produced from your specification fails {failed} check(s). What did your spec leave unsaid?",
 
     # flow
-    "warmup.intro": "Warm-up: three questions from things you learned a while ago. Coins attached.",
+    "warmup.intro": "Warm-up: a quick look back at something you learned a while ago. Coins attached.",
     "gate.intro": "Checkpoint for {module}. One question, on your own: no hints, no skip. Passing opens the next module.",
     "gate.fail": "Not yet. You'll do a few more on {topic}, then try the checkpoint again.",
     "comprehension.intro": "In your own words. {pet} sits this one out.",

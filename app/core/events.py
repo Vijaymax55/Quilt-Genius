@@ -15,13 +15,14 @@ from app.core.db import now
 from app.core.models import AssistanceEvent, AssistancePayload, Decision, Learner, PetEvent, TelemetryEvent
 
 ASSISTANCE_KINDS = {"worked_example", "faded_steps", "hint_conceptual", "hint_locational", "hint_specific",
-                    "question", "llm_chat", "none"}
+                    "question", "llm_chat", "none", "nudge", "direction", "answer_in_words"}
 TRIGGERS = {"failure", "request", "gate_pass", "entry_routing", "panel_open"}
 SOURCES = {"authored", "llm", "fallback"}
 
 CLIENT_TYPES = {"edit", "run", "first_keystroke", "idle_start", "idle_end", "visibility_hidden", "visibility_visible",
                 "panel_open", "panel_close", "docs_open", "worker_timeout", "runner_ready", "item_view",
-                "cognitive_load", "pet_hidden", "pet_shown"}
+                "cognitive_load", "pet_hidden", "pet_shown",
+                "run_result", "paste", "nudge_shown", "nudge_dismissed", "external_ai"}
 
 
 class AssistanceLogError(RuntimeError):

@@ -30,18 +30,13 @@
     </div>
     <ol class="prog-concepts">
       {% for c in prog.concepts %}
-      <li class="{% if c.done %}done{% endif %} {% if c.current %}current{% endif %}" title="{{ c.title }}: {{ c.pct }}%">
+      <li class="{% if c.done %}done{% endif %} {% if c.current %}current{% endif %}" title="{{ c.title }}">
         <span class="pc-ring" style="--p:{{ c.pct }}">{% if c.done %}<svg viewBox="0 0 24 24"><path d="m6 12 4 4 8-9"/></svg>{% else %}{{ loop.index }}{% endif %}</span>
         <span class="pc-name">{{ c.title }}</span>
       </li>
       {% endfor %}
     </ol>
-    {% if prog.concept and scr.context in ("practice", "interleave", "warmup") %}
-    <div class="prog-streak" role="img" aria-label="{{ prog.concept.streak }} of {{ prog.need }} correct in a row on this topic">
-      {% for i in range(prog.need) %}<span class="{% if i < prog.concept.streak or prog.concept.done %}on{% endif %}"></span>{% endfor %}
-      <small>{% if prog.concept.done %}Topic mastered{% else %}{{ prog.need }} in a row to master{% endif %}</small>
-    </div>
-    {% elif scr.context == "gate" %}<div class="prog-streak"><small>Checkpoint: on your own</small></div>{% endif %}
+    {% if scr.context == "gate" %}<div class="prog-streak"><small>Checkpoint: on your own</small></div>{% endif %}
   </div>
 </div>
 {% endif %}
@@ -50,6 +45,7 @@
 <div class="loop-main{% if code_item %} split{% endif %}">
   <div class="q-brief">
     {% if scr.intro %}<div class="intro-banner">{{ scr.intro }}</div>{% endif %}
+    {% if lesson %}<details class="lesson" id="lesson"{% if lesson_open %} open{% endif %}><summary>{{ icon("book") }} The idea: {{ scr.topic.title }}</summary><div>{{ lesson|md }}</div></details>{% endif %}
     {% set item_part = "brief" %}{% include "partials/item.html" %}
   </div>
   <div class="q-work">
@@ -71,7 +67,7 @@
   <div class="lane-stage" id="lane-stage" data-species="{{ pet.species }}" data-name="{{ pet.name }}"></div>
   <div class="lane-tools">
     {% if scr.assistance_enabled %}
-    <button class="icon-btn" id="pet-btn" type="button" aria-label="Ask {{ pet.name }} for a nudge" aria-controls="panel" aria-expanded="false" title="Ask for a nudge">{{ icon("chat") }}</button>
+    <button class="icon-btn" id="pet-btn" type="button" aria-label="Ask {{ pet.name }} for help" aria-controls="panel" aria-expanded="false" title="Ask for help">{{ icon("chat") }}</button>
     {% else %}
     <button class="icon-btn" id="pet-btn" type="button" disabled aria-label="{{ pet.name }} is cheering you on (no help on this one)" title="No help on this one">{{ icon("chat") }}</button>
     {% endif %}
@@ -90,13 +86,9 @@
   <footer>
     <div class="row" id="q-row" hidden><input id="q-input" type="text" aria-label="Your answer to {{ pet.name }}'s question" maxlength="500"><button class="btn secondary" id="q-send" type="button">Answer</button></div>
     <div class="row">
-      <button class="btn secondary" id="more" type="button">{% if scr.tier and scr.tier <= 3 %}Another hint{% else %}Ask {{ pet.name }}{% endif %}</button>
-      {% if scr.tier and scr.tier < 5 %}<a class="btn quiet" href="https://docs.python.org/3/" target="_blank" rel="noopener" id="docs">{{ t("panel.docs") }}</a>{% endif %}
+      <button class="btn secondary" id="more" type="button">Explain more</button>
     </div>
-    {% if scr.tier and scr.tier < 5 %}
-    <div class="row"><button class="btn quiet sm" id="chat-stuck" type="button" data-msg="I'm stuck. Can you give me a nudge?">I'm stuck</button></div>
     <div class="row"><input id="chat-input" type="text" maxlength="500" placeholder="Ask about this question in your own words" aria-label="Ask {{ pet.name }}"><button class="btn secondary" id="chat-send" type="button">Send</button></div>
-    {% else %}<a href="https://docs.python.org/3/" target="_blank" rel="noopener">{{ t("panel.docs") }}</a>{% endif %}
   </footer>
 </aside>
 {% endif %}
