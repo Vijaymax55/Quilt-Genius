@@ -160,7 +160,11 @@ async def lifespan(app: FastAPI):
     import threading
 
     from app.ai import llm
-    threading.Thread(target=llm.warm_up, daemon=True).start()
+    def get_ready():
+        for name in templates.env.list_templates(["html"]):
+            templates.env.get_template(name)          # so the first visitor doesn't wait for pages to be compiled
+        llm.warm_up()
+    threading.Thread(target=get_ready, daemon=True).start()
     yield
 
 
@@ -178,6 +182,13 @@ async def security_headers(request: Request, call_next):
     resp.headers.setdefault("X-Frame-Options", "SAMEORIGIN")
     resp.headers.setdefault("X-Content-Type-Options", "nosniff")
     resp.headers.setdefault("Referrer-Policy", "same-origin")
+    if request.url.path.startswith("/static/") and resp.status_code == 200:
+        if "v" in request.query_params:               # the address changes when the file does
+            resp.headers["Cache-Control"] = "public, max-age=31536000, immutable"
+        elif request.url.path.startswith(("/static/fonts/", "/static/vendor/", "/static/pets/")):
+            resp.headers["Cache-Control"] = "public, max-age=86400, stale-while-revalidate=604800"
+        else:
+            resp.headers["Cache-Control"] = "no-cache"   # kept, but checked for changes each time
     return resp
 
 
@@ -473,6 +484,7 @@ def learn_page(request: Request, l: Learner = Depends(learner_dep), db: Session 
     if scr.kind == "no_content":
         return render(request, "learn/no_content.html", module=scr.module, pet=pet_ctx(l),
                       text=t("module.no_content", l.pet_name, module=scr.module["title"]))
+    learn.prepare_help(db, l, sess)
     page = {"item": public_item(scr.item), "context": scr.context, "assist": scr.assistance_enabled,
             "skip": scr.skip_allowed, "skip_cost": settings.skip_cost, "pyodide": settings.pyodide_url,
             "draft": scr.draft, "idle_stop": settings.idle_stop_seconds, "ask_checkin": in_study(l) and instruments.external_ai_due(db, l, sess.id),
@@ -506,6 +518,8 @@ def api_submit(body: SubmitIn, l: Learner = Depends(learner_dep), db: Session = 
     except PermissionError:
         raise HTTPException(409, "stale_item")
     db.commit()
+    if out["next"] == "retry":
+        learn.prepare_help(db, l, sess, answered=True)
     return out
 
 

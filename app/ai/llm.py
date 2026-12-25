@@ -16,7 +16,9 @@ import hashlib
 import json
 import logging
 import re
+import threading
 import time
+from contextlib import contextmanager
 from dataclasses import dataclass
 
 from sqlalchemy import func, select
@@ -86,11 +88,57 @@ class LLMUnavailable(RuntimeError):
     pass
 
 
+class Stopped(Exception):
+    """Background writing was interrupted: a learner is waiting, or has left the question."""
+
+
+_waiting = 0
+_waiting_lock = threading.Lock()
+
+
+@contextmanager
+def _learner_waits():
+    """Marks a call someone is waiting for, so background writing steps aside."""
+    global _waiting
+    with _waiting_lock:
+        _waiting += 1
+    try:
+        yield
+    finally:
+        with _waiting_lock:
+            _waiting -= 1
+
+
+def learner_waiting() -> bool:
+    return _waiting > 0
+
+
+def _local_stream(messages: list[dict], *, max_tokens: int, timeout: float, stop) -> Completion:
+    """Like _local_call, but can be stopped part way, which frees the model straight away."""
+    import httpx
+    body = {"model": settings.local_model, "messages": messages, "stream": True, "think": False, "keep_alive": KEEP_LOADED,
+            "options": {"temperature": 0, "num_predict": max_tokens}}
+    t0, parts, d = time.monotonic(), [], {}
+    with httpx.stream("POST", settings.local_llm_url.rstrip("/") + "/api/chat", json=body, timeout=timeout) as r:
+        r.raise_for_status()
+        for line in r.iter_lines():
+            if stop() or time.monotonic() - t0 > timeout:
+                raise Stopped
+            if line:
+                d = json.loads(line)
+                parts.append((d.get("message") or {}).get("content") or "")
+    return Completion("".join(parts).strip(), "local:" + settings.local_model, int(d.get("prompt_eval_count") or 0),
+                      int(d.get("eval_count") or 0), int((time.monotonic() - t0) * 1000))
+
+
+KEEP_LOADED = "15m"     # the model leaves memory when nobody has used it for this long
+
+
 def _local_call(messages: list[dict], *, temperature: float, response_format, max_tokens: int, timeout: float) -> Completion:
     """One call to the local model through Ollama's chat API. Structured output uses the same JSON schema as OpenAI;
     thinking is switched off so small models answer quickly."""
     import httpx
-    body = {"model": settings.local_model, "messages": messages, "stream": False, "think": False, "keep_alive": -1,
+    body = {"model": settings.local_model, "messages": messages, "stream": False, "think": False, "keep_alive": KEEP_LOADED,
             "options": {"temperature": temperature, "num_predict": max_tokens}}
     if response_format and response_format.get("type") == "json_schema":
         body["format"] = response_format["json_schema"]["schema"]
@@ -107,12 +155,12 @@ def _local_call(messages: list[dict], *, temperature: float, response_format, ma
 
 
 def warm_up() -> None:
-    """Load the local model and keep it in memory, so the first learner to ask doesn't wait for it."""
+    """Load the local model, so the first learner to ask doesn't wait for it."""
     if settings.use_stub_llm or settings.llm_provider != "local":
         return
     import httpx
     try:
-        httpx.post(settings.local_llm_url.rstrip("/") + "/api/generate", json={"model": settings.local_model, "keep_alive": -1}, timeout=120).raise_for_status()
+        httpx.post(settings.local_llm_url.rstrip("/") + "/api/generate", json={"model": settings.local_model, "keep_alive": KEEP_LOADED}, timeout=120).raise_for_status()
     except Exception as e:  # noqa: BLE001  the app works without it, on prepared help
         log.warning("Local model %s is not ready: %s", settings.local_model, str(e)[:120])
 
@@ -174,7 +222,8 @@ def tokens_this_week(db: Session, learner_id: int) -> int:
     from datetime import timedelta
     since = now() - timedelta(days=7)
     return db.scalar(select(func.coalesce(func.sum(LLMCall.prompt_tokens + LLMCall.completion_tokens), 0))
-                     .where(LLMCall.learner_id == learner_id, LLMCall.created_at >= since)) or 0
+                     .where(LLMCall.learner_id == learner_id, LLMCall.created_at >= since,
+                            *([LLMCall.purpose != "prepare"] if settings.llm_provider == "local" else []))) or 0   # local writing is free
 
 
 def over_budget(db: Session, learner_id: int) -> bool:
@@ -233,10 +282,12 @@ def judge(db: Session, learner, item: dict, text: str, field: str, rubric: dict)
         try:
             if not text.strip():
                 raise LLMUnavailable("empty")
-            c = _call([{"role": "system", "content": sys_prompt}, {"role": "user", "content": user}],
-                      model=settings.judge_model, temperature=0, reasoning=settings.judge_reasoning,
-                      timeout=settings.judge_wait, retries=0, exact=True,
-                      response_format={"type": "json_schema", "json_schema": JUDGE_SCHEMA}, max_tokens=300)
+            db.commit()     # as in chat: release the database first
+            with _learner_waits():
+                c = _call([{"role": "system", "content": sys_prompt}, {"role": "user", "content": user}],
+                          model=settings.judge_model, temperature=0, reasoning=settings.judge_reasoning,
+                          timeout=settings.judge_wait, retries=0, exact=True,
+                          response_format={"type": "json_schema", "json_schema": JUDGE_SCHEMA}, max_tokens=300)
             raw, model = c.text, c.model
             result = json.loads(c.text)
             if result.get("solo_level") not in SOLO_LEVELS:
@@ -383,10 +434,56 @@ def chat(db: Session, learner, item: dict, step: int, message: str, history: lis
     if over_budget(db, learner.id):
         _record(db, learner.id, "chat", settings.chat_model, False, degraded="budget")
         return {"text": fallback_text, "source": "fallback", "rejections": 0, "degraded": "budget"}
-    text, rejections, why = _generate(db, learner.id, item, step, _chat_messages(item, step, message, history, pet))
+    db.commit()     # never hold the database while waiting for the model: it would block every other learner
+    with _learner_waits():
+        text, rejections, why = _generate(db, learner.id, item, step, _chat_messages(item, step, message, history, pet))
     if text is None:
         return {"text": fallback_text, "source": "fallback", "rejections": rejections, "degraded": why}
     return {"text": text, "source": "llm", "rejections": rejections, "degraded": None}
+
+
+# The model is shown the checked note for the step, never the code or the solution: it words the note, it doesn't solve
+# the question. That keeps the first step general and every step correct.
+PREPARED = {
+    1: "Reword the NOTE as ONE gentle, general hint of at most 25 words that starts the learner thinking. Stay as general as the note. Do not "
+       "say which line, value or choice is right, or what to change.",
+    2: "Reword the NOTE in 2 or 3 short, friendly sentences: first what the question asks, then where to look or start. Keep every point in the "
+       "note. Do not go further than the note does.",
+}
+REFUSAL = re.compile(r"\b(the note|this note|your note|I can't|I cannot|I can not|I'm unable|as an AI|these rules|this instruction)\b", re.I)
+
+
+def prepared_step(learner_id: int, item: dict, step: int, pet: str, stop) -> str | None:
+    """One step of help, written before it is asked for. None when it isn't good enough to show.
+    Only the first two steps are written by the model; the third is always the checked answer, exactly."""
+    from app.core.db import SessionLocal
+    from app.learning import fading
+    checked = fading.build(item, step)["text"]
+    tried = str(item.get("learner_code") or item.get("last_answer") or "")[:1500] if step > 1 else ""
+    msgs = [{"role": "system", "content": f"You are {pet}, a warm companion helping a beginner learn Python. {PREPARED[step]} Use everyday words. "
+             "Add no facts of your own. No lists, no code you made up, no greeting."
+             + (" If it is clear from what they tried, mention which part of it to look at again." if tried and step == 2 else "")},
+            {"role": "user", "content": f"QUESTION: {item['prompt']}\nNOTE: {checked}" + (f"\nWHAT THEY TRIED: {tried}" if tried else "")}]
+    size = {1: 80, 2: 160}[step]
+    if settings.llm_provider == "local":
+        c = _local_stream(msgs, max_tokens=size, timeout=settings.local_timeout, stop=stop)
+    else:
+        with SessionLocal() as db:
+            if over_budget(db, learner_id):
+                return None
+        c = _call(msgs, model=settings.chat_model, temperature=0.1, max_tokens=size, retries=0, reasoning=settings.chat_reasoning)
+    c.text = " ".join(re.sub(r"^\s*(\d+[.)]|[-*•])\s+", "", ln).strip() for ln in c.text.splitlines() if ln.strip())   # prose, not a list
+    why = validate(c.text, item.get("solution", ""), on_screen(item)) or ("refusal" if REFUSAL.search(c.text) else None)
+    if not why and c.text[-1:] not in ".!?\"')":
+        why = "cut_off"
+    if not why and fading.leaks(item, c.text):
+        why = "answer"
+    with SessionLocal() as db:
+        _record(db, learner_id, "prepare", c.model, why is None, degraded=why, rejections=int(bool(why)), c=c)
+        db.commit()
+    if why:
+        return None
+    return c.text
 
 
 # ---------------------------------------------------------- "I'm stuck" ---
@@ -417,10 +514,11 @@ def code_from_spec(spec: str, learner_pseudo: str = "") -> str | None:
     if not spec.strip():
         return ""
     try:
-        c = _call([{"role": "system", "content": "Write Python that does exactly what the specification says, nothing more. "
-                                                  "Return only the code, no fences, no commentary. Use only the names the spec gives."},
-                   {"role": "user", "content": spec[:4000]}], model=settings.chat_model, temperature=0, max_tokens=600,
-                  reasoning="low", timeout=settings.judge_timeout)
+        with _learner_waits():
+            c = _call([{"role": "system", "content": "Write Python that does exactly what the specification says, nothing more. "
+                                                      "Return only the code, no fences, no commentary. Use only the names the spec gives."},
+                       {"role": "user", "content": spec[:4000]}], model=settings.chat_model, temperature=0, max_tokens=600,
+                      reasoning="low", timeout=settings.judge_timeout)
         return re.sub(r"^```(?:python)?\n|```$", "", c.text.strip(), flags=re.M)
     except LLMUnavailable:
         return None

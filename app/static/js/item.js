@@ -144,7 +144,15 @@ async function runInWorker(timeoutMs) {
     worker.postMessage({ type: "run", id, code: editor.getValue(), tests: page.item.tests || [] });
   });
 }
-if (host && "requestIdleCallback" in window) requestIdleCallback(() => boot().catch(() => {}));
+const whenIdle = window.requestIdleCallback || ((f) => setTimeout(f, 800));
+if (host) whenIdle(() => boot().catch(() => {}));
+else if (page.pyodide && !(navigator.connection && navigator.connection.saveData)) {
+  // no code to run here: quietly fetch Python now, so the next coding question can run straight away
+  whenIdle(() => ["pyodide.asm.js", "pyodide.asm.wasm", "python_stdlib.zip"].forEach((f) => {
+    const l = document.createElement("link"); l.rel = "prefetch"; l.as = f.endsWith(".js") ? "script" : "fetch"; if (l.as === "fetch") l.crossOrigin = "anonymous";
+    l.href = page.pyodide + f; document.head.appendChild(l);
+  }));
+}
 
 export function testsList(results) {
   const ul = document.createElement("ul"); ul.className = "tests";

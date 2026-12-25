@@ -135,7 +135,7 @@ every click / page view → POST /api/track  ──▶  telemetry (research use 
 
 - **Never the answer.** `learning/fading.py: leaks()` checks every hint, worked example and AI reply; worked examples always leave the last step to the learner.
 - **Passing a concept.** 3 questions in a row solved alone at the learner's level, or 6 solved in all. Question difficulty is learned from answers (Elo); see `app/learning/adaptive.py`. Learners are never shown the rule.
-- **Help has three steps.** A small hint, then the direction, then the answer in plain words, never code. See `app/learning/fading.py`.
+- **Help has three steps.** A small hint, then the direction, then the answer in plain words, never code. See `app/learning/fading.py`. The first two steps are worded by the local model while the learner reads, held in memory only and removed once used (`app/ai/ready.py`); so run one server process.
 - **Checkpoints are solo.** No hints, no skipping, no coins at module checkpoints.
 - **Everyone's learning data is captured** and described on the privacy page. `scripts/export.py` keeps names and emails in `learner_contact.csv` only; closed and test accounts are left out.
 - **The assistant can't type for you.** No script writes into the editor.

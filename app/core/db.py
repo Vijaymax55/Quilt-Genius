@@ -26,6 +26,8 @@ def make_engine(url: str):
             cur = conn.cursor()
             cur.execute("PRAGMA foreign_keys=ON")
             cur.execute("PRAGMA journal_mode=WAL")
+            cur.execute("PRAGMA synchronous=NORMAL")   # safe with WAL, and much faster to save
+            cur.execute("PRAGMA busy_timeout=10000")
             cur.close()
     return eng
 

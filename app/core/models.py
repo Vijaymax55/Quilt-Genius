@@ -363,7 +363,7 @@ class LLMCall(Base):
     __tablename__ = "llm_calls"
     id: Mapped[int] = _id()
     learner_id: Mapped[int | None] = col(Integer, "Learner", nullable=True, index=True)
-    purpose: Mapped[str] = col(String(16), "judge | chat | write_spec")
+    purpose: Mapped[str] = col(String(16), "judge | chat | write_spec | prepare (help written ahead of time)")
     model: Mapped[str] = col(String(60), "Resolved model string")
     ok: Mapped[bool] = col(Boolean, "Call succeeded")
     degraded: Mapped[str | None] = col(String(40), "Why we fell back: timeout | error | circuit_open | budget | validator", nullable=True)

@@ -11,7 +11,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.learning import adaptive, economy, fading, policy, spacing
-from app.ai import llm
+from app.ai import llm, ready
 from app.companion import pets
 from app.core.content import Content, get_content, public_item
 from app.core.db import now
@@ -75,6 +75,7 @@ def _pending(learner: Learner) -> tuple[str, str] | None:
 
 
 def _set_current(learner: Learner, context: str, item_id: str | None) -> None:
+    ready.forget(learner.id)     # leaving a question clears its prepared help
     learner.current_item_id = f"{context}:{item_id}" if item_id else None
 
 
@@ -195,12 +196,27 @@ def assist(db: Session, learner: Learner, sess: LearnSession, item_id: str, trig
     pet = learner.pet_name or "Your companion"
     step = fading.step_for(help_shown(db, learner, sess, item_id))
     piece = fading.build(item, step, pet=pet)
+    written = ready.take(learner.id, item_id, step)      # written while they were reading; otherwise the authored step
+    piece["text"] = written or piece["text"]
     shown = piece["text"] + (("\n" + piece["question"]["ask"]) if piece.get("question") else "")
     ev = log_assistance(db, learner, session_id=sess.id, module=item["module"], topic=item["topic"], item_id=item_id,
                         attempt_no=attempt_no(db, learner.id, item_id), tier_before=tier, tier_after=tier,
-                        trigger=trigger, kind=piece["kind"], source="authored", text=shown)
+                        trigger=trigger, kind=piece["kind"], source="llm" if written else "authored", text=shown)
     return {"event_id": ev.id, "kind": piece["kind"], "step": step, "lead": t(f"help.lead.{step}", pet), "text": piece["text"],
             "question": piece.get("question"), "pet": pet}
+
+
+def prepare_help(db: Session, learner: Learner, sess: LearnSession, answered: bool = False) -> None:
+    """Have the remaining steps written in the background. After a wrong answer they are written again to fit it."""
+    pend = _pending(learner)
+    item = get_content().items.get(pend[1]) if pend else None
+    if not item or pend[0] in NO_ASSIST_CONTEXTS:
+        return ready.forget(learner.id)
+    seen = None
+    if answered:
+        last = db.scalar(select(Attempt).where(Attempt.learner_id == learner.id, Attempt.item_id == item["id"]).order_by(Attempt.id.desc()).limit(1))
+        seen = {"last_answer": last.answer_text, "last_error": last.stderr} if last else None
+    ready.prepare(learner.id, item, fading.step_for(help_shown(db, learner, sess, item["id"])), learner.pet_name or "Your companion", seen)
 
 
 def answer_question(db: Session, learner: Learner, sess: LearnSession, item_id: str, index: int, answer: str) -> dict:
@@ -271,6 +287,7 @@ def submit(db: Session, learner: Learner, sess: LearnSession, item_id: str, answ
     n = attempt_no(db, learner.id, item_id)
     rubric = content.rubrics.get(item.get("rubric") or "", {})
     from app.learning.grading import MarkingUnavailable
+    db.commit()     # marking can take a while: don't hold the database meanwhile
     try:
         res = grade_item(item, {**answer, "learner_pseudo": learner.pseudo_id},
                          judge=lambda it, text, field: llm.judge(db, learner, it, text, field, rubric), rubrics=content.rubrics)
